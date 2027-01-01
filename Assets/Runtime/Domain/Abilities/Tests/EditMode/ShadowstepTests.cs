@@ -2,10 +2,12 @@ using System.Reflection;
 using NUnit.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Combat;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Enemies.AI;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Players;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Vitals;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Vitals.Mana;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Weapons;
 using TravisRFrench.ActionPlatformerRoguelite.Presentation.Abilities;
 using TravisRFrench.Signals;
@@ -27,6 +29,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
         private static int nextLane;
 
         private readonly System.Collections.Generic.List<GameObject> spawned = new();
+        private readonly System.Collections.Generic.List<ConditionTemplate> templates = new();
         private ScriptableSignalBus bus;
 
         [TearDown]
@@ -41,6 +44,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             }
 
             this.spawned.Clear();
+
+            for (var i = this.templates.Count - 1; i >= 0; i--)
+            {
+                if (this.templates[i] != null)
+                {
+                    Object.DestroyImmediate(this.templates[i]);
+                }
+            }
+
+            this.templates.Clear();
 
             if (this.bus != null)
             {
@@ -58,7 +71,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
 
             Assert.That(rig.Cost.IsCloaked, Is.True);
             Assert.That(rig.Delivery.IsCloaked, Is.True);
-            Assert.That(rig.Delivery.IsHiddenFromEnemies, Is.True);
+            Assert.That(rig.Bank.CountByTemplateId(InvisibilityIds.TemplateId), Is.EqualTo(1));
+            Assert.That(rig.Hiding.IsHiddenFromEnemies, Is.True);
             Assert.That(rig.Cost.StageIndex, Is.EqualTo(ShadowstepStages.Strike));
             Assert.That(rig.Cost.IsReady, Is.True);
             Assert.That(rig.Cost.Remaining, Is.EqualTo(0f).Within(0.001f));
@@ -66,18 +80,24 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
         }
 
         [Test]
-        public void StageTwo_Miss_KeepsCloak_AndStageTwoStaysReady()
+        public void StageTwo_WithoutAValidEnemy_DoesNothing()
         {
-            var rig = this.CreateRig(1);
+            var rig = this.CreateRig(1, withMana: true);
 
             Assert.That(rig.Ability.TryCast(), Is.True);
-            Assert.That(rig.Ability.TryCast(), Is.True);
+            Assert.That(rig.Mana.Current.Value, Is.EqualTo(25f).Within(0.001f));
+            rig.Mana.Restore(null, 75f);
 
-            Assert.That(rig.Delivery.MissCount, Is.EqualTo(1));
+            Assert.That(rig.Ability.TryCast(), Is.False);
+
+            Assert.That(rig.Mana.Current.Value, Is.EqualTo(100f).Within(0.001f));
+            Assert.That(rig.Delivery.MissCount, Is.EqualTo(0));
+            Assert.That(rig.Delivery.StrikeCount, Is.EqualTo(0));
             Assert.That(rig.Cost.IsCloaked, Is.True);
             Assert.That(rig.Cost.StageIndex, Is.EqualTo(ShadowstepStages.Strike));
             Assert.That(rig.Cost.IsReady, Is.True);
-            Assert.That(rig.Delivery.IsHiddenFromEnemies, Is.True);
+            Assert.That(rig.Bank.CountByTemplateId(InvisibilityIds.TemplateId), Is.EqualTo(1));
+            Assert.That(rig.Hiding.IsHiddenFromEnemies, Is.True);
         }
 
         [Test]
@@ -89,9 +109,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             Physics.SyncTransforms();
 
             Assert.That(rig.Ability.TryCast(), Is.True);
-            Assert.That(rig.Ability.TryCast(), Is.True);
+            Assert.That(rig.Ability.TryCast(), Is.False);
 
-            Assert.That(rig.Delivery.MissCount, Is.EqualTo(1));
+            Assert.That(rig.Delivery.MissCount, Is.EqualTo(0));
             Assert.That(rig.Cost.IsCloaked, Is.True);
             Assert.That(enemy.Health.Current.Value, Is.EqualTo(100f).Within(0.001f));
         }
@@ -188,6 +208,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
 
             Assert.That(enemy.Health.IsDead, Is.True);
             Assert.That(rig.Cost.IsCloaked, Is.False);
+            Assert.That(rig.Bank.CountByTemplateId(InvisibilityIds.TemplateId), Is.EqualTo(0));
             Assert.That(rig.Cost.StageIndex, Is.EqualTo(ShadowstepStages.Cloak));
             Assert.That(rig.Cost.IsReady, Is.True);
             Assert.That(rig.Cost.Remaining, Is.EqualTo(0f).Within(0.001f));
@@ -207,6 +228,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             Assert.That(rig.Ability.TryCast(), Is.True);
 
             Assert.That(rig.Cost.IsCloaked, Is.False);
+            Assert.That(rig.Bank.CountByTemplateId(InvisibilityIds.TemplateId), Is.EqualTo(0));
             Assert.That(rig.Cost.StageIndex, Is.EqualTo(ShadowstepStages.Cloak));
             Assert.That(rig.Cost.IsReady, Is.False);
             Assert.That(rig.Cost.Remaining, Is.EqualTo(StageOneCooldown).Within(0.001f));
@@ -265,7 +287,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
 
             Assert.That(rig.Cost.IsCloaked, Is.True);
             Assert.That(rig.Cost.StageIndex, Is.EqualTo(ShadowstepStages.Strike));
-            Assert.That(rig.Delivery.IsHiddenFromEnemies, Is.True);
+            Assert.That(rig.Bank.CountByTemplateId(InvisibilityIds.TemplateId), Is.EqualTo(1));
+            Assert.That(rig.Hiding.IsHiddenFromEnemies, Is.True);
         }
 
         [Test]
@@ -320,6 +343,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             Assert.That(entry.AbilityPrefab.GetComponent<ManaCost>(), Is.Not.Null);
             Assert.That(entry.AbilityPrefab.GetComponent<ShadowstepStageCost>(), Is.Not.Null);
             Assert.That(entry.AbilityPrefab.GetComponent<ShadowstepDelivery>(), Is.Not.Null);
+            Assert.That(entry.AbilityPrefab.GetComponent<ShadowstepDelivery>(), Is.InstanceOf<IAbilityCondition>());
             Assert.That(entry.AbilityPrefab.GetComponent<ShadowstepCamoVisual>(), Is.Not.Null);
             Assert.That(
                 entry.AbilityPrefab.GetComponent<ShadowstepCamoVisual>().CloakMaterial,
@@ -336,6 +360,47 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             Assert.That(entry.Icon, Is.Not.Null);
             Assert.That(entry.StageTwoIcon, Is.Not.Null);
             Assert.That(entry.StageTwoIcon, Is.Not.SameAs(entry.Icon));
+            Assert.That(
+                AssetDatabase.GetAssetPath(entry.Icon),
+                Is.EqualTo("Assets/ThirdParty/5000FantasyIcons/SkillsIcons/Skillicons/Skill_standart/Assassinskill_02_shadows.png"));
+            Assert.That(
+                entry.AbilityPrefab.GetComponent<ShadowstepStageCost>().InvisibilityTemplate,
+                Is.Not.Null);
+            Assert.That(
+                entry.AbilityPrefab.GetComponent<ShadowstepStageCost>().InvisibilityTemplate.Id,
+                Is.EqualTo(InvisibilityIds.TemplateId));
+        }
+
+        [Test]
+        public void StageOne_AppliesInvisibility_AndBreakRemovesIt()
+        {
+            var rig = this.CreateRig(1);
+
+            Assert.That(rig.Bank.CountByTemplateId(InvisibilityIds.TemplateId), Is.EqualTo(0));
+            Assert.That(rig.Ability.TryCast(), Is.True);
+            Assert.That(rig.Bank.CountByTemplateId(InvisibilityIds.TemplateId), Is.EqualTo(1));
+            Assert.That(rig.Hiding.IsHiddenFromEnemies, Is.True);
+
+            rig.Cost.BreakCloak();
+
+            Assert.That(rig.Bank.CountByTemplateId(InvisibilityIds.TemplateId), Is.EqualTo(0));
+            Assert.That(rig.Hiding.IsHiddenFromEnemies, Is.False);
+        }
+
+        [Test]
+        public void InvisibilityAsset_UsesTheInvisibilityIcon()
+        {
+            var template = AssetDatabase.LoadAssetAtPath<ConditionTemplate>(
+                "Assets/Runtime/Content/Conditions/Templates/Invisibility.asset");
+            Assert.That(template, Is.Not.Null);
+            Assert.That(template.Id, Is.EqualTo(InvisibilityIds.TemplateId));
+            Assert.That(template.DisplayName, Is.EqualTo("Invisibility"));
+            Assert.That(template.PersistsUntilRemoved, Is.True);
+            Assert.That(template.Hidden, Is.False);
+            Assert.That(template.Icon, Is.Not.Null);
+            Assert.That(
+                AssetDatabase.GetAssetPath(template.Icon),
+                Is.EqualTo("Assets/ThirdParty/5000FantasyIcons/SkillsIcons/SkilliconsVol2/Skill_standart/skill_56_invisibility.png"));
         }
 
         [Test]
@@ -353,7 +418,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             }
         }
 
-        private Rig CreateRig(int facingSign)
+        private Rig CreateRig(int facingSign, bool withMana = false)
         {
             var lane = nextLane++;
             var origin = new Vector3(9000f + (lane * 80f), 0f, 0f);
@@ -371,6 +436,26 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             facing.FacingSign = facingSign;
             var caster = owner.AddComponent<AbilityCasterModule>();
             SetField(caster, "signalBus", this.bus);
+            var bank = owner.AddComponent<ConditionBank>();
+            SetField(bank, "signalBus", this.bus);
+            var hiding = owner.AddComponent<InvisibilityHiding>();
+            var invisibility = ConditionTemplate.CreateRuntime(
+                InvisibilityIds.TemplateId,
+                "Invisibility",
+                0f,
+                1,
+                true,
+                ConditionIncomingMitigation.None);
+            this.templates.Add(invisibility);
+
+            Mana mana = null;
+            if (withMana)
+            {
+                var manaBehaviour = owner.AddComponent<ManaBehaviour>();
+                SetField(manaBehaviour, "signalBus", this.bus);
+                InvokePrivate(manaBehaviour, "Awake");
+                mana = manaBehaviour.Mana;
+            }
 
             var abilityGo = new GameObject("Shadowstep");
             abilityGo.transform.SetParent(owner.transform, false);
@@ -378,8 +463,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             abilityGo.AddComponent<PressTrigger>();
             var aim = abilityGo.AddComponent<FacingAim>();
             aim.HeightOffset = 1f;
+            if (withMana)
+            {
+                abilityGo.AddComponent<ManaCost>().Amount = 75f;
+            }
+
             var cost = abilityGo.AddComponent<ShadowstepStageCost>();
             cost.SetDuration(StageOneCooldown);
+            cost.InvisibilityTemplate = invisibility;
             var delivery = abilityGo.AddComponent<ShadowstepDelivery>();
             delivery.StageCost = cost;
             delivery.ScreenEdgeMargin = EdgeMargin;
@@ -405,6 +496,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
                 Facing = facing,
                 Camera = camera,
                 Bus = this.bus,
+                Mana = mana,
+                Bank = bank,
+                Hiding = hiding,
             };
         }
 
@@ -467,6 +561,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             public FacingStub Facing;
             public Camera Camera;
             public ISignalBus Bus;
+            public Mana Mana;
+            public ConditionBank Bank;
+            public InvisibilityHiding Hiding;
         }
 
         private sealed class FacingStub : MonoBehaviour, IAbilityFacing
