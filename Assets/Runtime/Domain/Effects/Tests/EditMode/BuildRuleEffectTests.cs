@@ -179,8 +179,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Effects
             abilityGo.AddComponent<DamageEffect>();
             cooldown.Configure(caster, bus, 0f);
             ability.AutoBindFromSiblings();
-            ability.BindCaster(caster);
-            SetField(caster, "ability", ability);
+            caster.AdoptAbility(ability);
 
             var template = ScriptableObject.CreateInstance<ConvertAbilityCostToHealthEffectTemplate>();
             var host = new Host().With<IAbilityLoadout>(caster);
@@ -188,17 +187,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Effects
 
             Assert.That(abilityGo.GetComponent<ManaCost>(), Is.SameAs(manaCost));
             Assert.That(manaCost.enabled, Is.False);
-            Assert.That(ability.ManaCost, Is.Null);
-            Assert.That(ability.HealthCost, Is.Not.Null);
-            Assert.That(ability.HealthCost.Amount, Is.EqualTo(25f));
-            Assert.That(ability.TryActivate(), Is.True);
+            Assert.That(caster.GetAbilityCostAmount(), Is.EqualTo(25f).Within(0.001f));
+            Assert.That(ability.TryCast(), Is.True);
             Assert.That(health.Current.Value, Is.EqualTo(75f));
             Assert.That(mana.Current.Value, Is.EqualTo(100f));
 
             caster.SetSpendsHealthInsteadOfMana(false);
             Assert.That(manaCost.enabled, Is.True);
-            Assert.That(ability.ManaCost, Is.SameAs(manaCost));
-            Assert.That(ability.HealthCost, Is.Null);
+            Assert.That(caster.GetAbilityCostAmount(), Is.EqualTo(25f).Within(0.001f));
 
             Object.DestroyImmediate(template);
             Object.DestroyImmediate(root);

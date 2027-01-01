@@ -10,10 +10,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
         [SerializeField]
         private float damage = 40f;
 
+        [SerializeField]
+        [Tooltip("When set, the caster damage stat replaces the authored damage. Turn off for abilities that tune their own per-hit damage.")]
+        private bool useCasterDamage = true;
+
         public float Damage
         {
             get => this.damage;
             set => this.damage = Mathf.Max(0f, value);
+        }
+
+        public bool UseCasterDamage
+        {
+            get => this.useCasterDamage;
+            set => this.useCasterDamage = value;
         }
 
         public void Apply(AbilityContext context)

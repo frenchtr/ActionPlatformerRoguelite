@@ -12,6 +12,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Abilities.Ability
         [SerializeField]
         private TMP_Text chargeCountLabel;
         [SerializeField]
+        private Image iconImage;
+        [SerializeField]
+        private Sprite stageOneIcon;
+        [SerializeField]
+        private Sprite stageTwoIcon;
+        [SerializeField]
         private TweenSettings fillTweenSettings = new(0.2f, Ease.OutQuad);
         [SerializeField]
         [Range(0f, 1f)]
@@ -73,6 +79,29 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Abilities.Ability
             }
 
             this.chargeCountLabel.text = Mathf.Max(0, charges).ToString();
+        }
+
+        public void SetAbilityIcons(Sprite stageOne, Sprite stageTwo)
+        {
+            this.stageOneIcon = stageOne;
+            this.stageTwoIcon = stageTwo != null ? stageTwo : stageOne;
+            this.SetStageIcon(1);
+        }
+
+        public void SetStageIcon(int stage)
+        {
+            if (this.iconImage == null)
+            {
+                return;
+            }
+
+            var sprite = stage >= 2 ? this.stageTwoIcon : this.stageOneIcon;
+            if (sprite != null)
+            {
+                this.iconImage.sprite = sprite;
+                this.iconImage.preserveAspect = true;
+                this.iconImage.color = Color.white;
+            }
         }
 
         private void OnDisable()

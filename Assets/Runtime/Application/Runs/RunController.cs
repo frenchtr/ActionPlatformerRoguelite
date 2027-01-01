@@ -178,12 +178,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Application.Runs
 
         public bool EndlessActive => this.driver != null && this.driver.EndlessActive;
 
-        public float CurrentEnemyHealthMultiplier =>
-            this.driver != null ? this.driver.CurrentEnemyHealthMultiplier : 1f;
-
-        public float CurrentEnemyDamageMultiplier =>
-            this.driver != null ? this.driver.CurrentEnemyDamageMultiplier : 1f;
-
         public Task ContinueEndlessAsync()
         {
             return this.EnsureDriver().ContinueEndlessAsync();

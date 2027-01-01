@@ -784,6 +784,7 @@ GameObject:
   - component: {fileID: 22089980668779661}
   - component: {fileID: 3985084959001399241}
   - component: {fileID: 8620611498795473076}
+  - component: {fileID: 5292000000000000011}
   m_Layer: 0
   m_Name: PlayerCharacter
   m_TagString: Player
@@ -1988,6 +1989,18 @@ MonoBehaviour:
   - {fileID: 6174021678463425861}
   - {fileID: 493609050637563956}
   flashDuration: 0.12
+--- !u!114 &5292000000000000011
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9203573358294875747}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5292a00000000012a1b2c3d4e5f67812, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Domain::TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions.InvisibilityHiding
 --- !u!1001 &493609050635292676
 PrefabInstance:
   m_ObjectHideFlags: 0

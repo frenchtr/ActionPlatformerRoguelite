@@ -30,7 +30,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Enemies.AI
 
         public override bool IsRunning => this.isRunning;
 
-        public bool CanRun => this.isActiveAndEnabled;
+        public bool CanRun => this.isActiveAndEnabled && !EnemyActionGate.IsBlocked(this.gameObject);
 
         public override bool CanActivate => this.CanRun;
 
@@ -65,6 +65,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Enemies.AI
         {
             if (!this.isRunning)
             {
+                return;
+            }
+
+            if (EnemyActionGate.IsBlocked(this.gameObject))
+            {
+                this.commandBridge?.Stop();
                 return;
             }
 

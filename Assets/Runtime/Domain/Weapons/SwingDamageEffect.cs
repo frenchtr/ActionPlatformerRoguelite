@@ -1,5 +1,6 @@
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Boons;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Combat;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Vitals;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Combat.MeleeDefense;
@@ -36,6 +37,28 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Weapons
         /// </summary>
         public float HeavyDamageBonus { get; set; }
 
+        /// <summary>True while the next weapon swing carries a Grapple arrival bonus.</summary>
+        public bool GrappleStrikeArmed => this.grappleDamageMultiplier > 1f || this.grappleStunDuration > 0f;
+
+        private float grappleDamageMultiplier = 1f;
+        private float grappleStunDuration;
+
+        /// <summary>
+        /// Doubles the next connecting swing damage and stuns each target it hits.
+        /// The bonus is spent when the swing applies.
+        /// </summary>
+        public void ArmGrappleStrike(float damageMultiplier, float stunDuration)
+        {
+            this.grappleDamageMultiplier = Mathf.Max(1f, damageMultiplier);
+            this.grappleStunDuration = Mathf.Max(0f, stunDuration);
+        }
+
+        public void ClearGrappleStrike()
+        {
+            this.grappleDamageMultiplier = 1f;
+            this.grappleStunDuration = 0f;
+        }
+
         public void Apply(AbilityContext context)
         {
             if (context?.Targets == null || context.Owner == null)
@@ -51,6 +74,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Weapons
             }
 
             var feedback = this.GetComponent<SwingFeedback>();
+            var grappleMultiplier = this.grappleDamageMultiplier;
+            var grappleStun = this.grappleStunDuration;
             for (var i = 0; i < context.Targets.Count; i++)
             {
                 var target = context.Targets[i];
@@ -79,9 +104,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Weapons
                     });
                 }
 
+                amount *= grappleMultiplier;
                 target.Health.TakeDamage(source, amount, null);
+                if (grappleStun > 0f && target is Component targetComponent)
+                {
+                    StunMark.Arm(targetComponent.gameObject, grappleStun);
+                }
+
                 feedback?.OnHit(wasRiposte);
             }
+
+            this.ClearGrappleStrike();
         }
 
         private static IRiposteVulnerable FindRiposte(IHasHealth target)

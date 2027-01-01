@@ -41,7 +41,7 @@ Shadowstep uses two icons: Stage 1 cloak, and Stage 2 strike. The HUD swaps them
 | --- | --- | --- |
 | Skyfall | Leave the floor, pick a landing, plunge, and hold a superhero landing that blasts foes away | Cooldown |
 | Grapple | Hook the nearest on-screen foe in facing, pull them in, then weapon-attack | Cooldown |
-| Shadowstep | Cloak, then blink behind a marked foe and weapon-attack | Stage 1 long cooldown; Stage 2 immediate while cloaked |
+| Shadowstep | Cloak, then blink behind a marked foe and weapon-attack | 2 charges; Stage 2 immediate while cloaked |
 | Flickering Waltz | Blink-strike a chain of on-screen foes, then return | Charges |
 | Rolling Thunder | Roll a line of strikes forward until it hits a wall | Cooldown |
 
@@ -53,18 +53,18 @@ Pulse and Arc are retired once Skyfall, Grapple, Shadowstep, and Flickering Walt
 
 Fantasy: leap out of the fight, mark the ground, and come down like a held superhero landing.
 
-1. Cast. The player vanishes with i-frames and stays inside the arena.
-2. A landing mark appears on the ground. Left and right slide that mark along the ground surface.
-3. The camera follows the mark.
+1. Cast. Camera follow moves onto a mark anchor that starts at the player and travels to the landing mark, so Cinemachine damping carries the shot across. The player launches up and across toward the mark with i-frames, vanishes, and stays inside the arena.
+2. A landing mark appears on the ground slightly ahead in facing. Left and right slide that mark along the ground surface.
+3. The camera stays on the mark through aim and plunge.
 4. After a short delay the player appears above the mark. Control of the mark ends. The player plunges, accelerating on an exponential curve.
 5. Impact is a held landing: fall pose, squash on the visual only, an expanding pulse sphere, and a camera kick.
 6. The pulse damages foes in radius and launches them away on a slower, readable arc while the landing pose is held.
-7. Collision and control return only after the player is grounded and the land pose finishes.
+7. Collision and control return as the slam shake is nearly settled.
 8. If the cast is interrupted, leftover marks, camera follow, hidden visuals, i-frames, and collision restore with the player.
 
-Skyfall takes camera follow during aim and plunge, then restores the player camera.
+Skyfall changes the Cinemachine Follow target from cast, keeps that follow on the landing mark through aim and plunge, then restores the player follow.
 
-Prototype-tuned starting values: leap `0.18s`, aim `1s`, plunge height `8`, plunge start speed `72`, plunge accel `28`, impact radius `2.8`, damage `55`, knock distance `3.2`, knock time `0.62s`, knock height `1.45`, land hold `0.68s`.
+Prototype-tuned starting values: leap `0.18s`, leap height `10`, mark lead `2`, aim `1s`, plunge height `12`, plunge start speed `72`, plunge accel `28`, impact radius `2.8` (the landing mark matches it), damage `55`, knock distance `3.2`, knock time `0.62s`, knock height `1.45`, land hold `0.22s`, camera kick `1.8`.
 
 ---
 
@@ -91,26 +91,30 @@ Two stages share one Ability button.
 
 **Stage 1 — cloak**
 
-- Cast cloaks the player. Enemies lose the player as a target.
+- Cast cloaks the player and applies the Invisibility Condition. Enemies lose the player as a target.
 - A Halo-style camo keeps the player's silhouette visible so the player can still read position and weapon reach.
 - The cloak lasts until it breaks. It has no duration timer.
-- Stage 1 has a long cooldown so the cloak cannot be spammed.
-- After a successful cloak, Stage 2 is ready immediately.
+- Stage 1 spends a charge. Shadowstep has 2 charges.
+- After a successful cloak, Stage 2 is ready immediately and spends no charge.
+- The HUD Stage 1 icon is the shadows icon. The Condition tracker shows the Invisibility icon while the Condition is on the player.
 
 **Stage 2 — strike**
 
-- Cast marks the nearest on-screen enemy in facing, including the screen-edge margin.
-- If no valid foe is in facing on screen, the strike misses. The player stays cloaked and Stage 2 stays ready.
-- A successful strike blinks the player behind the marked enemy, on the XY play plane, then performs a weapon attack.
+- Stage 2 requires a nearest on-screen enemy in facing, including the screen-edge margin.
+- If no valid foe is in facing on screen, Stage 2 does nothing. Mana is not spent, the player stays cloaked, and Stage 2 stays ready.
+- A successful strike blinks the player behind the marked enemy's facing, on the XY play plane, faces the enemy, then performs a weapon attack.
+- That strike is a guaranteed backstab, including backstab damage and Boon effects that key off a hit from behind.
 - The strike ends the cloak and returns Shadowstep to Stage 1.
+- If the strike kills the marked enemy, Shadowstep grants a charge.
 
 **Cloak break**
 
-- Taking damage, performing the strike, or swapping the Ability breaks the cloak.
-- Losing the cloak returns Shadowstep to Stage 1 and starts the Stage 1 cooldown.
-- The HUD icon follows the stage.
+- Taking damage, landing a hit, performing the strike, or swapping the Ability breaks the cloak.
+- A weapon attack that misses is not a hit. The player stays cloaked.
+- Losing the cloak removes the Invisibility Condition and returns Shadowstep to Stage 1.
+- The HUD icon follows the stage. The charge count is on the icon.
 
-Prototype-tuned starting values: Stage 1 cooldown `8s`, screen-edge margin `0.12` viewport, behind offset `1.25`.
+Prototype-tuned starting values: `2` charges, `8s` recharge, screen-edge margin `0.12` viewport, behind offset `1.25`.
 
 ---
 

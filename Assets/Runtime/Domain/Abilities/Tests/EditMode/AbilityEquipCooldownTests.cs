@@ -1,4 +1,3 @@
-using System.Reflection;
 using System.Text.RegularExpressions;
 using NUnit.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities;
@@ -43,8 +42,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             caster.AdoptAbility(ability);
 
             Assert.That(caster.ActiveAbility, Is.SameAs(ability));
-            Assert.That(ability.CooldownCost, Is.Not.Null);
-            Assert.That(ability.CooldownCost.Duration, Is.EqualTo(LongerAuthoredCooldown).Within(0.001f));
+            IAbilityCast cast = ability;
+            Assert.That(cast.Cooldown, Is.Not.Null);
+            Assert.That(cast.Cooldown.Duration, Is.EqualTo(LongerAuthoredCooldown).Within(0.001f));
             Assert.That(caster.CooldownDuration, Is.EqualTo(LongerAuthoredCooldown).Within(0.001f));
 
             Object.DestroyImmediate(caster.gameObject);
@@ -59,7 +59,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
 
             caster.Reset();
 
-            Assert.That(caster.ActiveAbility.CooldownCost.Duration, Is.EqualTo(LongerAuthoredCooldown).Within(0.001f));
+            Assert.That(caster.Cooldown.Duration, Is.EqualTo(LongerAuthoredCooldown).Within(0.001f));
             Assert.That(caster.CooldownDuration, Is.EqualTo(LongerAuthoredCooldown).Within(0.001f));
 
             Object.DestroyImmediate(caster.gameObject);
@@ -74,14 +74,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             caster.AdoptAbility(ability);
 
             Assert.That(caster.ActiveAbility, Is.SameAs(ability));
-            Assert.That(ability.ChargeCost, Is.Not.Null);
-            Assert.That(ability.ChargeCost.MaxCharges, Is.EqualTo(ChargePool));
-            Assert.That(ability.ChargeCost.Charges, Is.EqualTo(ChargePool));
-            Assert.That(ability.CooldownCost, Is.Null);
+            Assert.That(caster.AbilityCharges, Is.Not.Null);
+            Assert.That(caster.AbilityCharges.MaxCharges, Is.EqualTo(ChargePool));
+            Assert.That(caster.AbilityCharges.Charges, Is.EqualTo(ChargePool));
+            IAbilityCast cast = ability;
+            Assert.That(cast.Cooldown, Is.Null);
 
             Assert.That(caster.TryCast(), Is.True);
-            Assert.That(ability.ChargeCost.Charges, Is.EqualTo(ChargePool - 1));
-            Assert.That(ability.ChargeCost.MaxCharges, Is.EqualTo(ChargePool));
+            Assert.That(caster.AbilityCharges.Charges, Is.EqualTo(ChargePool - 1));
+            Assert.That(caster.AbilityCharges.MaxCharges, Is.EqualTo(ChargePool));
 
             Object.DestroyImmediate(caster.gameObject);
         }
@@ -93,12 +94,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             var catalog = LoadCatalog();
 
             Assert.That(SignatureAbilityEquipper.Equip(caster, catalog, SignatureAbilityIds.Arc), Is.True);
-            var manaCost = caster.ActiveAbility.ManaCost;
-            Assert.That(manaCost, Is.Not.Null);
+            var cost = caster.GetAbilityCostAmount();
+            Assert.That(cost, Is.GreaterThan(0f));
             var before = mana.Current.Value;
 
             Assert.That(TryCastAllowingEditModeFeedback(caster), Is.True);
-            Assert.That(mana.Current.Value, Is.EqualTo(before - manaCost.Amount).Within(0.001f));
+            Assert.That(mana.Current.Value, Is.EqualTo(before - cost).Within(0.001f));
 
             Object.DestroyImmediate(caster.gameObject);
         }
@@ -119,11 +120,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             Assert.That(caster.EquippedAbilityId, Is.EqualTo(abilityId));
             Assert.That(caster.ActiveAbility, Is.Not.Null);
 
-            var manaCost = caster.ActiveAbility.ManaCost;
-            Assert.That(manaCost, Is.Not.Null, abilityId);
+            var cost = caster.GetAbilityCostAmount();
+            Assert.That(cost, Is.GreaterThan(0f), abilityId);
             var before = mana.Current.Value;
             Assert.That(TryCastAllowingEditModeFeedback(caster), Is.True, abilityId);
-            Assert.That(mana.Current.Value, Is.EqualTo(before - manaCost.Amount).Within(0.001f), abilityId);
+            Assert.That(mana.Current.Value, Is.EqualTo(before - cost).Within(0.001f), abilityId);
 
             Object.DestroyImmediate(caster.gameObject);
         }
@@ -141,7 +142,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             var manaHost = root.AddComponent<ManaHost>();
             mana = manaHost.Init(bus, maximumMana);
             var caster = root.AddComponent<AbilityCasterModule>();
-            InvokeAwake(caster);
+            caster.Initialize();
             return caster;
         }
 
@@ -152,13 +153,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             {
                 Object.DestroyImmediate(found);
             }
-        }
-
-        private static void InvokeAwake(AbilityCasterModule caster)
-        {
-            typeof(AbilityCasterModule)
-                .GetMethod("Awake", BindingFlags.Instance | BindingFlags.NonPublic)
-                ?.Invoke(caster, null);
         }
 
         private static SignatureAbilityCatalog LoadCatalog()
