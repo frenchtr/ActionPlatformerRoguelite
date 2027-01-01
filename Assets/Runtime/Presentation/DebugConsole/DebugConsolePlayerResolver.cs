@@ -36,6 +36,7 @@ using TravisRFrench.ActionPlatformerRoguelite.Presentation.Encounters;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms.Doors;
 using TravisRFrench.ActionPlatformerRoguelite.Application.Runs;
+using TravisRFrench.ActionPlatformerRoguelite.Application.Shops;
 using TravisRFrench.ActionPlatformerRoguelite.Content.Runs;
 using TravisRFrench.ActionPlatformerRoguelite.Content.Runs.StartingWeapons;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Runs;
@@ -406,6 +407,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.DebugConsole
             {
                 shopId = explicitId.Trim();
                 source = "arg";
+                return true;
+            }
+
+            var shops = ShopsAccess.Current;
+            if (shops != null && shops.IsOpen && !string.IsNullOrEmpty(shops.OpenShopId))
+            {
+                shopId = shops.OpenShopId;
+                source = "shops";
                 return true;
             }
 

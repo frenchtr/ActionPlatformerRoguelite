@@ -17,3 +17,4 @@ MonoBehaviour:
   time: {fileID: 11400000, guid: 8d5f2bac3e904f7b8d1c2e3f4a5b6c7d, type: 2}
   runSession: {fileID: 11400000, guid: 2f18af52b57f46dcae601737ddb690ff, type: 2}
   metaProgression: {fileID: 11400000, guid: d3410d9d91124e2e82752a11bcd3e034, type: 2}
+  shops: {fileID: 11400000, guid: 012b4c7f92a747519da2634671024f0b, type: 2}

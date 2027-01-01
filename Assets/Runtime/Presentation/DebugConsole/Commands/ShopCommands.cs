@@ -1,6 +1,7 @@
 #if UNITY_EDITOR || DEBUG
 using System.Text;
 using QFSW.QC;
+using TravisRFrench.ActionPlatformerRoguelite.Application.Shops;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.DebugConsole.Commands
 {
@@ -27,12 +28,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.DebugConsole.Comm
         [Command("shop.status", "Describe open shop stock, or resolved shop id.")]
         private static string Status(string shopId = null)
         {
-            if (DebugConsolePlayerResolver.TryResolveShopScreen(out var screen) && screen.IsShowingShop)
+            var shops = ShopsAccess.Current;
+            if (shops != null && shops.IsOpen)
             {
                 if (string.IsNullOrWhiteSpace(shopId)
-                    || string.Equals(shopId, screen.OpenShopId, System.StringComparison.OrdinalIgnoreCase))
+                    || string.Equals(shopId, shops.OpenShopId, System.StringComparison.OrdinalIgnoreCase))
                 {
-                    return screen.DescribeOpenStock();
+                    return Describe(shops);
                 }
             }
 
@@ -44,7 +46,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.DebugConsole.Comm
             return $"shop={resolved} via={source} (menu not open).";
         }
 
-        [Command("shop.open", "Open the shop overlay for the resolved shop id.")]
+        [Command("shop.open", "Open the shop visit for the resolved shop id.")]
         private static string Open(string shopId = null)
         {
             if (!DebugConsolePlayerResolver.TryResolveShopId(shopId, out var resolved, out var source))
@@ -52,19 +54,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.DebugConsole.Comm
                 return "No shop context. Use shop.list or select shop <id>.";
             }
 
-            if (!DebugConsolePlayerResolver.TryResolveUiService(out var ui) || !ui.IsBound)
+            var shops = ShopsAccess.Current;
+            if (shops == null)
             {
-                return "UIService not bound.";
+                return "Shops service not bound.";
             }
 
-            var shops = TravisRFrench.ActionPlatformerRoguelite.Application.Shops.ShopsAccess.Current;
-            var opened = shops != null && shops.OpenShop(resolved);
-            if (!opened)
-            {
-                opened = ui.PushShop(resolved);
-            }
-
-            return opened
+            return shops.OpenShop(resolved)
                 ? $"Opened shop '{resolved}' (via={source})."
                 : $"Failed to open shop '{resolved}'.";
         }
@@ -72,16 +68,28 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.DebugConsole.Comm
         [Command("shop.buy", "Buy open shop stock by index.")]
         private static string Buy(int index)
         {
-            if (!DebugConsolePlayerResolver.TryResolveShopScreen(out var screen) || !screen.IsShowingShop)
+            var shops = ShopsAccess.Current;
+            if (shops == null || !shops.IsOpen)
             {
                 return "No open shop. Use shop.open first.";
             }
 
-            var shops = TravisRFrench.ActionPlatformerRoguelite.Application.Shops.ShopsAccess.Current;
-            var bought = shops != null ? shops.TryPurchase(index) : screen.TryBuyItem(index);
-            return bought
-                ? $"Bought shop index {index}. {screen.DescribeOpenStock()}"
-                : $"Buy failed for index {index}. {screen.DescribeOpenStock()}";
+            return shops.TryPurchase(index)
+                ? $"Bought shop index {index}. {Describe(shops)}"
+                : $"Buy failed for index {index}. {Describe(shops)}";
+        }
+
+        [Command("shop.leave", "Leave the open shop visit.")]
+        private static string Leave()
+        {
+            var shops = ShopsAccess.Current;
+            if (shops == null || !shops.IsOpen)
+            {
+                return "No open shop.";
+            }
+
+            shops.Leave();
+            return "Left shop.";
         }
 
         [Command("shop.stock.reset", "Clear shop stock ledger entry (omit id to clear all).")]
@@ -101,6 +109,27 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.DebugConsole.Comm
             return ledger.Clear(shopId.Trim())
                 ? $"Cleared shop stock for '{shopId.Trim()}'."
                 : $"No ledger entry for '{shopId.Trim()}'.";
+        }
+
+        private static string Describe(IShops shops)
+        {
+            var stock = shops.Stock;
+            var sb = new StringBuilder();
+            sb.Append($"shopId={shops.OpenShopId} gold={shops.GoldOnHand} | ");
+            for (var i = 0; i < stock.Count; i++)
+            {
+                if (i > 0)
+                {
+                    sb.Append(" | ");
+                }
+
+                var item = stock[i];
+                var name = item?.Choice?.DisplayName ?? "(null)";
+                var sold = item != null && item.IsSold ? "sold" : $"price={shops.GetPrice(i)}";
+                sb.Append($"{i}:{name}({sold})");
+            }
+
+            return sb.ToString();
         }
     }
 }

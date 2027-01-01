@@ -1,11 +1,13 @@
+using System;
 using System.Collections.Generic;
 using System.Reflection;
 using NUnit.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Application.Rewards;
+using TravisRFrench.ActionPlatformerRoguelite.Application.Shops;
 using TravisRFrench.ActionPlatformerRoguelite.Content.Offerings;
 using TravisRFrench.ActionPlatformerRoguelite.Content.Shops;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Boons;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Offerings;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Players;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Runs;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Runs.Gold;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Shops;
@@ -13,6 +15,7 @@ using TravisRFrench.ActionPlatformerRoguelite.Domain.Time;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Vitals;
 using TravisRFrench.ActionPlatformerRoguelite.Presentation.Shops.ShopMenu;
 using TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.Framework;
+using TravisRFrench.Signals;
 using UnityEngine;
 using UnityEngine.TestTools;
 
@@ -25,17 +28,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Shops.ShopMenu
         private Dictionary<UILayerId, UILayer> layers;
         private UIRoot root;
         private ShopScreen screen;
-        private readonly List<Object> owned = new();
+        private readonly List<UnityEngine.Object> owned = new();
 
         [SetUp]
         public void SetUp()
         {
             RunGoldAccess.Clear();
+            ShopsAccess.Bind(null);
             this.owned.Clear();
             this.service = ScriptableObject.CreateInstance<UIService>();
             this.clock = new TimeClock();
             this.layers = new Dictionary<UILayerId, UILayer>();
-            foreach (UILayerId id in System.Enum.GetValues(typeof(UILayerId)))
+            foreach (UILayerId id in Enum.GetValues(typeof(UILayerId)))
             {
                 var go = new GameObject(id.ToString(), typeof(RectTransform), typeof(UILayer));
                 var layer = go.GetComponent<UILayer>();
@@ -55,31 +59,30 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Shops.ShopMenu
             typeof(UIScreen)
                 .GetField("pausesGameplay", BindingFlags.Instance | BindingFlags.NonPublic)
                 ?.SetValue(this.screen, true);
-            typeof(ShopScreen)
-                .GetField("uiService", BindingFlags.Instance | BindingFlags.NonPublic)
-                ?.SetValue(this.screen, this.service);
+            SetField(this.screen, "uiService", this.service);
         }
 
         [TearDown]
         public void TearDown()
         {
             RunGoldAccess.Clear();
+            ShopsAccess.Bind(null);
             this.clock.Dispose();
             Time.timeScale = 1f;
-            Object.DestroyImmediate(this.screen.gameObject);
-            Object.DestroyImmediate(this.root.gameObject);
+            UnityEngine.Object.DestroyImmediate(this.screen.gameObject);
+            UnityEngine.Object.DestroyImmediate(this.root.gameObject);
             foreach (var layer in this.layers.Values)
             {
-                Object.DestroyImmediate(layer.gameObject);
+                UnityEngine.Object.DestroyImmediate(layer.gameObject);
             }
 
             this.service.Dispose();
-            Object.DestroyImmediate(this.service);
-            for (var i = 0; i < this.owned.Count; i++)
+            UnityEngine.Object.DestroyImmediate(this.service);
+            for (var i = this.owned.Count - 1; i >= 0; i--)
             {
                 if (this.owned[i] != null)
                 {
-                    Object.DestroyImmediate(this.owned[i]);
+                    UnityEngine.Object.DestroyImmediate(this.owned[i]);
                 }
             }
 
@@ -87,9 +90,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Shops.ShopMenu
         }
 
         [Test]
-        public void Shown_WithoutResolvableDependencies_LogsErrorAndClosesOverlay()
+        public void Shown_WithoutBoundShops_LogsErrorAndClosesOverlay()
         {
-            LogAssert.Expect(LogType.Error, new System.Text.RegularExpressions.Regex(@"\[ShopScreen\] Cannot open shop"));
+            LogAssert.Expect(
+                LogType.Error,
+                new System.Text.RegularExpressions.Regex(@"\[ShopScreen\] Cannot open shop"));
 
             this.service.PushOverlay(this.screen);
 
@@ -101,11 +106,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Shops.ShopMenu
         [Test]
         public void PushShop_WhenShopSelfCloses_ReturnsFalse()
         {
-            LogAssert.Expect(LogType.Error, new System.Text.RegularExpressions.Regex(@"\[ShopScreen\] Cannot open shop"));
+            LogAssert.Expect(
+                LogType.Error,
+                new System.Text.RegularExpressions.Regex(@"\[ShopScreen\] Cannot open shop"));
 
-            typeof(UIRoot)
-                .GetField("shopScreen", BindingFlags.Instance | BindingFlags.NonPublic)
-                ?.SetValue(this.root, this.screen);
+            SetField(this.root, "shopScreen", this.screen);
 
             Assert.IsFalse(this.service.PushShop("Shop"));
             Assert.AreEqual(0, this.service.OverlayCount);
@@ -113,102 +118,137 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Shops.ShopMenu
         }
 
         [Test]
-        public void Shown_WithRunsGoldAndNoOldWallet_OpensShop()
+        public void Shown_WithOpenVisit_RendersStockAndGold()
         {
-            var wallet = this.CreateBoundRunsWallet(startingGold: 40);
-            this.WireShopScreen(walletHost: null, playerService: null);
+            var shops = this.CreateOpenShop(startingGold: 40);
+            this.WireShopScreen(shops);
 
             this.service.PushOverlay(this.screen);
 
             Assert.IsTrue(this.screen.IsShowingShop);
             Assert.AreEqual(1, this.service.OverlayCount);
             Assert.AreEqual(40, this.screen.OpenGold);
-            Assert.AreSame(wallet, RunGoldAccess.Wallet);
-            Assert.IsNull(GetField(this.screen, "runMetaBootstrap"));
+            Assert.AreEqual(4, this.screen.OpenStockCount);
+            Assert.AreEqual("Shop", this.screen.OpenShopId);
+            Assert.IsTrue(this.screen.TryGetOpenStock(0, out var price, out var sold));
+            Assert.AreEqual(25, price);
+            Assert.IsFalse(sold);
         }
 
         [Test]
-        public void Shown_BindsRunsGoldFromPlayerBody_WhenStaticWalletIsUnbound()
+        public void TryBuyItem_ForwardsToShops_AndRefreshesThePassiveView()
         {
-            var player = this.CreatePlayerBody(startingGold: 15, out var wallet, out var playerService);
-            RunGoldAccess.Clear();
-            this.WireShopScreen(walletHost: player.GetComponent<RunHostBehaviour>(), playerService: playerService);
-
+            var shops = this.CreateOpenShop(startingGold: 100);
+            this.WireShopScreen(shops);
             this.service.PushOverlay(this.screen);
 
+            Assert.IsTrue(this.screen.TryBuyItem(0));
+
             Assert.IsTrue(this.screen.IsShowingShop);
-            Assert.AreEqual(15, this.screen.OpenGold);
-            Assert.AreSame(wallet, RunGoldAccess.Wallet);
-            Assert.IsNull(GetField(this.screen, "runMetaBootstrap"));
+            Assert.AreEqual(75, this.screen.OpenGold);
+            Assert.AreEqual(75, shops.GoldOnHand);
+            Assert.IsTrue(this.screen.TryGetOpenStock(0, out _, out var sold));
+            Assert.IsFalse(sold);
         }
 
-        private GoldWalletBehaviour CreateBoundRunsWallet(int startingGold)
+        [Test]
+        public void CloseOpenShop_ClosesTheVisitAndOverlay()
         {
-            var host = new GameObject("RunsGold");
-            this.owned.Add(host);
-            host.SetActive(false);
-            var wallet = host.AddComponent<GoldWalletBehaviour>();
-            host.SetActive(true);
-            wallet.Add(startingGold);
-            RunGoldAccess.Bind(wallet, wallet);
-            return wallet;
+            var shops = this.CreateOpenShop(startingGold: 40);
+            this.WireShopScreen(shops);
+            this.service.PushOverlay(this.screen);
+
+            this.screen.CloseOpenShop();
+
+            Assert.IsFalse(shops.IsOpen);
+            Assert.AreEqual(0, this.service.OverlayCount);
+            Assert.IsFalse(this.screen.IsShowingShop);
         }
 
-        private GameObject CreatePlayerBody(
-            int startingGold,
-            out GoldWalletBehaviour wallet,
-            out ScriptablePlayerService playerService)
+        [Test]
+        public void LeavingFromAnotherCaller_ClosesTheScreen()
         {
-            playerService = ScriptableObject.CreateInstance<ScriptablePlayerService>();
-            this.owned.Add(playerService);
+            var shops = this.CreateOpenShop(startingGold: 40);
+            this.WireShopScreen(shops);
+            this.service.PushOverlay(this.screen);
 
-            var player = new GameObject("Player");
-            this.owned.Add(player);
-            player.SetActive(false);
-            player.AddComponent<HealthBehaviour>();
-            player.AddComponent<RunHostBehaviour>();
-            wallet = player.AddComponent<GoldWalletBehaviour>();
-            var body = player.AddComponent<PlayerCharacter>();
-            SetField(body, "playerService", playerService);
-            player.SetActive(true);
-            wallet.Add(startingGold);
-            playerService.Bind(body);
-            return player;
+            shops.Leave();
+
+            Assert.AreEqual(0, this.service.OverlayCount);
+            Assert.IsFalse(this.screen.IsShowingShop);
         }
 
-        private void WireShopScreen(RunHostBehaviour walletHost, ScriptablePlayerService playerService)
+        [Test]
+        public void OpenShop_ThroughBoundUiRoot_ShowsAndHidesThePassiveScreen()
+        {
+            var shops = this.CreateShop(startingGold: 40);
+            ShopsAccess.Bind(shops);
+            shops.BindWindow(this.root);
+            SetField(this.root, "shopScreen", this.screen);
+            this.WireShopScreen(shops, bindShops: false);
+
+            Assert.IsTrue(shops.OpenShop("Shop"));
+            Assert.AreEqual(1, this.service.OverlayCount);
+            Assert.IsTrue(this.screen.IsShowingShop);
+            Assert.AreEqual(40, this.screen.OpenGold);
+
+            shops.Leave();
+
+            Assert.IsFalse(shops.IsOpen);
+            Assert.AreEqual(0, this.service.OverlayCount);
+            Assert.IsFalse(this.screen.IsShowingShop);
+        }
+
+        private ShopsService CreateOpenShop(int startingGold)
+        {
+            var shops = this.CreateShop(startingGold);
+            Assert.IsTrue(shops.OpenShop("Shop"));
+            return shops;
+        }
+
+        private ShopsService CreateShop(int startingGold)
+        {
+            var wallet = new GoldWallet();
+            wallet.Add(startingGold);
+            var pool = CreateStockPool();
+            var shops = ScriptableObject.CreateInstance<ShopsService>();
+            this.owned.Add(shops);
+            shops.Configure(
+                pool,
+                wallet: wallet,
+                host: new FakeHost(),
+                rewardEntry: new FakeRewards(),
+                rng: new System.Random(1));
+            return shops;
+        }
+
+        private void WireShopScreen(ShopsService shops, bool bindShops = true)
         {
             var view = this.screen.gameObject.AddComponent<ShopMenuView>();
-            var host = walletHost;
-            if (host == null)
-            {
-                var hostGo = new GameObject("ShopHost");
-                this.owned.Add(hostGo);
-                hostGo.AddComponent<HealthBehaviour>();
-                host = hostGo.AddComponent<RunHostBehaviour>();
-            }
-
-            var stockPool = CreateStockPool(
-                CreateOffering("A"),
-                CreateOffering("B"),
-                CreateOffering("C"),
-                CreateOffering("D"));
-            var rewards = ScriptableObject.CreateInstance<RewardService>();
-            this.owned.Add(rewards);
-
             SetField(this.screen, "view", view);
-            SetField(this.screen, "stockPool", stockPool);
-            SetField(this.screen, "recipientHost", host);
-            SetField(this.screen, "rewardService", rewards);
-            SetField(this.screen, "playerService", playerService);
-            SetField(this.screen, "runMetaBootstrap", null);
+            SetField(this.screen, "shopsService", shops);
+            if (bindShops)
+            {
+                ShopsAccess.Bind(shops);
+            }
         }
 
-        private ShopStockPool CreateStockPool(params ScriptableObject[] offerings)
+        private ShopStockPool CreateStockPool()
         {
             var provider = ScriptableObject.CreateInstance<OfferingPool>();
             this.owned.Add(provider);
-            SetField(provider, "offerings", offerings);
+            SetField(
+                provider,
+                "offerings",
+                new ScriptableObject[]
+                {
+                    CreateOffering("A"),
+                    CreateOffering("B"),
+                    CreateOffering("C"),
+                    CreateOffering("D"),
+                    CreateOffering("E"),
+                    CreateOffering("F"),
+                });
             var source = ScriptableObject.CreateInstance<CompositeOfferingPool>();
             this.owned.Add(source);
             SetField(source, "providers", new ScriptableObject[] { provider });
@@ -236,15 +276,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Shops.ShopMenu
             return offering;
         }
 
-        private static object GetField(object target, string fieldName)
-        {
-            var field = target.GetType().GetField(
-                fieldName,
-                BindingFlags.Instance | BindingFlags.NonPublic);
-            Assert.IsNotNull(field, $"Missing field '{fieldName}'");
-            return field.GetValue(target);
-        }
-
         private static void SetField(object target, string fieldName, object value)
         {
             var field = target.GetType().GetField(
@@ -252,6 +283,60 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Shops.ShopMenu
                 BindingFlags.Instance | BindingFlags.NonPublic);
             Assert.IsNotNull(field, $"Missing field '{fieldName}'");
             field.SetValue(target, value);
+        }
+
+        private sealed class FakeRewards : IRewards
+        {
+            public void BindPool(CompositeOfferingPool pool)
+            {
+            }
+
+            public void ClearPool(CompositeOfferingPool pool)
+            {
+            }
+
+            public bool Grant(
+                OfferingChoice choice,
+                IRunHost host,
+                RunChoiceSource source,
+                ISignalBus signalBus = null)
+            {
+                return true;
+            }
+
+            public bool Grant(
+                IBoon boon,
+                IRunHost host,
+                RunChoiceSource source,
+                ISignalBus signalBus = null)
+            {
+                return true;
+            }
+
+            public bool Grant(HealOffering heal, IRunHost host)
+            {
+                return true;
+            }
+        }
+
+        private sealed class FakeHost : IRunHost
+        {
+            public bool TryGet<T>(out T service) where T : class
+            {
+                if (typeof(T) == typeof(IHasHealth))
+                {
+                    service = new FakeHasHealth() as T;
+                    return service != null;
+                }
+
+                service = null;
+                return false;
+            }
+        }
+
+        private sealed class FakeHasHealth : IHasHealth
+        {
+            public IHealth Health { get; } = null;
         }
     }
 }
