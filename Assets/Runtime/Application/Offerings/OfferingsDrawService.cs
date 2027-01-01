@@ -32,8 +32,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Application.Offerings
                 return new OfferingDrawResult(drawn, Array.Empty<OfferingPityChange>());
             }
 
-            request.Host?.TryGet<IDraftSympathy>(out var sympathy);
-            request.Host?.TryGet<IOfferingPity>(out var pity);
+            IDraftSympathy sympathy = null;
+            IOfferingPity pity = null;
+            if (request.Host != null)
+            {
+                request.Host.TryGet(out sympathy);
+                request.Host.TryGet(out pity);
+            }
             var candidates = this.StampRanks(
                 composite.CollectCandidates(request.Host, request.Exclude),
                 request.Host);
