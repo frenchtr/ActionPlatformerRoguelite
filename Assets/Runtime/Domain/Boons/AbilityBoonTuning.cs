@@ -108,6 +108,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
         {
             var caster = owner.GetComponent<AbilityCasterModule>()
                 ?? owner.GetComponentInParent<AbilityCasterModule>();
+            caster?.Initialize();
             var ability = caster != null ? caster.ActiveAbility : null;
             return ability != null ? ability.gameObject : owner;
         }
@@ -119,7 +120,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                 return null;
             }
 
-            return root.GetComponent<T>() ?? root.GetComponentInChildren<T>(true);
+            var found = root.GetComponent<T>() ?? root.GetComponentInChildren<T>(true);
+            if (found != null)
+            {
+                return found;
+            }
+
+            var owner = root.GetComponentInParent<AbilityCasterModule>();
+            return owner != null ? owner.GetComponentInChildren<T>(true) : null;
         }
     }
 }
