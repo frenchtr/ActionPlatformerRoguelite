@@ -6,7 +6,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Content.Effects
     [CreateAssetMenu(
         fileName = "AddDashContactDamageEffect",
         menuName = "Action Platformer/Effects/Add Dash Contact Damage")]
-    public sealed class AddDashContactDamageEffectTemplate : EffectTemplate
+    public sealed class AddDashContactDamageEffectTemplate : ContentEffectTemplate
     {
         [SerializeField]
         private float amount = 8f;

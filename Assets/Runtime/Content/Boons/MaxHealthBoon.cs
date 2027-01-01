@@ -108,7 +108,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Content.Boons
 
             if (this.effects != null && this.effects.Length > 0)
             {
-                new EffectsGrants().Apply(this.effects, EffectHosts.ForRunHost(host), this);
+                ContentEffectPayloads.Apply(this.effects, host, this);
                 UniqueBoonRules.MarkTaken(this.isUnique, this, host);
                 BoonOfferRules.Note(host, this, this.maxStacks);
                 return;

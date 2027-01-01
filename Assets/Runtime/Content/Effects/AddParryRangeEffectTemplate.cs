@@ -6,7 +6,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Content.Effects
     [CreateAssetMenu(
         fileName = "AddParryRangeEffect",
         menuName = "Action Platformer/Effects/Add Parry Range")]
-    public sealed class AddParryRangeEffectTemplate : EffectTemplate
+    public sealed class AddParryRangeEffectTemplate : ContentEffectTemplate
     {
         [SerializeField]
         private float amount = 0.5f;

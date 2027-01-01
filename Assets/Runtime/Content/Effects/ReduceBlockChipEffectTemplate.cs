@@ -6,7 +6,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Content.Effects
     [CreateAssetMenu(
         fileName = "ReduceBlockChipEffect",
         menuName = "Action Platformer/Effects/Reduce Block Chip")]
-    public sealed class ReduceBlockChipEffectTemplate : EffectTemplate
+    public sealed class ReduceBlockChipEffectTemplate : ContentEffectTemplate
     {
         [SerializeField]
         private float amount = 0.1f;

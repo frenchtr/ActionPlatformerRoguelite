@@ -6,7 +6,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Content.Effects
     [CreateAssetMenu(
         fileName = "RemoveStatModifiersEffect",
         menuName = "Action Platformer/Effects/Remove Stat Modifiers")]
-    public sealed class RemoveStatModifiersEffectTemplate : EffectTemplate
+    public sealed class RemoveStatModifiersEffectTemplate : ContentEffectTemplate
     {
         [SerializeField]
         private EffectStatTarget statTarget = EffectStatTarget.MoveSpeed;

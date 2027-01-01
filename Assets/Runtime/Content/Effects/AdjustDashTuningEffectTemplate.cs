@@ -6,7 +6,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Content.Effects
     [CreateAssetMenu(
         fileName = "AdjustDashTuningEffect",
         menuName = "Action Platformer/Effects/Adjust Dash Tuning")]
-    public sealed class AdjustDashTuningEffectTemplate : EffectTemplate
+    public sealed class AdjustDashTuningEffectTemplate : ContentEffectTemplate
     {
         [SerializeField]
         private DashTuningField field = DashTuningField.Speed;

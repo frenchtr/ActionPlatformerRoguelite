@@ -6,7 +6,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Content.Effects
     [CreateAssetMenu(
         fileName = "AddTapDamageFractionEffect",
         menuName = "Action Platformer/Effects/Add Tap Damage Fraction")]
-    public sealed class AddTapDamageFractionEffectTemplate : EffectTemplate
+    public sealed class AddTapDamageFractionEffectTemplate : ContentEffectTemplate
     {
         [SerializeField]
         private float amount = 0.1f;

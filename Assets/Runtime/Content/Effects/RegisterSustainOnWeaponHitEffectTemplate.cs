@@ -6,7 +6,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Content.Effects
     [CreateAssetMenu(
         fileName = "RegisterSustainOnWeaponHitEffect",
         menuName = "Action Platformer/Effects/Register Sustain On Weapon Hit")]
-    public sealed class RegisterSustainOnWeaponHitEffectTemplate : EffectTemplate
+    public sealed class RegisterSustainOnWeaponHitEffectTemplate : ContentEffectTemplate
     {
         [SerializeField]
         private float healthAmount;

@@ -6,7 +6,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Content.Effects
     [CreateAssetMenu(
         fileName = "AddIncomingDamageReductionEffect",
         menuName = "Action Platformer/Effects/Add Incoming Damage Reduction")]
-    public sealed class AddIncomingDamageReductionEffectTemplate : EffectTemplate
+    public sealed class AddIncomingDamageReductionEffectTemplate : ContentEffectTemplate
     {
         [SerializeField]
         [Range(0f, 1f)]

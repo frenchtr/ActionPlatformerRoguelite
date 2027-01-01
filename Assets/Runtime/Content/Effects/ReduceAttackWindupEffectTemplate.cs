@@ -6,7 +6,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Content.Effects
     [CreateAssetMenu(
         fileName = "ReduceAttackWindupEffect",
         menuName = "Action Platformer/Effects/Reduce Attack Windup")]
-    public sealed class ReduceAttackWindupEffectTemplate : EffectTemplate
+    public sealed class ReduceAttackWindupEffectTemplate : ContentEffectTemplate
     {
         [SerializeField]
         private float amount = 0.02f;

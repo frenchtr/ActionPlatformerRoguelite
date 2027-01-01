@@ -7,7 +7,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Content.Effects
     [CreateAssetMenu(
         fileName = "EnableManaBarrierEffect",
         menuName = "Action Platformer/Effects/Enable Mana Barrier")]
-    public sealed class EnableManaBarrierEffectTemplate : EffectTemplate
+    public sealed class EnableManaBarrierEffectTemplate : ContentEffectTemplate
     {
         [SerializeField]
         private ConditionTemplate conditionTemplate;

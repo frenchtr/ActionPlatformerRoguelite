@@ -6,7 +6,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Content.Effects
     [CreateAssetMenu(
         fileName = "ConvertAbilityCostToHealthEffect",
         menuName = "Action Platformer/Effects/Convert Ability Cost To Health")]
-    public sealed class ConvertAbilityCostToHealthEffectTemplate : EffectTemplate
+    public sealed class ConvertAbilityCostToHealthEffectTemplate : ContentEffectTemplate
     {
         public override IEffect Create(EffectSituation situation)
         {

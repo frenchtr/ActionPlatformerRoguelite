@@ -6,7 +6,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Content.Effects
     [CreateAssetMenu(
         fileName = "HealEffect",
         menuName = "Action Platformer/Effects/Heal")]
-    public sealed class HealEffectTemplate : EffectTemplate
+    public sealed class HealEffectTemplate : ContentEffectTemplate
     {
         [SerializeField]
         private float amount = 25f;
