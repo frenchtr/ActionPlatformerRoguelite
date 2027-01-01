@@ -1,6 +1,9 @@
 using TravisRFrench.ActionPlatformerRoguelite.Content.Boons;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Boons;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Offerings;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Players;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Runs;
+using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Boons
 {
@@ -28,6 +31,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Boons
 
         public static BoonView ForChoice(OfferingChoice choice)
         {
+            return ForChoice(choice, ResolveStats(null));
+        }
+
+        public static BoonView ForChoice(OfferingChoice choice, IRunHost host)
+        {
+            IPlayerStats stats = null;
+            host?.TryGet(out stats);
+            return ForChoice(choice, stats ?? ResolveStats(host));
+        }
+
+        public static BoonView ForChoice(OfferingChoice choice, IPlayerStats stats)
+        {
             if (choice == null)
             {
                 return new BoonView(null, string.Empty, string.Empty, string.Empty);
@@ -38,11 +53,26 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Boons
                 return view;
             }
 
+            var rank = choice.OfferRank < 1 ? 1 : choice.OfferRank;
+            var description = choice.IsBoon
+                ? ConditionalBoonCardText.Describe(choice.Boon, rank, stats ?? ResolveStats(null))
+                : choice.Description;
             return new BoonView(
                 choice.Icon,
                 choice.DisplayName,
-                choice.Description,
+                description,
                 string.Empty);
+        }
+
+        private static IPlayerStats ResolveStats(IRunHost host)
+        {
+            if (host != null && host.TryGet<IPlayerStats>(out var stats))
+            {
+                return stats;
+            }
+
+            var graph = Object.FindFirstObjectByType<PlayerStatGraphBehaviour>();
+            return graph;
         }
     }
 }

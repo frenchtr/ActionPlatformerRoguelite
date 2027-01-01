@@ -84,16 +84,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
             this.SyncDeathMarkVisual();
         }
 
-        public void AddMagnitude(string key, float amount)
-        {
-            this.state.AddMagnitude(key, amount);
-        }
-
-        public float Magnitude(string key)
-        {
-            return this.state.Magnitude(key);
-        }
-
         public void Clear()
         {
             this.ClearDeathMarkVisual();

@@ -16,7 +16,11 @@ MonoBehaviour:
   displayName: Glass Cannon
   description: The ability deals triple damage and its cooldown is 1.5 seconds longer. Maximum health drops by 25. Weapon hits deal half damage.
   icon: {fileID: 21300000, guid: a405f2291ffa9c84b9ebf6a2ae8b7181, type: 3}
-  effects: []
+  effects:
+  - {fileID: 2000000001}
+  - {fileID: 2000000002}
+  - {fileID: 2000000003}
+  - {fileID: 2000000004}
   requiresMetaUnlock: 0
   rule: 35
   rulePrimary: 25
@@ -30,3 +34,71 @@ MonoBehaviour:
   rankMode: 0
   rankValues: []
   rankDescriptionFormat: ""
+
+--- !u!114 &2000000001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 84bf5ea2fe6540caa81fc30d84193e56, type: 3}
+  m_Name: Glass Cannon Ability Power
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Content::TravisRFrench.ActionPlatformerRoguelite.Content.Effects.ModifyStatEffectTemplate
+  statTarget: 4
+  mode: 2
+  value: 3
+  modifierGroup: {fileID: 0}
+  fallbackGroupPriority: 0
+
+--- !u!114 &2000000002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 84bf5ea2fe6540caa81fc30d84193e56, type: 3}
+  m_Name: Glass Cannon Attack Power
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Content::TravisRFrench.ActionPlatformerRoguelite.Content.Effects.ModifyStatEffectTemplate
+  statTarget: 2
+  mode: 2
+  value: 0.5
+  modifierGroup: {fileID: 0}
+  fallbackGroupPriority: 0
+
+--- !u!114 &2000000003
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7ba447c138d14ea6ad84af3e1fd9d498, type: 3}
+  m_Name: Glass Cannon Ability Cooldown
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Content::TravisRFrench.ActionPlatformerRoguelite.Content.Effects.ReduceAbilityCooldownEffectTemplate
+  amount: -1.5
+
+--- !u!114 &2000000004
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 84bf5ea2fe6540caa81fc30d84193e56, type: 3}
+  m_Name: Glass Cannon Maximum Health
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Content::TravisRFrench.ActionPlatformerRoguelite.Content.Effects.ModifyStatEffectTemplate
+  statTarget: 1
+  mode: 0
+  value: -25
+  modifierGroup: {fileID: 0}
+  fallbackGroupPriority: 0
