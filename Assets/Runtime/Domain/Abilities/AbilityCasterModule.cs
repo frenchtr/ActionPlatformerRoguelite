@@ -236,7 +236,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
             var abilityRoot = this.ability.gameObject;
             var damageEffect = abilityRoot.GetComponent<DamageEffect>()
                 ?? abilityRoot.GetComponentInChildren<DamageEffect>(true);
-            if (damageEffect != null && this.damageStat != null)
+            if (damageEffect != null && this.damageStat != null && damageEffect.UseCasterDamage)
             {
                 damageEffect.Damage = this.damageStat.Value;
             }

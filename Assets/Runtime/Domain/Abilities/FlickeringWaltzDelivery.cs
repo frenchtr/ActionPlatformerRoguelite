@@ -8,13 +8,13 @@ using UnityEngine;
 namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
 {
     /// <summary>
-    /// Charge-gated chain of blink-strikes. At cast it takes the living on-screen foes in
-    /// facing, nearest-first from the cast origin. Each strike blinks the player to the far
+    /// Charge-gated chain of blink-strikes. At cast it takes the living on-screen foes,
+    /// nearest-first from the cast origin. Each strike blinks the player to the far
     /// side of the next living foe on the XY play plane, turns facing toward that foe, and
     /// applies the Ability effects to that foe only. After the first pass it round-robins
     /// the same chain until the hit count is spent or no living foe remains. A kill during
     /// the chain grants a charge. When the chain ends the player returns to the cast
-    /// position. The player holds i-frames for the whole chain.
+    /// position. The player holds i-frames and movement stays locked for the whole chain.
     /// </summary>
     public sealed class FlickeringWaltzDelivery : MonoBehaviour, IAbilityDelivery
     {
@@ -42,7 +42,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
         private bool active;
         private bool completing;
         private bool holdingInvulnerability;
+        private bool lockHeld;
         private Health invulnerabilityHealth;
+        private CharacterMovementController movement;
         private AbilityContext context;
         private Action applyEffects;
         private Action onComplete;
@@ -100,6 +102,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
         {
             this.Begin(context, applyEffects, onComplete);
             this.TakeInvulnerability();
+            this.SetPlayerLocked(true);
             this.TryStrikeNext(applyEffects);
 
             if (this.strikeInterval <= 0f)
@@ -184,6 +187,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
 
             var owner = context?.Owner;
             this.castPosition = owner != null ? owner.transform.position : Vector3.zero;
+            this.movement = owner != null
+                ? owner.GetComponent<CharacterMovementController>()
+                    ?? owner.GetComponentInParent<CharacterMovementController>()
+                : null;
             var direction = context != null ? context.AimData.Direction : Vector3.right;
             this.castFacingSign = direction.x < 0f
                 ? -1
@@ -201,12 +208,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
             if (owner == null)
             {
                 return;
-            }
-
-            var origin = this.context != null ? this.context.AimData.Origin : this.castPosition;
-            if (origin == Vector3.zero && this.castPosition != Vector3.zero)
-            {
-                origin = this.castPosition;
             }
 
             var enemies = UnityEngine.Object.FindObjectsByType<EnemyDeath>(
@@ -233,17 +234,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
                 }
 
                 var position = enemyTransform.position;
-                if ((position.x - this.castPosition.x) * this.castFacingSign < -0.0001f)
-                {
-                    continue;
-                }
-
                 if (!this.IsOnScreen(position))
                 {
                     continue;
                 }
 
-                this.chain.Add(new EnemyTarget(health, enemyTransform, (position - origin).sqrMagnitude));
+                var horizontalOffset = position.x - this.castPosition.x;
+                this.chain.Add(new EnemyTarget(health, enemyTransform, horizontalOffset * horizontalOffset));
             }
 
             this.chain.Sort(CompareNearestFirst);
@@ -403,21 +400,24 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
                 return;
             }
 
-            var movement = owner.GetComponent<CharacterMovementController>()
-                ?? owner.GetComponentInParent<CharacterMovementController>();
-            if (movement != null)
+            if (this.movement != null)
             {
-                var motor = movement.Motor;
-                if (motor != null)
-                {
-                    motor.SetPosition(destination);
-                    return;
-                }
-
-                movement.QueueTeleport(destination);
+                this.movement.TeleportTo(destination);
+                return;
             }
 
             owner.transform.position = destination;
+        }
+
+        private void SetPlayerLocked(bool locked)
+        {
+            this.lockHeld = locked;
+            if (this.movement == null)
+            {
+                return;
+            }
+
+            this.movement.MovementSuspended = locked;
         }
 
         private void FaceOwner(GameObject owner, int sign)
@@ -427,9 +427,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
                 return;
             }
 
-            var movement = owner.GetComponent<CharacterMovementController>()
+            var controller = owner.GetComponent<CharacterMovementController>()
                 ?? owner.GetComponentInParent<CharacterMovementController>();
-            movement?.SetFacingSign(sign);
+            controller?.SetFacingSign(sign);
         }
 
         private void TakeInvulnerability()
@@ -480,6 +480,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
                 this.FaceOwner(owner, this.castFacingSign);
             }
 
+            this.SetPlayerLocked(false);
             this.ReleaseInvulnerability();
             var complete = this.onComplete;
             this.context = null;
@@ -504,6 +505,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
 
         private void OnDestroy()
         {
+            if (this.lockHeld)
+            {
+                this.SetPlayerLocked(false);
+            }
+
             this.ReleaseInvulnerability();
         }
 

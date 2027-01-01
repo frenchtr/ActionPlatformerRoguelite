@@ -151,6 +151,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Domain::TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities.DamageEffect
   damage: 18
+  useCasterDamage: 0
 --- !u!114 &8200000000000000010
 MonoBehaviour:
   m_ObjectHideFlags: 0

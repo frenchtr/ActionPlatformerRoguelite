@@ -241,6 +241,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Players
                 LockFacing = this.MovementSuspended,
             };
 
+            var facingBeforeSimulate = this.facingSign;
             Simulate(context, this.modules, this.gravity, ref currentVelocity);
 
             if (this.MovementSuspended)
@@ -262,7 +263,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Players
                 context.FacingSign = command.MoveX > 0f ? 1 : -1;
             }
 
-            if (context.FacingSign != 0)
+            if (context.FacingSign != facingBeforeSimulate)
             {
                 this.facingSign = context.FacingSign;
             }
