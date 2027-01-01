@@ -46,9 +46,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
         [Test]
         public void Changed_GroupsSameId_UsingSoonestRemaining()
         {
+            var haste = Template("haste", ConditionPolarity.Positive);
             var bank = new FakeBank();
-            bank.Items.Add(Condition("haste", ConditionPolarity.Positive, 2.5f));
-            bank.Items.Add(Condition("haste", ConditionPolarity.Positive, 0.4f));
+            bank.Items.Add(new FakeCondition { Template = haste, Time = 2.5f });
+            bank.Items.Add(new FakeCondition { Template = haste, Time = 0.4f });
             var view = new FakeView();
             var presenter = new ConditionTrackerPresenter(view, new SignalBus(), bank);
 
@@ -65,9 +66,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
         {
             var haste = Template("haste", ConditionPolarity.Positive);
             var ward = Template("ward", ConditionPolarity.Positive);
-            var firstHaste = new FakeCondition { Template = haste, RemainingDuration = 2f };
-            var wardCondition = new FakeCondition { Template = ward, RemainingDuration = 2f };
-            var laterHaste = new FakeCondition { Template = haste, RemainingDuration = 0.4f };
+            var firstHaste = new FakeCondition { Template = haste, Time = 2f };
+            var wardCondition = new FakeCondition { Template = ward, Time = 2f };
+            var laterHaste = new FakeCondition { Template = haste, Time = 0.4f };
             var bank = new FakeBank();
             bank.Items.Add(firstHaste);
             bank.Items.Add(wardCondition);
@@ -99,7 +100,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             var presenter = new ConditionTrackerPresenter(view, bus, bank);
             presenter.Initialize();
 
-            condition.RemainingDuration = 3f;
+            condition.Time = 3f;
             bus.Publish(new ConditionBankChangedSignal { Bank = bank });
 
             Assert.AreEqual(3f, view.Positive[0].RemainingDuration, 0.0001f);
@@ -109,9 +110,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
         [Test]
         public void Changed_OneExpiry_DropsStackCount()
         {
+            var haste = Template("haste", ConditionPolarity.Positive);
             var bank = new FakeBank();
-            var first = Condition("haste", ConditionPolarity.Positive, 1f);
-            var second = Condition("haste", ConditionPolarity.Positive, 2f);
+            var first = new FakeCondition { Template = haste, Time = 1f };
+            var second = new FakeCondition { Template = haste, Time = 2f };
             bank.Items.Add(first);
             bank.Items.Add(second);
             var view = new FakeView();
@@ -194,7 +196,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             return new FakeCondition
             {
                 Template = Template(id, polarity, hidden),
-                RemainingDuration = remaining,
+                Time = remaining,
             };
         }
 
@@ -213,6 +215,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
         {
             public string Id { get; set; }
 
+            public string DisplayName => this.Id;
+
             public ConditionPolarity Polarity { get; set; }
 
             public Sprite Icon => null;
@@ -221,11 +225,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
 
             public float Duration { get; set; }
 
+            public float TickInterval => 1f;
+
             public int MaxStacks => 5;
 
             public ConditionStackRefreshMode StackRefreshMode => ConditionStackRefreshMode.RefreshAll;
 
-            public ICondition Create(GameObject source, IConditionBank bank)
+            public bool PersistsUntilRemoved => false;
+
+            public ICondition Create(
+                object source,
+                GameObject originator,
+                IConditionBank bank,
+                float magnitude)
             {
                 return null;
             }
@@ -233,29 +245,33 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
 
         private sealed class FakeCondition : ICondition
         {
-            public string TemplateId => this.Template != null ? this.Template.Id : string.Empty;
-
             public IConditionTemplate Template { get; set; }
 
-            public float RemainingDuration { get; set; }
+            public object Source => null;
 
-            public void OnApplied(ConditionPayload payload)
+            public GameObject Originator => null;
+
+            public float Magnitude { get; set; } = 1f;
+
+            public float Time { get; set; }
+
+            public void Apply(ConditionPayload payload)
             {
             }
 
-            public void OnTicked(ConditionPayload payload)
+            public void Tick(ConditionPayload payload)
             {
             }
 
-            public void OnExpired(ConditionPayload payload)
+            public void Expire(ConditionPayload payload)
             {
             }
 
-            public void OnDispelled(ConditionPayload payload)
+            public void Dispel(ConditionPayload payload)
             {
             }
 
-            public void OnRemoved(ConditionPayload payload)
+            public void Remove(ConditionPayload payload)
             {
             }
         }
@@ -266,8 +282,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
 
             public IReadOnlyList<ICondition> Conditions => this.Items;
 
-            public void Apply(IConditionTemplate template, GameObject source)
+            public ICondition Apply(
+                IConditionTemplate template,
+                object source,
+                GameObject originator,
+                float magnitude = 1f)
             {
+                return null;
             }
 
             public bool Remove(ICondition condition)
@@ -289,12 +310,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             {
             }
 
-            public int CountByTemplateId(string templateId)
+            public int Count(IConditionTemplate template)
             {
                 var count = 0;
                 for (var i = 0; i < this.Items.Count; i++)
                 {
-                    if (this.Items[i].TemplateId == templateId)
+                    if (ReferenceEquals(this.Items[i].Template, template))
                     {
                         count++;
                     }

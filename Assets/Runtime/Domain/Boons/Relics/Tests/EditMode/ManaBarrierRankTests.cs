@@ -42,7 +42,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Boons.Relics
             player.SetActive(true);
 
             var template = ScriptableObject.CreateInstance<ConditionTemplate>();
-            Set(template, "id", "mana-barrier");
             Set(template, "duration", 0f);
             Set(template, "maxStacks", 1);
             Set(template, "persistsUntilRemoved", true);

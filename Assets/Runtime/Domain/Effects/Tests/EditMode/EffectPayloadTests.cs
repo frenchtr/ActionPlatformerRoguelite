@@ -113,29 +113,33 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Effects
 
         private sealed class FakeCondition : ICondition
         {
-            public string TemplateId => "fake";
-
             public IConditionTemplate Template => null;
 
-            public float RemainingDuration { get; set; }
+            public object Source => null;
 
-            public void OnApplied(ConditionPayload payload)
+            public GameObject Originator => null;
+
+            public float Magnitude { get; set; } = 1f;
+
+            public float Time { get; set; }
+
+            public void Apply(ConditionPayload payload)
             {
             }
 
-            public void OnTicked(ConditionPayload payload)
+            public void Tick(ConditionPayload payload)
             {
             }
 
-            public void OnExpired(ConditionPayload payload)
+            public void Expire(ConditionPayload payload)
             {
             }
 
-            public void OnDispelled(ConditionPayload payload)
+            public void Dispel(ConditionPayload payload)
             {
             }
 
-            public void OnRemoved(ConditionPayload payload)
+            public void Remove(ConditionPayload payload)
             {
             }
         }

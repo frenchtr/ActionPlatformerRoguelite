@@ -58,12 +58,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Boons.Relics
             SetField(remove, "statTarget", EffectStatTarget.MoveSpeed);
 
             var condition = ScriptableObject.CreateInstance<ConditionTemplate>();
-            SetField(condition, "id", "kill-momentum");
             SetField(condition, "duration", 3f);
             SetField(condition, "maxStacks", 5);
             SetField(condition, "stackRefreshMode", ConditionStackRefreshMode.RefreshAll);
-            SetField(condition, "onAppliedEffects", new EffectTemplate[] { modify });
-            SetField(condition, "onRemovedEffects", new EffectTemplate[] { remove });
+            SetField(condition, "onAppliedEntries", new[] { new EffectEntry(modify, 0f) });
+            SetField(condition, "onRemovedEntries", new[] { new EffectEntry(remove, 0f) });
 
             var relic = ScriptableObject.CreateInstance<RelicDefinition>();
             SetField(relic, "id", "bloodrush");
@@ -86,7 +85,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Boons.Relics
                 Killer = killer,
             });
 
-            Assert.AreEqual(1, bank.CountByTemplateId("kill-momentum"));
+            Assert.AreEqual(1, bank.Count(condition));
             Assert.AreEqual(10f, move.MoveSpeed.Value, 0.001f);
 
             var other = new GameObject("other-killer");
@@ -97,7 +96,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Boons.Relics
                 Killer = foreignKiller,
             });
 
-            Assert.AreEqual(1, bank.CountByTemplateId("kill-momentum"));
+            Assert.AreEqual(1, bank.Count(condition));
 
             Object.DestroyImmediate(register);
             Object.DestroyImmediate(relic);

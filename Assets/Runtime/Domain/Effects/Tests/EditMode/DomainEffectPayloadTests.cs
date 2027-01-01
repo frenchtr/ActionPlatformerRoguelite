@@ -60,14 +60,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Effects
             var bank = go.AddComponent<ConditionBank>();
             var capture = ScriptableObject.CreateInstance<CapturePayloadEffectTemplate>();
             var template = ScriptableObject.CreateInstance<ConditionTemplate>();
-            SetField(template, "id", "payload-condition");
             SetField(template, "duration", 3f);
             SetField(template, "maxStacks", 1);
-            SetField(template, "onAppliedEffects", new EffectTemplate[] { capture });
+            SetField(template, "onAppliedEntries", new[] { new EffectEntry(capture, 0f) });
 
-            bank.Apply(template, go);
+            bank.Apply(template, go, go);
 
-            Assert.AreEqual(1, bank.CountByTemplateId("payload-condition"));
+            Assert.AreEqual(1, bank.Count(template));
             Assert.IsTrue(capture.HasCaptured);
             var payload = capture.Captured;
             Assert.AreEqual(1f, payload.Magnitude, 0.001f);
@@ -173,29 +172,33 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Effects
 
         private sealed class FakeCondition : ICondition
         {
-            public string TemplateId => "fake";
-
             public IConditionTemplate Template => null;
 
-            public float RemainingDuration { get; set; }
+            public object Source => null;
 
-            public void OnApplied(ConditionPayload payload)
+            public GameObject Originator => null;
+
+            public float Magnitude { get; set; } = 1f;
+
+            public float Time { get; set; }
+
+            public void Apply(ConditionPayload payload)
             {
             }
 
-            public void OnTicked(ConditionPayload payload)
+            public void Tick(ConditionPayload payload)
             {
             }
 
-            public void OnExpired(ConditionPayload payload)
+            public void Expire(ConditionPayload payload)
             {
             }
 
-            public void OnDispelled(ConditionPayload payload)
+            public void Dispel(ConditionPayload payload)
             {
             }
 
-            public void OnRemoved(ConditionPayload payload)
+            public void Remove(ConditionPayload payload)
             {
             }
         }
