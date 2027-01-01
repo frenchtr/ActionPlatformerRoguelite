@@ -8,8 +8,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
     /// Gating cost and stage state for Shadowstep.
     /// Stage 1 (cloak) casts while the Stage 1 cooldown is ready and starts no cooldown;
     /// the Stage 1 cooldown starts only when the cloak breaks. While cloaked, Stage 2
-    /// (strike) is ready at once. Taking damage breaks the cloak, returns to Stage 1,
-    /// and starts the Stage 1 cooldown.
+    /// (strike) is ready at once. Taking damage or landing a hit breaks the cloak,
+    /// returns to Stage 1, and starts the Stage 1 cooldown.
     /// </summary>
     public sealed class ShadowstepStageCost : MonoBehaviour, IAbilityCondition, IAbilityCost, IAbilityCooldownTuning, IAbilityTickable
     {
@@ -24,6 +24,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
         private float remaining;
         private bool cloaked;
         private float cloakedHealth;
+        private bool subscribed;
 
         public bool IsCloaked => this.cloaked;
 
@@ -46,8 +47,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
 
         public void Bind(IHasAbilityCooldown target, ISignalBus bus)
         {
+            this.UnsubscribeDamage();
             this.entity = target;
             this.signalBus = bus;
+            this.SubscribeDamage();
             this.PublishCooldownChanged();
         }
 
@@ -140,8 +143,71 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
 
         private void OnDestroy()
         {
+            this.UnsubscribeDamage();
             this.cloaked = false;
             this.CastStage = ShadowstepCastStage.None;
+        }
+
+        private void SubscribeDamage()
+        {
+            if (this.subscribed || this.signalBus == null)
+            {
+                return;
+            }
+
+            this.signalBus.Subscribe<DamagedSignal>(this.OnDamaged);
+            this.subscribed = true;
+        }
+
+        private void UnsubscribeDamage()
+        {
+            if (!this.subscribed || this.signalBus == null)
+            {
+                this.subscribed = false;
+                return;
+            }
+
+            this.signalBus.Unsubscribe<DamagedSignal>(this.OnDamaged);
+            this.subscribed = false;
+        }
+
+        private void OnDamaged(DamagedSignal signal)
+        {
+            if (!this.cloaked || signal.Amount <= 0f || !this.IsOwnHit(signal))
+            {
+                return;
+            }
+
+            this.BreakCloak();
+        }
+
+        /// <summary>
+        /// A hit is damage the owner dealt to someone else. A swing that misses is not a hit.
+        /// </summary>
+        private bool IsOwnHit(DamagedSignal signal)
+        {
+            var owner = this.ResolveOwnerRoot();
+            if (owner == null || signal.Source is not Component source)
+            {
+                return false;
+            }
+
+            if (signal.Target is Component target && target.transform.root == owner)
+            {
+                return false;
+            }
+
+            return source.transform.root == owner;
+        }
+
+        private Transform ResolveOwnerRoot()
+        {
+            if (this.entity is Component component)
+            {
+                return component.transform.root;
+            }
+
+            return this.transform.root;
         }
 
         private void CaptureHealth()

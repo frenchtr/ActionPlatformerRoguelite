@@ -106,7 +106,8 @@ Two stages share one Ability button.
 
 **Cloak break**
 
-- Taking damage, performing the strike, or swapping the Ability breaks the cloak.
+- Taking damage, landing a hit, performing the strike, or swapping the Ability breaks the cloak.
+- A weapon attack that misses is not a hit. The player stays cloaked.
 - Losing the cloak returns Shadowstep to Stage 1 and starts the Stage 1 cooldown.
 - The HUD icon follows the stage.
 

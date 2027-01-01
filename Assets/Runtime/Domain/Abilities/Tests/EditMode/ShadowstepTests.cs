@@ -1,9 +1,12 @@
 using System.Reflection;
 using NUnit.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Enemies.AI;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Vitals;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Weapons;
 using TravisRFrench.ActionPlatformerRoguelite.Presentation.Abilities;
+using TravisRFrench.Signals;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.TestTools.Utils;
@@ -21,6 +24,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
         private static int nextLane;
 
         private readonly System.Collections.Generic.List<GameObject> spawned = new();
+        private ScriptableSignalBus bus;
 
         [TearDown]
         public void TearDown()
@@ -34,6 +38,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             }
 
             this.spawned.Clear();
+
+            if (this.bus != null)
+            {
+                Object.DestroyImmediate(this.bus);
+                this.bus = null;
+            }
         }
 
         [Test]
@@ -177,6 +187,44 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
         }
 
         [Test]
+        public void LandingAHit_BreaksCloak_ReturnsToStageOne_AndStartsCooldown()
+        {
+            var rig = this.CreateRig(1);
+            var weapon = rig.Owner.AddComponent<WeaponModule>();
+            var enemy = this.CreateEnemy(rig.Origin + new Vector3(2f, 0f, 0f), rig.Bus);
+
+            Assert.That(rig.Ability.TryCast(), Is.True);
+            Assert.That(rig.Cost.IsCloaked, Is.True);
+
+            enemy.Health.TakeDamage(weapon, 10f, null);
+
+            Assert.That(rig.Cost.IsCloaked, Is.False);
+            Assert.That(rig.Cost.StageIndex, Is.EqualTo(ShadowstepStages.Cloak));
+            Assert.That(rig.Cost.IsReady, Is.False);
+            Assert.That(rig.Cost.Remaining, Is.EqualTo(StageOneCooldown).Within(0.001f));
+        }
+
+        [Test]
+        public void WeaponAttackWithoutAHit_KeepsCloak()
+        {
+            var rig = this.CreateRig(1);
+            var weaponGo = new GameObject("ShadowstepWeapon");
+            weaponGo.transform.SetParent(rig.Owner.transform, false);
+            this.spawned.Add(weaponGo);
+            var weaponAbility = weaponGo.AddComponent<Ability>();
+            weaponGo.AddComponent<PressTrigger>();
+            rig.Owner.AddComponent<WeaponModule>();
+
+            Assert.That(rig.Ability.TryCast(), Is.True);
+            Assert.That(rig.Cost.IsCloaked, Is.True);
+            Assert.That(weaponAbility.TryCast(), Is.True);
+
+            Assert.That(rig.Cost.IsCloaked, Is.True);
+            Assert.That(rig.Cost.StageIndex, Is.EqualTo(ShadowstepStages.Strike));
+            Assert.That(rig.Delivery.IsHiddenFromEnemies, Is.True);
+        }
+
+        [Test]
         public void StageOneCooldown_BlocksCloak_UntilItElapses()
         {
             var rig = this.CreateRig(1);
@@ -252,12 +300,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             owner.transform.position = origin;
             this.spawned.Add(owner);
 
+            this.bus = ScriptableObject.CreateInstance<ScriptableSignalBus>();
             var health = owner.AddComponent<HealthBehaviour>();
+            SetField(health, "signalBus", this.bus);
             InvokePrivate(health, "Awake");
 
             var facing = owner.AddComponent<FacingStub>();
             facing.FacingSign = facingSign;
             var caster = owner.AddComponent<AbilityCasterModule>();
+            SetField(caster, "signalBus", this.bus);
 
             var abilityGo = new GameObject("Shadowstep");
             abilityGo.transform.SetParent(owner.transform, false);
@@ -291,6 +342,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
                 Delivery = delivery,
                 Facing = facing,
                 Camera = camera,
+                Bus = this.bus,
             };
         }
 
@@ -306,14 +358,26 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             return camera;
         }
 
-        private HealthBehaviour CreateEnemy(Vector3 position)
+        private HealthBehaviour CreateEnemy(Vector3 position, ISignalBus bus = null)
         {
             var enemy = new GameObject("ShadowstepEnemy");
             this.spawned.Add(enemy);
             enemy.transform.position = position;
             var health = enemy.AddComponent<HealthBehaviour>();
+            if (bus != null)
+            {
+                SetField(health, "signalBus", bus);
+            }
+
             InvokePrivate(health, "Awake");
             return health;
+        }
+
+        private static void SetField(object target, string field, object value)
+        {
+            target.GetType()
+                .GetField(field, BindingFlags.Instance | BindingFlags.NonPublic)
+                ?.SetValue(target, value);
         }
 
         private static void InvokePrivate(object target, string methodName)
@@ -334,6 +398,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             public ShadowstepDelivery Delivery;
             public FacingStub Facing;
             public Camera Camera;
+            public ISignalBus Bus;
         }
 
         private sealed class FacingStub : MonoBehaviour, IAbilityFacing
