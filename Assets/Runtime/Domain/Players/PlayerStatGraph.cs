@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Stats;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Players
@@ -18,6 +19,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Players
         private readonly Stat attackPower = new();
         private readonly Stat abilityPower = new();
         private readonly Stat abilityRadius = new();
+        private readonly Dictionary<IKeyword, Stat> keywords = new(KeywordIdentityComparer.Instance);
         private readonly StatView attackPowerView;
         private readonly StatView abilityPowerView;
         private readonly StatView abilityRadiusView;
@@ -47,6 +49,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Players
         public IStat AbilityPower => this.abilityPower;
 
         public IStat AbilityRadius => this.abilityRadius;
+
+        public IStat GetKeyword(IKeyword keyword)
+        {
+            return this.GetKeywordStat(keyword);
+        }
+
+        public float ScaleKeyword(IKeyword keyword, float baseValue)
+        {
+            var layer = this.GetKeywordStat(keyword);
+            return layer != null ? layer.Evaluate(baseValue) : baseValue;
+        }
 
         public IStat AttackPowerView => this.attackPowerView;
 
@@ -136,6 +149,41 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Players
             }
 
             this.Recompute();
+        }
+
+        private Stat GetKeywordStat(IKeyword keyword)
+        {
+            if (keyword == null)
+            {
+                return null;
+            }
+
+            if (this.keywords.TryGetValue(keyword, out var existing))
+            {
+                return existing;
+            }
+
+            var created = new Stat();
+            created.Changed += this.OnInputChanged;
+            this.keywords.Add(keyword, created);
+            return created;
+        }
+
+        private sealed class KeywordIdentityComparer : IEqualityComparer<IKeyword>
+        {
+            public static readonly KeywordIdentityComparer Instance = new();
+
+            public bool Equals(IKeyword left, IKeyword right)
+            {
+                return Keywords.Same(left, right);
+            }
+
+            public int GetHashCode(IKeyword keyword)
+            {
+                return keyword is UnityEngine.Object unityObject
+                    ? unityObject.GetHashCode()
+                    : keyword?.GetHashCode() ?? 0;
+            }
         }
     }
 }

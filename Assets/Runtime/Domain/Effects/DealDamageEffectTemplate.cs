@@ -1,3 +1,4 @@
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Stats;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Vitals;
 using UnityEngine;
 
@@ -14,13 +15,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
         [SerializeField]
         private DamageType damageType;
 
+        [SerializeField]
+        private Keyword keyword;
+
         public float Amount => this.amount;
 
         public DamageType DamageType => this.damageType;
 
+        public Keyword Keyword => this.keyword;
+
         public override IEffect Create(EffectPayload payload)
         {
-            return new DealDamageEffect(payload, this.amount, this.damageType);
+            return new DealDamageEffect(payload, this.amount, this.damageType, this.keyword);
         }
     }
 }
