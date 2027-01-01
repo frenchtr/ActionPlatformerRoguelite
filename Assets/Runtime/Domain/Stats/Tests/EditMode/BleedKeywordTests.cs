@@ -1,8 +1,10 @@
 using System.Reflection;
 using NUnit.Framework;
 using TravisRFrench.ActionPlatformerRoguelite.Content.Boons;
+using TravisRFrench.ActionPlatformerRoguelite.Content.Boons.Relics;
 using TravisRFrench.ActionPlatformerRoguelite.Content.Effects;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Boons;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Boons.Relics;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Core.Signals;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Effects;
@@ -23,6 +25,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Stats
             "Assets/Runtime/Content/Stats/Resources/Bleed.asset";
         private const string LaceratePath =
             "Assets/Runtime/Content/Offerings/Lacerate.asset";
+        private const string HemorrhagePath =
+            "Assets/Runtime/Content/Boons/Relics/Hemorrhage.asset";
         private const string TickPath =
             "Assets/Runtime/Content/Effects/Templates/Bleeding Tick Damage.asset";
 
@@ -31,7 +35,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Stats
         {
             var bleed = AssetDatabase.LoadAssetAtPath<Keyword>(BleedPath);
             var tick = AssetDatabase.LoadAssetAtPath<DealDamageEffectTemplate>(TickPath);
-            var lacerate = AssetDatabase.LoadAssetAtPath<StatUpgradeBoon>(LaceratePath);
+            var lacerate = AssetDatabase.LoadAssetAtPath<BoonTemplate>(LaceratePath);
 
             Assert.That(bleed, Is.Not.Null);
             Assert.That(Keywords.Bleed, Is.SameAs(bleed));
@@ -76,7 +80,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Stats
         public void LacerateStacks_RaiseEveryLiveBleedTickByTwoEach()
         {
             using var fixture = new Fixture();
-            var lacerate = AssetDatabase.LoadAssetAtPath<StatUpgradeBoon>(LaceratePath);
+            var lacerate = AssetDatabase.LoadAssetAtPath<BoonTemplate>(LaceratePath);
             fixture.ApplyBleeding(4f);
             fixture.Bank.Tick(1f);
             Assert.That(fixture.Health.Current.Value, Is.EqualTo(96f).Within(0.001f));
@@ -98,7 +102,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Stats
         public void LaterBleedBonus_RaisesExistingBleeding()
         {
             using var fixture = new Fixture();
-            var lacerate = AssetDatabase.LoadAssetAtPath<StatUpgradeBoon>(LaceratePath);
+            var lacerate = AssetDatabase.LoadAssetAtPath<BoonTemplate>(LaceratePath);
             fixture.ApplyBleeding(4f);
             fixture.Bank.Tick(1f);
             Assert.That(fixture.Health.Current.Value, Is.EqualTo(96f).Within(0.001f));
@@ -127,7 +131,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Stats
         public void FlatAndPercentBleed_ScaleExistingStacksTogether()
         {
             using var fixture = new Fixture();
-            var lacerate = AssetDatabase.LoadAssetAtPath<StatUpgradeBoon>(LaceratePath);
+            var lacerate = AssetDatabase.LoadAssetAtPath<BoonTemplate>(LaceratePath);
             fixture.ApplyBleeding(4f);
             fixture.ApplyBleeding(4f);
             lacerate.Apply(fixture.Host);
@@ -150,7 +154,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Stats
             var template = AssetDatabase.LoadAssetAtPath<ConditionTemplate>(BleedingPath);
             SetField(rules, "bleed", template);
             rules.Grant(BoonRuleId.Nicked, 0f, 0f);
-            rules.AddMagnitude("bleed", 2f);
 
             rules.ApplyDot(fixture.HealthBehaviour, "bleed", 2f);
             Assert.That(fixture.Bank.Count(template), Is.EqualTo(1));
@@ -159,9 +162,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Stats
             fixture.Bank.Tick(1f);
             Assert.That(fixture.Health.Current.Value, Is.EqualTo(96f).Within(0.001f));
 
-            var lacerate = AssetDatabase.LoadAssetAtPath<StatUpgradeBoon>(LaceratePath);
+            var lacerate = AssetDatabase.LoadAssetAtPath<BoonTemplate>(LaceratePath);
             lacerate.Apply(fixture.Host);
-            Assert.That(rules.Magnitude("bleed"), Is.EqualTo(2f).Within(0.001f));
             fixture.Bank.Tick(1f);
             Assert.That(fixture.Health.Current.Value, Is.EqualTo(90f).Within(0.001f));
         }
@@ -175,6 +177,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Stats
             public Health Health => this.HealthBehaviour.Health;
             public PlayerStatGraphBehaviour Graph { get; }
             public RunHostBehaviour Host { get; }
+            public RelicInventoryBehaviour Relics { get; }
             public ScriptableSignalBus Bus { get; }
             public ConditionTemplate Bleeding { get; }
 
@@ -184,9 +187,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Stats
                 this.Originator = new GameObject("BleedKeywordOriginator");
                 this.Originator.SetActive(false);
                 this.Graph = this.Originator.AddComponent<PlayerStatGraphBehaviour>();
+                this.Relics = this.Originator.AddComponent<RelicInventoryBehaviour>();
                 this.Host = this.Originator.AddComponent<RunHostBehaviour>();
                 this.Originator.SetActive(true);
                 Invoke(this.Host, "Awake");
+                var hemorrhage = AssetDatabase.LoadAssetAtPath<RelicDefinition>(HemorrhagePath);
+                Assert.That(hemorrhage, Is.Not.Null);
+                Assert.That(this.Relics.TryAdd(hemorrhage), Is.True);
 
                 this.Target = new GameObject("BleedKeywordTarget");
                 this.Target.SetActive(false);
