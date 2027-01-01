@@ -18,7 +18,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Content.Boons
                 {
                     Id = template.Id,
                     DisplayName = presentation.DisplayName,
-                    Description = presentation.DescribeRank(rank),
+                    Description = LiveDescription(boon, presentation.DescribeRank(rank), rank, host),
                     Icon = presentation.Icon,
                     Source = source,
                     ShowRarity = true,
@@ -40,6 +40,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Content.Boons
                 Rank = rank,
                 RankCap = boon != null ? boon.RankCap : 0,
             };
+        }
+
+        private static string LiveDescription(IBoon boon, string authored, int rank, IRunHost host)
+        {
+            var live = ConditionalBoonCardText.Describe(boon, rank, host);
+            return string.IsNullOrEmpty(live) ? authored : live;
         }
 
         private static int RankOf(IBoon boon, IRunHost host)

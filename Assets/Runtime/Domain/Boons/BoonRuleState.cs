@@ -683,17 +683,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
         private float WeaponScale(WeaponHitQuery query, bool sameTarget, ref float damage, BoonActions actions)
         {
             var scale = 1f;
-            if (this.Has(BoonRuleId.EnchantedEdge))
-            {
-                var spend = this.Primary(BoonRuleId.EnchantedEdge) > 0f
-                    ? this.Primary(BoonRuleId.EnchantedEdge)
-                    : 4f;
-                if (actions == null || actions.SpendMana(spend))
-                {
-                    damage += spend;
-                }
-            }
-
             if (this.blessed && this.Has(BoonRuleId.Smite))
             {
                 this.blessed = false;

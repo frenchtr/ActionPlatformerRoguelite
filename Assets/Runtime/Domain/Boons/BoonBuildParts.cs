@@ -42,6 +42,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
 
         public ISustainOnWeaponHitRelay SustainOnHit { get; set; }
 
+        public IManaStrikeHitRelay ManaStrikeHit { get; set; }
+
         public IRunRewardScalars RewardScalars { get; set; }
 
         public IVitalRegen VitalRegen { get; set; }
@@ -92,6 +94,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
             host.TryGet(out IConditionOnKillRelay conditionOnKill);
             host.TryGet(out ISustainOnKillRelay sustainOnKill);
             host.TryGet(out ISustainOnWeaponHitRelay sustainOnHit);
+            host.TryGet(out IManaStrikeHitRelay manaStrikeHit);
             host.TryGet(out IRunRewardScalars rewardScalars);
             host.TryGet(out IVitalRegen vitalRegen);
             host.TryGet(out IIncomingDamageReduction damageReduction);
@@ -118,6 +121,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
             parts.ConditionOnKill = conditionOnKill;
             parts.SustainOnKill = sustainOnKill;
             parts.SustainOnHit = sustainOnHit;
+            parts.ManaStrikeHit = manaStrikeHit;
             parts.RewardScalars = rewardScalars;
             parts.VitalRegen = vitalRegen;
             parts.DamageReduction = damageReduction;
@@ -157,6 +161,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
             parts.ConditionOnKill = Find<IConditionOnKillRelay>(root);
             parts.SustainOnKill = Find<ISustainOnKillRelay>(root);
             parts.SustainOnHit = Find<ISustainOnWeaponHitRelay>(root);
+            parts.ManaStrikeHit = Find<IManaStrikeHitRelay>(root);
             parts.RewardScalars = Find<IRunRewardScalars>(root);
             parts.VitalRegen = Find<IVitalRegen>(root);
             parts.DamageReduction = Find<IIncomingDamageReduction>(root);

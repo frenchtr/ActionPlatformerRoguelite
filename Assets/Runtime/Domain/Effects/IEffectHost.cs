@@ -63,6 +63,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
 
         ISustainOnWeaponHitRelay SustainOnWeaponHitRelay { get; }
 
+        IManaStrikeHitRelay ManaStrikeHitRelay { get; }
+
         Component HostComponent { get; }
     }
 }

@@ -100,6 +100,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
 
             this.FillBody(query);
             var scale = this.state.ModifyWeaponHit(query, this.Actions);
+            var manaStrike = this.GetComponent<IManaStrikeHitRelay>();
+            if (manaStrike != null)
+            {
+                scale = manaStrike.ApplyToWeaponHit(scale);
+            }
+
             this.SyncDeathMarkVisual();
             return scale;
         }

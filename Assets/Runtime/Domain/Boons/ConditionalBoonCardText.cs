@@ -11,15 +11,29 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
     /// </summary>
     public static class ConditionalBoonCardText
     {
+        public const float ManaStrikeBaseCost = 4f;
+        public const float OverchargeCostPerStack = 2f;
+
         public static string Describe(IBoon boon, int rank, IRunHost host)
         {
             IPlayerStats stats = null;
             host?.TryGet(out stats);
-            return Describe(boon, rank, stats);
+            return Describe(boon, rank, stats, host);
         }
 
         public static string Describe(IBoon boon, int rank, IPlayerStats stats)
         {
+            return Describe(boon, rank, stats, null);
+        }
+
+        public static string Describe(IBoon boon, int rank, IPlayerStats stats, IRunHost host)
+        {
+            var live = DescribeManaStrikeCards(boon, host);
+            if (live != null)
+            {
+                return live;
+            }
+
             var condition = boon != null ? boon.DescribeRank(rank) : string.Empty;
             if (boon is not IRelic relic || stats == null || !TryScope(relic.Rule, out var weapon, out var ability))
             {
@@ -81,7 +95,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                 case BoonRuleId.CloseQuarters:
                 case BoonRuleId.DropZone:
                 case BoonRuleId.Smite:
-                case BoonRuleId.EnchantedEdge:
                     weapon = true;
                     return true;
                 case BoonRuleId.Gravity:
@@ -110,6 +123,57 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                 default:
                     return false;
             }
+        }
+
+        private static string DescribeManaStrikeCards(IBoon boon, IRunHost host)
+        {
+            if (boon == null)
+            {
+                return null;
+            }
+
+            var cost = ResolveManaStrikeCost(host);
+            var costText = Format(cost);
+            if (IsManaStrike(boon))
+            {
+                return "A weapon hit spends " + costText
+                    + " mana and deals " + costText
+                    + " extra damage. If you cannot pay, the hit is unchanged.";
+            }
+
+            if (IsOvercharge(boon))
+            {
+                var bonusText = Format(OverchargeCostPerStack);
+                return "Mana-charged weapon hits spend " + bonusText
+                    + " more mana and deal " + bonusText
+                    + " extra damage. Mana Strike spends " + costText
+                    + " mana and deals " + costText + " extra damage.";
+            }
+
+            return null;
+        }
+
+        public static float ResolveManaStrikeCost(IRunHost host)
+        {
+            IManaStrikeHitRelay relay = null;
+            host?.TryGet(out relay);
+            if (relay != null && relay.IsRegistered)
+            {
+                return relay.Cost;
+            }
+
+            var bonus = relay != null ? relay.Bonus : 0f;
+            return ManaStrikeBaseCost + bonus;
+        }
+
+        private static bool IsManaStrike(IBoon boon)
+        {
+            return boon.DisplayName == "Mana Strike" || boon.Id == "enchanted-edge";
+        }
+
+        private static bool IsOvercharge(IBoon boon)
+        {
+            return boon.Id == "Overcharge" || boon.DisplayName == "Overcharge";
         }
 
         private static string Format(float value)
