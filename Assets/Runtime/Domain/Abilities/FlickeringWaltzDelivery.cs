@@ -293,13 +293,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
                 ctx.Targets.Add(target.Health);
             }
 
+            this.ArmKillCredit(owner, target.Health);
             applyEffects?.Invoke();
-            if (IsDead(target))
-            {
-                this.GetComponent<ChargeCost>()?.GrantCharge();
-            }
-
+            this.GetComponent<KillCreditWindow>()?.Tick(0f);
             return true;
+        }
+
+        private void ArmKillCredit(GameObject owner, IHasHealth target)
+        {
+            var window = KillCreditWindow.Ensure(this.gameObject);
+            window?.Arm(owner, target, this.GrantChargeOnKill);
+        }
+
+        private void GrantChargeOnKill()
+        {
+            this.GetComponent<ChargeCost>()?.GrantCharge();
         }
 
         private EnemyTarget PickNextLiving()
@@ -356,14 +364,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
                 && target.Health != null
                 && target.Health.Health != null
                 && !target.Health.Health.IsDead;
-        }
-
-        private static bool IsDead(EnemyTarget target)
-        {
-            return target == null
-                || target.Health == null
-                || target.Health.Health == null
-                || target.Health.Health.IsDead;
         }
 
         private static int CompareNearestFirst(EnemyTarget a, EnemyTarget b)

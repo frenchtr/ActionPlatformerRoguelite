@@ -64,12 +64,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
 
         public bool Evaluate(AbilityContext context)
         {
-            return this.IsShadowstepStrike() || this.charges >= 1;
+            return ShadowstepCostRules.SkipChargeCost(this) || this.charges >= 1;
         }
 
         public void Commit(AbilityContext context)
         {
-            if (this.IsShadowstepStrike() || this.charges <= 0)
+            if (ShadowstepCostRules.SkipChargeCost(this) || this.charges <= 0)
             {
                 return;
             }
@@ -160,15 +160,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
             }
 
             this.PublishChanged();
-        }
-
-        /// <summary>
-        /// Shadowstep Stage 2 is the second half of a cloak that already spent a charge.
-        /// </summary>
-        private bool IsShadowstepStrike()
-        {
-            var stage = this.GetComponent<ShadowstepStageCost>();
-            return stage != null && stage.IsCloaked;
         }
 
         private void PublishChanged()

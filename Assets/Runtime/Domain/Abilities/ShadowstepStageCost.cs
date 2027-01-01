@@ -8,10 +8,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
 {
     /// <summary>
     /// Stage state for Shadowstep.
-    /// Stage 1 (cloak) spends a charge. Activating Stage 1 applies the Invisibility
-    /// Condition to the player. Breaking the cloak for any reason removes that Condition.
-    /// While cloaked, Stage 2 (strike) is ready at once and spends no charge. Taking
-    /// damage or landing a hit breaks the cloak and returns to Stage 1.
+    /// Stage 1 (cloak) spends a charge and no mana. Activating Stage 1 applies the
+    /// Invisibility Condition to the player. Breaking the cloak for any reason
+    /// removes that Condition. While cloaked, Stage 2 (strike) spends mana and no
+    /// charge. Taking damage or landing a hit breaks the cloak and returns to Stage 1.
     /// </summary>
     public sealed class ShadowstepStageCost : MonoBehaviour, IAbilityCondition, IAbilityCost, IAbilityTickable
     {
@@ -26,8 +26,23 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
         private bool cloaked;
         private float cloakedHealth;
         private bool subscribed;
+        private bool castCostSnapshotValid;
+        private bool strikeCast;
 
         public bool IsCloaked => this.cloaked;
+
+        /// <summary>
+        /// True when the current cast is Stage 2. Captured from cloak state at the
+        /// first cost query so later Stage 1 cloak cannot change the spend.
+        /// </summary>
+        internal bool IsStrikeCast
+        {
+            get
+            {
+                this.EnsureCastCostSnapshot();
+                return this.strikeCast;
+            }
+        }
 
         public ConditionTemplate InvisibilityTemplate
         {
@@ -55,6 +70,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
 
         public void Commit(AbilityContext context)
         {
+            this.EnsureCastCostSnapshot();
             if (this.cloaked)
             {
                 this.CastStage = ShadowstepCastStage.Strike;
@@ -123,10 +139,30 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
             this.ClearCloak();
         }
 
+        /// <summary>
+        /// Drops the Stage 1/2 spend snapshot after the cast finishes or the cloak breaks.
+        /// </summary>
+        internal void ClearCastCostSnapshot()
+        {
+            this.castCostSnapshotValid = false;
+        }
+
+        private void EnsureCastCostSnapshot()
+        {
+            if (this.castCostSnapshotValid)
+            {
+                return;
+            }
+
+            this.strikeCast = this.cloaked;
+            this.castCostSnapshotValid = true;
+        }
+
         private void ClearCloak()
         {
             this.cloaked = false;
             this.CastStage = ShadowstepCastStage.None;
+            this.ClearCastCostSnapshot();
             this.RemoveInvisibility();
         }
 
