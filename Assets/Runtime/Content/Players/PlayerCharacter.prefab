@@ -790,6 +790,7 @@ GameObject:
   - component: {fileID: 7818057738846741269}
   - component: {fileID: 3542230404236411865}
   - component: {fileID: 3130000000000000313}
+  - component: {fileID: 9100000007}
   m_Layer: 0
   m_Name: PlayerCharacter
   m_TagString: Player
@@ -2081,6 +2082,19 @@ MonoBehaviour:
   abilityRadiusBase: 2.2
   attackWeight: 1
   abilityWeight: 0.5
+--- !u!114 &9100000007
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9203573358294875747}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5ddf592d2f9441e5a7159f0b55d8eb4a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Domain::TravisRFrench.ActionPlatformerRoguelite.Domain.Boons.FixedDamageRelicRelay
+  signalBus: {fileID: 11400000, guid: c96a6d90602823a428fda4f52769b95d, type: 2}
 --- !u!1001 &493609050635292676
 PrefabInstance:
   m_ObjectHideFlags: 0

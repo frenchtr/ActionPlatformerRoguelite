@@ -65,6 +65,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
 
         IManaStrikeHitRelay ManaStrikeHitRelay { get; }
 
+        IFixedDamageRelicRelay FixedDamageRelicRelay { get; }
+
         Component HostComponent { get; }
     }
 }

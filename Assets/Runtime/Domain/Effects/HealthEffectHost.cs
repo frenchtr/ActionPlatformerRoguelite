@@ -72,6 +72,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
 
         public IManaStrikeHitRelay ManaStrikeHitRelay => null;
 
+        public IFixedDamageRelicRelay FixedDamageRelicRelay => null;
+
         public Component HostComponent => this.health as Component;
     }
 }

@@ -16,7 +16,8 @@ MonoBehaviour:
   displayName: Shadowstep
   description: "A dash spends 15 mana, grants 0.05 seconds of invulnerability, and deals 12 damage to enemies you pass through."
   icon: {fileID: 21300000, guid: 1ae78c850b70c1b41ae3307d412b1624, type: 3}
-  effects: []
+  effects:
+  - {fileID: 2000000001}
   requiresMetaUnlock: 0
   rule: 28
   rulePrimary: 15
@@ -29,3 +30,21 @@ MonoBehaviour:
   rankMode: 0
   rankValues: []
   rankDescriptionFormat: ""
+
+--- !u!114 &2000000001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fa1be7e9c8f542089f70c3ee834242d2, type: 3}
+  m_Name: Shadowstep Trigger
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Domain::TravisRFrench.ActionPlatformerRoguelite.Domain.Effects.RegisterFixedDamageTriggerEffectTemplate
+  trigger: 3
+  damageEffect: {fileID: 11400000, guid: 85fc8b8dff2b4a8fb9a5343f006c4170, type: 2}
+  radius: 3.5
+  quietSeconds: 0
+  scaleByDeltaTime: 0

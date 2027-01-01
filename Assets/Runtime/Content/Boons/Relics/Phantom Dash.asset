@@ -39,7 +39,11 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 2d89159d50b9421bb85f9da24c879666, type: 3}
-  m_Name: Phantom Dash Dash Contact
-  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Content::TravisRFrench.ActionPlatformerRoguelite.Content.Effects.EnableDashContactDamageEffectTemplate
-  damage: 25
+  m_Script: {fileID: 11500000, guid: fa1be7e9c8f542089f70c3ee834242d2, type: 3}
+  m_Name: Phantom Dash Trigger
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Domain::TravisRFrench.ActionPlatformerRoguelite.Domain.Effects.RegisterFixedDamageTriggerEffectTemplate
+  trigger: 0
+  damageEffect: {fileID: 11400000, guid: e618dce53e8e4f479f816ae550b1cda1, type: 2}
+  radius: 3.5
+  quietSeconds: 0
+  scaleByDeltaTime: 0
