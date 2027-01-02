@@ -1,0 +1,120 @@
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Weapons;
+using UnityEngine;
+
+namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities.Prototype
+{
+    /// <summary>
+    /// PROTOTYPE: boots Smite in Play Mode.
+    /// Question: does infuse-then-dump holy weapon Smite feel righteous and impactful?
+    /// </summary>
+    public sealed class PrototypeSmiteBootstrap : MonoBehaviour
+    {
+        private AbilityCasterModule caster;
+        private PrototypeSmiteHitRelay relay;
+        private PrototypeSmiteGlow glow;
+        private float retry;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        private static void Boot()
+        {
+            if (FindAnyObjectByType<PrototypeSmiteBootstrap>() != null)
+            {
+                return;
+            }
+
+            var host = new GameObject("PROTOTYPE Smite Ability");
+            DontDestroyOnLoad(host);
+            host.AddComponent<PrototypeSmiteBootstrap>();
+        }
+
+        private void Update()
+        {
+            this.retry -= UnityEngine.Time.unscaledDeltaTime;
+            if (this.caster == null && this.retry <= 0f)
+            {
+                this.retry = 0.25f;
+                this.caster = FindAnyObjectByType<AbilityCasterModule>();
+            }
+
+            if (this.caster == null)
+            {
+                PrototypeSmiteRuntime.Phase = "waiting";
+                PrototypeSmiteRuntime.Detail = "no player caster yet";
+                return;
+            }
+
+            if (this.caster.EquippedAbilityId != PrototypeSmiteIds.AbilityId)
+            {
+                this.Equip();
+            }
+
+            this.EnsureRelay();
+            this.RefreshGlow();
+            this.RefreshOverlay();
+        }
+
+        private void OnGUI()
+        {
+            const int width = 430;
+            GUI.Box(new Rect(8f, 8f, width, 118f), "PROTOTYPE Smite Ability");
+            GUI.Label(new Rect(16f, 28f, width - 16f, 18f), "Infuse with Ability. Next weapon hit dumps every stack.");
+            GUI.Label(new Rect(16f, 46f, width - 16f, 18f), "Phase: " + PrototypeSmiteRuntime.Phase);
+            GUI.Label(new Rect(16f, 64f, width - 16f, 18f), PrototypeSmiteRuntime.Detail);
+            GUI.Label(new Rect(16f, 82f, width - 16f, 18f), "Last burst: " + PrototypeSmiteRuntime.LastBurst);
+            GUI.Label(
+                new Rect(16f, 100f, width - 16f, 18f),
+                $"burst {PrototypeSmiteDamage.BaselineBurst:0}+{PrototypeSmiteDamage.BurstPerExtraStack:0}/extra    untyped (Solar later)");
+        }
+
+        private void Equip()
+        {
+            this.caster.ActiveAbility?.Cancel(includeActive: true);
+            var ability = PrototypeSmiteFactory.Create(this.caster.AbilitiesRoot);
+            this.caster.AdoptAbility(ability);
+            PrototypeSmiteRuntime.Phase = "ready";
+            PrototypeSmiteRuntime.Detail = "Smite equipped";
+        }
+
+        private void EnsureRelay()
+        {
+            var weapon = this.caster.GetComponent<WeaponModule>()
+                ?? this.caster.GetComponentInParent<WeaponModule>();
+            if (weapon == null)
+            {
+                return;
+            }
+
+            if (this.relay == null)
+            {
+                this.relay = this.caster.gameObject.GetComponent<PrototypeSmiteHitRelay>()
+                    ?? this.caster.gameObject.AddComponent<PrototypeSmiteHitRelay>();
+                this.relay.Bind(this.caster.SignalBus, weapon);
+            }
+        }
+
+        private void RefreshGlow()
+        {
+            if (this.glow == null)
+            {
+                this.glow = this.gameObject.GetComponent<PrototypeSmiteGlow>()
+                    ?? this.gameObject.AddComponent<PrototypeSmiteGlow>();
+            }
+
+            var stacks = PrototypeSmiteRuntime.CountStacks(this.caster.gameObject);
+            this.glow.Refresh(this.caster.gameObject, stacks);
+        }
+
+        private void RefreshOverlay()
+        {
+            var ability = this.caster.ActiveAbility;
+            var charges = ability?.Charges;
+            var mana = PrototypeSmiteRuntime.ReadMana(this.caster.gameObject);
+            var stacks = PrototypeSmiteRuntime.CountStacks(this.caster.gameObject);
+            var chargeText = charges != null
+                ? $"{charges.Charges}/{charges.MaxCharges}  recharge {charges.RechargeRemaining:0.00}"
+                : "?";
+            PrototypeSmiteRuntime.Detail =
+                $"charges {chargeText}  mana {mana:0}  stacks {stacks}/{PrototypeSmiteRuntime.MaxStacks}  glow={(stacks > 0 ? "on" : "off")}";
+        }
+    }
+}

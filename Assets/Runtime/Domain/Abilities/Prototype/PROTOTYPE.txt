@@ -1,0 +1,29 @@
+PROTOTYPE — wipe me. Throwaway branch: cursor/smite-ability-prototype-084f
+
+Question: does Smite as a charge-and-dump Ability feel like a paladin infusing a weapon, then bringing holy power down all at once?
+
+Loop:
+- Ability spends mana and one of two charges, then adds one Smite Condition stack
+- Stacks persist until a connecting weapon hit
+- The weapon glows while any stack is active; glow grows with stacks
+- The next connecting weapon attack consumes every stack and deals bonus untyped burst damage
+- Burst is baseline-strong at 1 stack and grows per extra stack
+
+Prototype starting values:
+- 2 charges, 8s recharge
+- 25 mana per activation
+- max 5 stacks
+- burst = 42 + 30 per extra stack (1: 42, 2: 72, 3: 102, 4: 132, 5: 162)
+- burst uses untyped damage; swap PrototypeSmiteDamage.BurstType to Solar later
+
+Assumptions to judge in play:
+- A missed swing keeps the stacks
+- A swing or arrow that hits several foes dumps once and bursts on each of those foes
+- Cast is denied at max stacks so charges and mana are not wasted
+
+Play Mode:
+- Enter Gameplay. The prototype equips Smite automatically
+- Ability infuses. Attack dumps
+- Overlay shows charges, mana, stacks, glow, and the last burst
+
+This is not production. Do not merge to main.
