@@ -74,10 +74,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Offerings
                 }
 
                 var next = choice.OfferRank > 0 ? choice.OfferRank : 1;
-                if (OfferingSlotRules.Allows(choice.Boon, next, slot, encounter, sympathy))
+                if (!OfferingSlotRules.Allows(choice.Boon, next, slot, encounter, sympathy))
                 {
-                    legal.Add(choice);
+                    continue;
                 }
+
+                if (slot == OfferingSlot.Featured && !choice.Boon.ChangesFightRule)
+                {
+                    continue;
+                }
+
+                legal.Add(choice);
             }
 
             if (legal.Count == 0)

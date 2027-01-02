@@ -108,7 +108,7 @@ An Evolution transforms a Weapon or an Ability when its Prerequisite is met. It 
 
 An Evolution changes how that Weapon or Ability behaves in a fight. After the player takes it, the next fight should play differently in a way they can name: a new verb, a new hit rule, a new movement, or another readable change in play. A damage bump, a cooldown cut, a mana cut, or another number-only change is a Weapon Upgrade, an Ability Upgrade, or a Stat Upgrade.
 
-The two current Evolutions do not yet meet this rule. Crimson Brand adds Weapon damage after Keen Edge. Spell Echo shortens Ability cooldown after Haste.
+Crimson Brand brands Weapon hits, and the brand detonates a moment later. Spell Echo makes Ability hits echo, striking the same foes again.
 
 **Reward tension:** mid-run “new active ability” fights the button budget. Prefer upgrades, Evolutions, and Boons. Treat brand-new actives as rare or replacement picks.
 

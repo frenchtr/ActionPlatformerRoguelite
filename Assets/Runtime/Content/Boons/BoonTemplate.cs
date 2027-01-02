@@ -24,6 +24,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Content.Boons
         [SerializeField]
         private BoonKind kind = BoonKind.StatUpgrade;
         [SerializeField]
+        private bool changesFightRule;
+        [SerializeField]
         private bool isUnique;
         [SerializeField]
         private BuildTag[] tags = System.Array.Empty<BuildTag>();
@@ -52,6 +54,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Content.Boons
             this.effects ?? System.Array.Empty<EffectTemplate>();
 
         public BoonKind Kind => this.kind == 0 ? BoonKind.StatUpgrade : this.kind;
+
+        public bool ChangesFightRule => this.changesFightRule;
 
         public bool IsUnique => this.isUnique;
 
