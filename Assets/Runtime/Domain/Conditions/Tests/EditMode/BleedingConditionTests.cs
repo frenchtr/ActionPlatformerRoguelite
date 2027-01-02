@@ -25,6 +25,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Conditions
             Assert.That(template.DisplayName, Is.EqualTo("Bleeding"));
             Assert.That(template.Polarity, Is.EqualTo(ConditionPolarity.Negative));
             Assert.That(template.Duration, Is.EqualTo(4f).Within(0.001f));
+            Assert.That(template.MaxStacks, Is.EqualTo(3));
+            Assert.That(template.StackRefreshMode, Is.EqualTo(ConditionStackRefreshMode.RefreshAll));
+            Assert.That(template.DispelStackMode, Is.EqualTo(ConditionDispelStackMode.All));
+            Assert.That(template.PersistsUntilRemoved, Is.False);
             Assert.That(template.TickInterval, Is.EqualTo(1f).Within(0.001f));
             Assert.That(template.OnTickedEntries, Is.Not.Null);
             Assert.That(template.OnTickedEntries.Length, Is.EqualTo(1));
@@ -78,6 +82,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Conditions
             var afterExpire = fixture.Health.Current.Value;
             fixture.Bank.Tick(1f);
             Assert.That(fixture.Health.Current.Value, Is.EqualTo(afterExpire).Within(0.001f));
+        }
+
+        [Test]
+        public void Bleeding_Dispel_RemovesTheWholeStackGroup()
+        {
+            var template = AssetDatabase.LoadAssetAtPath<ConditionTemplate>(BleedingPath);
+            using var fixture = new Fixture();
+            fixture.Bank.Apply(template, fixture.Originator, fixture.Target, 4f);
+            fixture.Bank.Apply(template, fixture.Originator, fixture.Target, 4f);
+            Assert.That(fixture.Bank.Count(template), Is.EqualTo(2));
+
+            Assert.That(fixture.Bank.Dispel(fixture.Bank.Conditions[0]), Is.True);
+            Assert.That(fixture.Bank.Count(template), Is.EqualTo(0));
         }
 
         [Test]

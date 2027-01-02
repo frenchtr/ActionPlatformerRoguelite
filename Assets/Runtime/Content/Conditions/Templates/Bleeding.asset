@@ -19,6 +19,7 @@ MonoBehaviour:
   duration: 4
   maxStacks: 3
   stackRefreshMode: 1
+  dispelStackMode: 1
   onAppliedEntries: []
   onTickedEntries:
   - effect: {fileID: 11400000, guid: 7a1c0e3173174a01b1eed1e9c0a1b006, type: 2}

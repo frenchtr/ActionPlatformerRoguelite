@@ -106,14 +106,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions
                 return false;
             }
 
-            this.NotifyDispelled(condition);
-
-            if (this.conditions.IndexOf(condition) < 0)
+            var template = condition.Template;
+            if (template != null && template.DispelStackMode == ConditionDispelStackMode.All)
             {
-                return true;
+                return this.DispelGroup(template);
             }
 
-            return this.Remove(condition);
+            return this.DispelOne(condition);
         }
 
         public void Clear()
@@ -199,6 +198,46 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions
         private void Update()
         {
             this.Tick(UnityEngine.Time.deltaTime);
+        }
+
+        private bool DispelGroup(IConditionTemplate template)
+        {
+            var members = new List<ICondition>();
+            for (var i = this.conditions.Count - 1; i >= 0; i--)
+            {
+                if (SameTemplate(this.conditions[i].Template, template))
+                {
+                    members.Add(this.conditions[i]);
+                }
+            }
+
+            var dispelled = false;
+            for (var i = 0; i < members.Count; i++)
+            {
+                if (this.DispelOne(members[i]))
+                {
+                    dispelled = true;
+                }
+            }
+
+            return dispelled;
+        }
+
+        private bool DispelOne(ICondition condition)
+        {
+            if (condition == null || this.conditions.IndexOf(condition) < 0)
+            {
+                return false;
+            }
+
+            this.NotifyDispelled(condition);
+
+            if (this.conditions.IndexOf(condition) < 0)
+            {
+                return true;
+            }
+
+            return this.Remove(condition);
         }
 
         private void RefreshAllTimes(IConditionTemplate template, float duration)

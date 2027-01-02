@@ -30,6 +30,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions
         private ConditionStackRefreshMode stackRefreshMode = ConditionStackRefreshMode.RefreshAll;
 
         [SerializeField]
+        private ConditionDispelStackMode dispelStackMode = ConditionDispelStackMode.One;
+
+        [SerializeField]
         private EffectEntry[] onAppliedEntries;
 
         [SerializeField]
@@ -77,6 +80,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions
 
         public ConditionStackRefreshMode StackRefreshMode => this.stackRefreshMode;
 
+        public ConditionDispelStackMode DispelStackMode => this.dispelStackMode;
+
         public EffectEntry[] OnAppliedEntries => this.onAppliedEntries;
 
         public EffectEntry[] OnTickedEntries => this.onTickedEntries;
@@ -119,7 +124,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions
             ConditionIncomingMitigation incomingMitigation,
             float tickInterval = 1f,
             bool hidden = false,
-            EffectEntry[] onTickedEntries = null)
+            EffectEntry[] onTickedEntries = null,
+            ConditionDispelStackMode dispelStackMode = ConditionDispelStackMode.One)
         {
             var template = CreateInstance<ConditionTemplate>();
             template.hideFlags = HideFlags.HideAndDontSave;
@@ -132,6 +138,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions
             template.tickInterval = tickInterval;
             template.hidden = hidden;
             template.onTickedEntries = onTickedEntries;
+            template.dispelStackMode = dispelStackMode;
             return template;
         }
 
