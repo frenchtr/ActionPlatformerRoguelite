@@ -149,7 +149,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Application.Offerings
                 return;
             }
 
-            this.TryOpenKind(OfferingHandKind.Elite);
+            if (this.TryOpenKind(OfferingHandKind.Elite))
+            {
+                return;
+            }
+
+            this.TryOpenKind(OfferingHandKind.Horde);
         }
 
         private bool TryOpenKind(OfferingHandKind kind)
@@ -186,7 +191,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Application.Offerings
 
             if (!opened)
             {
-                // Elite/boss with missing pools or empty draws are dropped.
+                // Horde/Elite/Boss with missing pools or empty draws are dropped.
                 // Level-ups stay queued so the XP badge can retry once the host/pool is ready.
                 if (kind != OfferingHandKind.LevelUp)
                 {
@@ -197,7 +202,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Application.Offerings
                 return false;
             }
 
-            // Level-ups stay queued until the player takes a card. Elite and boss leave
+            // Level-ups stay queued until the player takes a card. Horde, Elite, and Boss leave
             // the queue when their window opens.
             if (kind != OfferingHandKind.LevelUp)
             {

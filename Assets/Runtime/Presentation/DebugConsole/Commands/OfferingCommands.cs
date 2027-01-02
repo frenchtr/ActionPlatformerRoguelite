@@ -23,7 +23,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.DebugConsole.Comm
                 : "No offering choices open.";
         }
 
-        [Command("offering.open", "Open offering overlay. Optional: elite|boss.")]
+        [Command("offering.open", "Open offering overlay. Optional: horde|elite|boss.")]
         private static string Open(string kind = null)
         {
             if (!DebugConsolePlayerResolver.TryResolveOfferings(out var offerings))
@@ -35,6 +35,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.DebugConsole.Comm
             {
                 offerings.EarnHand(OfferingHandKind.LevelUp);
                 return "Queued/pushed default offering.";
+            }
+
+            if (string.Equals(kind, "horde", System.StringComparison.OrdinalIgnoreCase))
+            {
+                return offerings.EarnHand(OfferingHandKind.Horde)
+                    ? "Opened horde offering."
+                    : "Failed to open horde offering.";
             }
 
             if (string.Equals(kind, "elite", System.StringComparison.OrdinalIgnoreCase))
@@ -51,7 +58,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.DebugConsole.Comm
                     : "Failed to open boss offering.";
             }
 
-            return "Usage: offering.open [elite|boss]";
+            return "Usage: offering.open [horde|elite|boss]";
         }
 
         [Command("offering.pick", "Pick an open offering by index (0-based).")]
