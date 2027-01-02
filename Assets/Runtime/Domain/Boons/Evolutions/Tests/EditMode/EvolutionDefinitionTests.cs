@@ -124,6 +124,63 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Boons.Evolution
             Assert.AreEqual(2f, ability.CooldownDuration, 0.001f);
         }
 
+        [Test]
+        public void LiveCrimsonBrand_GrantsBrandRule_WithoutChangingWeaponDamage()
+        {
+            var evolution = LoadLive("Crimson Brand.asset");
+            var inventory = new RelicInventory();
+            var weapon = new FakeWeapon(20f);
+            var rules = new FakeRules();
+            var host = new FakeHost(inventory, weapon, null, new EvolutionState(), rules);
+
+            Assert.IsFalse(evolution.IsEligible(host));
+
+            inventory.TryAdd(CreateOwnedRelic("keen-blade"));
+            Assert.IsTrue(evolution.IsEligible(host));
+
+            evolution.Apply(host);
+
+            Assert.IsTrue(weapon.IsEvolved);
+            Assert.AreEqual(20f, weapon.Damage.Value, 0.001f);
+            Assert.AreEqual(0, weapon.Damage.Modifiers.Count);
+            Assert.AreEqual(BoonRuleId.CrimsonBrand, rules.Granted);
+            Assert.AreEqual(evolution.RulePrimary, rules.Primary, 0.001f);
+            Assert.AreEqual(evolution.RuleSecondary, rules.Secondary, 0.001f);
+            Assert.IsFalse(evolution.IsEligible(host));
+        }
+
+        [Test]
+        public void LiveSpellEcho_GrantsEchoRule_WithoutChangingCooldown()
+        {
+            var evolution = LoadLive("Spell Echo.asset");
+            var inventory = new RelicInventory();
+            var ability = new FakeAbility(4f);
+            var rules = new FakeRules();
+            var host = new FakeHost(inventory, new FakeWeapon(10f), ability, new EvolutionState(), rules);
+
+            Assert.IsFalse(evolution.IsEligible(host));
+
+            inventory.TryAdd(CreateOwnedRelic("swift-mind"));
+            Assert.IsTrue(evolution.IsEligible(host));
+
+            evolution.Apply(host);
+
+            Assert.IsTrue(ability.IsEvolved);
+            Assert.AreEqual(4f, ability.CooldownDuration, 0.001f);
+            Assert.AreEqual(BoonRuleId.SpellEcho, rules.Granted);
+            Assert.AreEqual(evolution.RulePrimary, rules.Primary, 0.001f);
+            Assert.AreEqual(evolution.RuleSecondary, rules.Secondary, 0.001f);
+            Assert.IsFalse(evolution.IsEligible(host));
+        }
+
+        private static EvolutionDefinition LoadLive(string fileName)
+        {
+            var path = "Assets/Runtime/Content/Boons/Evolutions/" + fileName;
+            var evolution = UnityEditor.AssetDatabase.LoadAssetAtPath<EvolutionDefinition>(path);
+            Assert.IsNotNull(evolution, path);
+            return evolution;
+        }
+
         private static EvolutionDefinition CreateEvolution(
             string id,
             EvolutionTarget target,
@@ -328,23 +385,59 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Boons.Evolution
             }
         }
 
+        private sealed class FakeRules : IBoonRules
+        {
+            public BoonRuleId Granted { get; private set; }
+
+            public float Primary { get; private set; }
+
+            public float Secondary { get; private set; }
+
+            public bool Has(BoonRuleId rule)
+            {
+                return rule != BoonRuleId.None && this.Granted == rule;
+            }
+
+            public bool IsLocked(VerbLock verb)
+            {
+                return false;
+            }
+
+            public void Grant(BoonRuleId rule, float primary, float secondary)
+            {
+                this.Granted = rule;
+                this.Primary = primary;
+                this.Secondary = secondary;
+            }
+
+            public void Clear()
+            {
+                this.Granted = BoonRuleId.None;
+                this.Primary = 0f;
+                this.Secondary = 0f;
+            }
+        }
+
         private sealed class FakeHost : IRunHost
         {
             private readonly IRelicInventory inventory;
             private readonly IWeaponLoadout weapon;
             private readonly IAbilityLoadout ability;
             private readonly IEvolutionState evolutionState;
+            private readonly IBoonRules rules;
 
             public FakeHost(
                 IRelicInventory inventory,
                 IWeaponLoadout weapon,
                 IAbilityLoadout ability,
-                IEvolutionState evolutionState)
+                IEvolutionState evolutionState,
+                IBoonRules rules = null)
             {
                 this.inventory = inventory;
                 this.weapon = weapon;
                 this.ability = ability;
                 this.evolutionState = evolutionState;
+                this.rules = rules;
             }
 
             public bool TryGet<T>(out T capability) where T : class
@@ -370,6 +463,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Boons.Evolution
                 if (this.evolutionState is T st)
                 {
                     capability = st;
+                    return true;
+                }
+
+                if (this.rules is T granted)
+                {
+                    capability = granted;
                     return true;
                 }
 

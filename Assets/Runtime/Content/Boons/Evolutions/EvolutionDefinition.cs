@@ -39,6 +39,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Content.Boons.Evolutions
         [SerializeField]
         private EffectTemplate[] effects;
         [SerializeField]
+        private BoonRuleId rule;
+        [SerializeField]
+        private float rulePrimary;
+        [SerializeField]
+        private float ruleSecondary;
+        [SerializeField]
         private BoonRarity rarity = BoonRarity.Epic;
         [SerializeField]
         private BuildTag[] tags = System.Array.Empty<BuildTag>();
@@ -66,6 +72,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Content.Boons.Evolutions
 
         public IReadOnlyList<EffectTemplate> Effects =>
             this.effects ?? System.Array.Empty<EffectTemplate>();
+
+        public BoonRuleId Rule => this.rule;
+
+        public float RulePrimary => this.rulePrimary;
+
+        public float RuleSecondary => this.ruleSecondary;
 
         public IReadOnlyList<BuildTag> Tags => this.tags ?? System.Array.Empty<BuildTag>();
 
@@ -129,6 +141,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Content.Boons.Evolutions
             }
 
             ContentEffectContexts.Apply(this.effects, host, this);
+
+            if (this.rule != BoonRuleId.None && host.TryGet<IBoonRules>(out var rules))
+            {
+                rules.Grant(this.rule, this.rulePrimary, this.ruleSecondary);
+            }
 
             switch (this.target)
             {

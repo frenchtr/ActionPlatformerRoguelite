@@ -14,30 +14,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Content::TravisRFrench.ActionPlatformerRoguelite.Content.Boons.Evolutions.EvolutionDefinition
   id: crimson-arc
   displayName: Crimson Brand
-  description: Weapon damage +5.
+  description: Weapon hits brand a foe. The brand detonates a moment later.
   icon: {fileID: 21300000, guid: 3604e5be1d834da48b443b5b79bdf5e5, type: 3}
   target: 0
   requiredRelicId: keen-blade
-  effects:
-  - {fileID: 2000000001}
+  effects: []
+  rule: 96
+  rulePrimary: 0.4
+  ruleSecondary: 1
   tags:
   - 3
   rarity: 3
-
---- !u!114 &2000000001
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 84bf5ea2fe6540caa81fc30d84193e56, type: 3}
-  m_Name: Crimson Brand Weapon Damage
-  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Content::TravisRFrench.ActionPlatformerRoguelite.Content.Effects.ModifyStatEffectTemplate
-  statTarget: 2
-  mode: 0
-  value: 5
-  modifierGroup: {fileID: 0}
-  fallbackGroupPriority: 0
