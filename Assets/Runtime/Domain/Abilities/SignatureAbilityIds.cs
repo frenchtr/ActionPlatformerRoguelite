@@ -19,6 +19,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
 
         public const string Shadowstep = "shadowstep";
 
+        public const string Smite = SmiteIds.AbilityId;
+
         public static string Normalize(string abilityId)
         {
             if (string.IsNullOrEmpty(abilityId))
