@@ -20,7 +20,7 @@ MonoBehaviour:
   - 8
   prerequisites: []
   maxStacks: 1
-  rarity: 1
+  rarity: 2
   rankMode: 0
   rankValues: []
   weaponFilter: 0

@@ -49,7 +49,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Offerings
 
     /// <summary>
     /// Which Boon may fill a recipe slot. Recipe slots follow Rarity. Rank is take count.
-    /// The Elite Uncommon slot accepts a first-rank Uncommon. Build tags are not consulted here.
+    /// Rank does not gate Elite slots. Elite Featured is Rare or better.
+    /// Build tags are not consulted here.
     /// </summary>
     public static class OfferingSlotRules
     {
@@ -102,9 +103,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Offerings
                 return nextRank == 1 || !isLast;
             }
 
-            if (encounter == OfferingEncounter.Elite && slot == OfferingSlot.Rare)
+            if (encounter == OfferingEncounter.Elite
+                && (slot == OfferingSlot.Rare || slot == OfferingSlot.Featured))
             {
-                return nextRank > 1 || isLast;
+                return true;
             }
 
             return isLast && encounter == OfferingEncounter.Boss && slot == OfferingSlot.Rare;
@@ -133,7 +135,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Offerings
 
         private static bool AllowsLegendary(bool isLast, OfferingSlot slot, OfferingEncounter encounter)
         {
-            if (!isLast && encounter == OfferingEncounter.Elite && slot == OfferingSlot.Featured)
+            if (encounter == OfferingEncounter.Elite && slot == OfferingSlot.Featured)
             {
                 return true;
             }

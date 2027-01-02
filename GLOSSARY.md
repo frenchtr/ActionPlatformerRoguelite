@@ -182,6 +182,8 @@ One active instance of a Condition on an entity. When the same Condition is appl
 
 The rule for the Rarities in a Hand for an Encounter. A Hand is the cards drawn. A Recipe is the rule. Rank is how many times a Boon has been taken. A Recipe slot accepts a Boon by Rarity. Rank does not decide which Encounter may offer that Boon.
 
+An Elite Hand always contains at least one Rare-or-better Boon. The player may still pick Uncommon or Heal. An empty slot becomes a Heal, unless that Heal would leave the Elite Hand with no Rare-or-better card.
+
 ## Featured
 
 The open card in a Hand. Featured deals a Boon that changes a fight rule: a new verb, a new hit rule, a new movement, or another readable change in the next fight. A number-only bump does not fill Featured. Its allowed Rarities depend on the Encounter. Horde: Uncommon or Rare, or Epic when Draft Sympathy is armed and the card matches the player's Build Tags. Elite: Rare, Epic, or Legendary. Boss: no Featured card. Draft Sympathy and Pity can steer only the Featured card.

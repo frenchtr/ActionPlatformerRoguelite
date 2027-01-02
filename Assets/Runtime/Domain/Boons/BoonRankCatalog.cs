@@ -659,7 +659,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
             {
                 "Double Jump",
                 new BoonRankSpec(
-                    BoonRarity.Uncommon,
+                    BoonRarity.Rare,
                     1,
                     BoonRankMode.Additive,
                     System.Array.Empty<float>(),
@@ -1139,7 +1139,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
             {
                 "Cloudburst",
                 new BoonRankSpec(
-                    BoonRarity.Rare,
+                    BoonRarity.Uncommon,
                     1,
                     BoonRankMode.Additive,
                     System.Array.Empty<float>(),
@@ -1832,6 +1832,71 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                     System.Array.Empty<BuildTag>(),
                     System.Array.Empty<BuildTag>())
             },
+            {
+                "Berserker",
+                RareFightRule()
+            },
+            {
+                "Cheat Death",
+                RareFightRule()
+            },
+            {
+                "Glass Cannon",
+                RareFightRule()
+            },
+            {
+                "Reckless",
+                RareFightRule()
+            },
+            {
+                "Vampirism",
+                RareFightRule()
+            },
+            {
+                "Untouchable",
+                RareFightRule()
+            },
+            {
+                "Corpse Burst",
+                RareFightRule()
+            },
+            {
+                "Last Stand",
+                RareFightRule()
+            },
+            {
+                "Skyhunter",
+                RareFightRule()
+            },
+            {
+                "Vanish",
+                RareFightRule()
+            },
+            {
+                "Spellweaving",
+                RareFightRule()
+            },
+            {
+                "Overchannel",
+                RareFightRule()
+            },
+            {
+                "Blood Tithe",
+                RareFightRule()
+            },
             };
+
+        private static BoonRankSpec RareFightRule()
+        {
+            return new BoonRankSpec(
+                BoonRarity.Rare,
+                1,
+                BoonRankMode.Additive,
+                System.Array.Empty<float>(),
+                string.Empty,
+                System.Array.Empty<BuildTag>(),
+                System.Array.Empty<BuildTag>(),
+                System.Array.Empty<BuildTag>());
+        }
     }
 }

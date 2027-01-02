@@ -29,7 +29,7 @@ MonoBehaviour:
   rulePrimary: 0
   ruleSecondary: 0
   maxStacks: 1
-  rarity: 2
+  rarity: 1
   rankMode: 0
   rankValues: []
   rankDescriptionFormat: 
