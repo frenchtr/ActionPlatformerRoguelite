@@ -58,6 +58,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Content.Boons.Relics
         [SerializeField]
         private string rankDescriptionFormat;
         [SerializeField]
+        private CardValueBinding[] bindings = System.Array.Empty<CardValueBinding>();
+        [SerializeField]
+        private CardValueBinding[] rankBindings = System.Array.Empty<CardValueBinding>();
+        [SerializeField]
         private WeaponOfferFilter weaponFilter;
         [SerializeField]
         private VerbLock requiresVerb;
@@ -105,6 +109,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Content.Boons.Relics
         public BoonRankMode RankMode => this.rankMode;
 
         public IReadOnlyList<float> RankValues => this.rankValues ?? System.Array.Empty<float>();
+
+        public string RankDescriptionFormat => this.rankDescriptionFormat ?? string.Empty;
+
+        public IReadOnlyList<CardValueBinding> Bindings =>
+            this.bindings ?? System.Array.Empty<CardValueBinding>();
+
+        public IReadOnlyList<CardValueBinding> RankBindings =>
+            this.rankBindings ?? System.Array.Empty<CardValueBinding>();
 
         public string DescribeRank(int rank)
         {

@@ -9,5 +9,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Homes.SignatureAb
         public string Description;
         public Sprite Icon;
         public bool IsEquipped;
+        public string Tooltip;
     }
 }

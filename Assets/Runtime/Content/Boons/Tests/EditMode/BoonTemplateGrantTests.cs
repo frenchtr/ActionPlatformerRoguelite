@@ -213,7 +213,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Boons
             Assert.That(presentation, Is.Not.Null);
             Assert.That(presentation.Template, Is.SameAs(template));
             Assert.That(presentation.DisplayName, Is.EqualTo("Quickcast"));
-            Assert.That(presentation.Description, Is.EqualTo("Ability cooldown is 0.15 seconds shorter."));
+            Assert.That(presentation.Description, Is.EqualTo("Ability cooldown is {0} seconds shorter."));
+            Assert.That(presentation.Bindings.Count, Is.EqualTo(1));
             Assert.That(presentation.Icon, Is.Not.Null);
             Assert.That(presentation.RankText(2), Is.EqualTo("Rank 2"));
         }

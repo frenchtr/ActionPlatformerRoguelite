@@ -235,6 +235,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Shops.ShopMenu
                     Price = price,
                     IsSold = item.IsSold,
                     CanAfford = !item.IsSold && gold >= price,
+                    Tooltip = BoonViews.Breakdown(offering, null),
                 };
             }
 

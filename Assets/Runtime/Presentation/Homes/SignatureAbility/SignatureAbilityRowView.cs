@@ -77,6 +77,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Homes.SignatureAb
 
             if (this.descriptionText != null)
             {
+                this.descriptionText.richText = true;
                 this.descriptionText.text = presentation.Description ?? string.Empty;
                 this.descriptionText.fontSize = UiTypeScale.Body;
                 this.descriptionText.color = DialogChromePalette.InkDim;

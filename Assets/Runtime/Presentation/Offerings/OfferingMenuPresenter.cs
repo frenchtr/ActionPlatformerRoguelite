@@ -318,6 +318,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Offerings
                 Rarity = boon != null ? boon.Rarity : BoonRarity.Common,
                 Rank = rank < 1 ? 1 : rank,
                 RankCap = boon != null ? boon.RankCap : 0,
+                Tooltip = BoonViews.Breakdown(offering, this.host),
             };
         }
 

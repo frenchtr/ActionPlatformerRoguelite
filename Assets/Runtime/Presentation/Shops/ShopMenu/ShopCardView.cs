@@ -34,6 +34,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Shops.ShopMenu
 
             if (this.descriptionText != null)
             {
+                this.descriptionText.richText = true;
                 this.descriptionText.text = presentation.Description ?? string.Empty;
             }
 

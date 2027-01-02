@@ -18,7 +18,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Content.Boons
                 {
                     Id = template.Id,
                     DisplayName = presentation.DisplayName,
-                    Description = LiveDescription(boon, presentation.DescribeRank(rank), rank, host),
+                    Description = ResolveTemplateDescription(presentation, template, rank, host),
                     Icon = presentation.Icon,
                     Source = source,
                     ShowRarity = true,
@@ -32,7 +32,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Content.Boons
             {
                 Id = BoonIds.Of(boon),
                 DisplayName = boon != null ? boon.DisplayName : string.Empty,
-                Description = boon != null ? ConditionalBoonCardText.Describe(boon, rank, host) : string.Empty,
+                Description = ResolveRelicDescription(boon, rank, host),
                 Icon = boon != null ? boon.Icon : null,
                 Source = source,
                 ShowRarity = boon != null,
@@ -42,10 +42,54 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Content.Boons
             };
         }
 
-        private static string LiveDescription(IBoon boon, string authored, int rank, IRunHost host)
+        private static string ResolveTemplateDescription(
+            BoonPresentation presentation,
+            IBoonTemplate template,
+            int rank,
+            IRunHost host)
         {
-            var live = ConditionalBoonCardText.Describe(boon, rank, host);
+            var context = CardTextContext.FromHost(host, rank);
+            context.Effects = presentation.Effects;
+            context.RankValues = template.RankValues;
+            if (template.RankMode == BoonRankMode.Absolute
+                && presentation.RankBindings.Count > 0
+                && !string.IsNullOrEmpty(presentation.RankDescriptionFormat))
+            {
+                return CardTextResolver.Resolve(
+                    presentation.RankDescriptionFormat,
+                    presentation.RankBindings,
+                    context);
+            }
+
+            if (presentation.Bindings.Count > 0)
+            {
+                return CardTextResolver.Resolve(presentation.Description, presentation.Bindings, context);
+            }
+
+            var authored = presentation.DescribeRank(rank);
+            var live = ConditionalBoonCardText.Describe(template as IBoon, rank, host);
             return string.IsNullOrEmpty(live) ? authored : live;
+        }
+
+        private static string ResolveRelicDescription(IBoon boon, int rank, IRunHost host)
+        {
+            if (boon is Relics.RelicDefinition relic
+                && (relic.Bindings.Count > 0 || relic.RankBindings.Count > 0))
+            {
+                var context = CardTextContext.FromHost(host, rank);
+                context.Effects = relic.Effects;
+                context.RankValues = relic.RankValues;
+                if (relic.RankMode == BoonRankMode.Absolute
+                    && relic.RankBindings.Count > 0
+                    && !string.IsNullOrEmpty(relic.RankDescriptionFormat))
+                {
+                    return CardTextResolver.Resolve(relic.RankDescriptionFormat, relic.RankBindings, context);
+                }
+
+                return CardTextResolver.Resolve(relic.Description, relic.Bindings, context);
+            }
+
+            return boon != null ? ConditionalBoonCardText.Describe(boon, rank, host) : string.Empty;
         }
 
         private static int RankOf(IBoon boon, IRunHost host)

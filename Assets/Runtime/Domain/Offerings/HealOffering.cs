@@ -32,6 +32,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Offerings
         private BuildTag[] tags = System.Array.Empty<BuildTag>();
         [SerializeField]
         private OfferingPrerequisite[] prerequisites = System.Array.Empty<OfferingPrerequisite>();
+        [SerializeField]
+        private CardValueBinding[] bindings = System.Array.Empty<CardValueBinding>();
 
         public string DisplayName =>
             string.IsNullOrEmpty(this.displayName) ? this.name : this.displayName;
@@ -42,6 +44,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Offerings
 
         public IReadOnlyList<EffectTemplate> Effects =>
             this.effects ?? System.Array.Empty<EffectTemplate>();
+
+        public IReadOnlyList<CardValueBinding> Bindings =>
+            this.bindings ?? System.Array.Empty<CardValueBinding>();
 
         public float Amount => this.amount;
 

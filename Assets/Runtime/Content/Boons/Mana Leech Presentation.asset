@@ -14,7 +14,29 @@ MonoBehaviour:
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Content::TravisRFrench.ActionPlatformerRoguelite.Content.Boons.BoonPresentation
   template: {fileID: 11400000, guid: cf3ddc5fd28f40d8b9d45ad58a2c8dd2, type: 2}
   displayName: Mana Leech
-  description: A weapon hit restores 1 mana.
+  description: A weapon hit restores {0} mana.
   icon: {fileID: 21300000, guid: 8ad8eb5df2721c346bec3fb791d28fa6, type: 3}
   rankDescriptionFormat: ""
+  bindings:
+  - index: 0
+    kind: 0
+    effectIndex: 0
+    slot: 1
+    abilityOutput: 0
+    stat: 0
+    format: 0.##
+    icon: 
+    color: "#F0D27A"
+    absolute: 0
+  rankBindings:
+  - index: 0
+    kind: 7
+    effectIndex: 0
+    slot: 0
+    abilityOutput: 0
+    stat: 0
+    format: integer
+    icon: 
+    color: 
+    absolute: 0
   rankTextFormat: Rank {0}

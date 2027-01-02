@@ -14,7 +14,29 @@ MonoBehaviour:
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Content::TravisRFrench.ActionPlatformerRoguelite.Content.Boons.BoonPresentation
   template: {fileID: 11400000, guid: 677f084f81214a66a2a5a235216c8fd2, type: 2}
   displayName: Escape Artist
-  description: Dash cooldown is 0.02 seconds shorter.
+  description: Dash cooldown is {0} seconds shorter.
   icon: {fileID: 21300000, guid: 0ebc20fe9e27781488897961d43f600e, type: 3}
   rankDescriptionFormat: ""
+  bindings:
+  - index: 0
+    kind: 0
+    effectIndex: 0
+    slot: 0
+    abilityOutput: 0
+    stat: 0
+    format: 0.##
+    icon: 
+    color: "#F0D27A"
+    absolute: 0
+  rankBindings:
+  - index: 0
+    kind: 7
+    effectIndex: 0
+    slot: 0
+    abilityOutput: 0
+    stat: 0
+    format: integer
+    icon: 
+    color: 
+    absolute: 0
   rankTextFormat: Rank {0}

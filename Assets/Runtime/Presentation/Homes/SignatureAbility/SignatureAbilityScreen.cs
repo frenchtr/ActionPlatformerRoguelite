@@ -66,6 +66,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Homes.SignatureAb
 
             if (this.cancelAction.WasPressedThisFrame())
             {
+                if (this.view != null && this.view.TryCloseTooltip())
+                {
+                    return;
+                }
+
                 this.RequestClose();
             }
         }

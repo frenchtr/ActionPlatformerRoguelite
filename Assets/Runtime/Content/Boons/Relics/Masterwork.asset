@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Content::TravisRFrench.ActionPlatformerRoguelite.Content.Boons.Relics.RelicDefinition
   id: glass-fang
   displayName: Masterwork
-  description: Weapon damage +4.
+  description: Weapon damage +{0}.
   icon: {fileID: 21300000, guid: f06a752a032a3ab47a88f194dc735026, type: 3}
   effects:
   - {fileID: 2000000001}
@@ -28,6 +28,18 @@ MonoBehaviour:
   rankMode: 0
   rankValues: []
   rankDescriptionFormat: ""
+  bindings:
+  - index: 0
+    kind: 0
+    effectIndex: 0
+    slot: 0
+    abilityOutput: 0
+    stat: 0
+    format: 0.##
+    icon: 
+    color: "#F0D27A"
+    absolute: 0
+  rankBindings: []
 
 --- !u!114 &2000000001
 MonoBehaviour:
