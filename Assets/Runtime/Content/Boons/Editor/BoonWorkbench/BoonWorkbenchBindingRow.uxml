@@ -1,0 +1,8 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="True">
+    <ui:Label class="wb-binding">
+        <Bindings>
+            <ui:DataBinding property="text" data-source-path="Text" binding-mode="ToTarget" />
+            <ui:DataBinding property="style.color" data-source-path="Color" binding-mode="ToTarget" />
+        </Bindings>
+    </ui:Label>
+</ui:UXML>

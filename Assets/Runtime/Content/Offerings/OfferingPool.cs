@@ -14,14 +14,28 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Content.Offerings
     [CreateAssetMenu(
         fileName = "OfferingPool",
         menuName = "Action Platformer/Offerings/Offering Pool")]
-    public sealed class OfferingPool : ScriptableObject, IBoonProvider, IHealOfferingProvider
+    public sealed class OfferingPool : ScriptableObject, IBoonProvider, IHealOfferingProvider, IBoonWeightSource
     {
         [SerializeField]
+        [TextArea]
+        private string description;
+
+        [SerializeField]
         private ScriptableObject[] offerings = Array.Empty<ScriptableObject>();
+
+        [SerializeField]
+        private BoonWeightEntry[] weights = Array.Empty<BoonWeightEntry>();
+
+        public string Description => this.description ?? string.Empty;
 
         public IReadOnlyList<ScriptableObject> Offerings => this.offerings;
 
         public BoonKind Kind => BoonKind.StatUpgrade;
+
+        public float GetWeight(IBoon boon)
+        {
+            return BoonWeights.Get(this.weights, boon);
+        }
 
         public void CollectBoons(IRunHost host, ICollection<IBoon> into)
         {

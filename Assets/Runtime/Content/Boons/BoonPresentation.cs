@@ -21,6 +21,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Content.Boons
         [TextArea]
         private string description;
         [SerializeField]
+        [TextArea]
+        private string flavorText;
+        [SerializeField]
         private Sprite icon;
         [SerializeField]
         private string rankDescriptionFormat;
@@ -39,6 +42,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Content.Boons
                 : this.displayName;
 
         public string Description => this.description ?? string.Empty;
+
+        public string FlavorText => this.flavorText ?? string.Empty;
 
         public Sprite Icon => this.icon;
 

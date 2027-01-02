@@ -107,7 +107,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Application.Offerings
                     continue;
                 }
 
-                stamped.Add(OfferingChoice.FromBoon(choice.Boon, NextRank(host, choice.Boon)));
+                stamped.Add(OfferingChoice.FromBoon(choice.Boon, NextRank(host, choice.Boon), choice.Weight));
             }
 
             return stamped;

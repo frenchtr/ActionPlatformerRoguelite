@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Weapon Upgrade Provider
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Content::TravisRFrench.ActionPlatformerRoguelite.Content.Boons.StaticBoonProvider
   kind: 3
+  description: Weapon upgrades mixed into Horde and Elite offering hands.
   offerings:
   - {fileID: 11400000, guid: b09e73a081e94f0098eb60485aea3288, type: 2}
   - {fileID: 11400000, guid: d9b95a6cc8184426bcb98f1813b675c0, type: 2}
@@ -24,3 +25,4 @@ MonoBehaviour:
   - {fileID: 11400000, guid: a1c0e1f0000000000000000000000b01, type: 2}
   - {fileID: 11400000, guid: a1c0e1f0000000000000000000000b02, type: 2}
   - {fileID: 11400000, guid: a1c0e1f0000000000000000000000b07, type: 2}
+  weights: []

@@ -17,14 +17,26 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Application.Boons.Relics
     [CreateAssetMenu(
         fileName = "RelicBoonProvider",
         menuName = "Action Platformer/Relics/Relic Boon Provider")]
-    public sealed class RelicBoonProvider : ScriptableObject, IBoonProvider
+    public sealed class RelicBoonProvider : ScriptableObject, IBoonProvider, IBoonWeightSource
     {
+        [SerializeField]
+        [TextArea]
+        private string description;
         [SerializeField]
         private RelicDefinition[] relics = Array.Empty<RelicDefinition>();
         [SerializeField]
+        private BoonWeightEntry[] weights = Array.Empty<BoonWeightEntry>();
+        [SerializeField]
         private MetaProgressionService metaProgression;
 
+        public string Description => this.description ?? string.Empty;
+
         public BoonKind Kind => BoonKind.Relic;
+
+        public float GetWeight(IBoon boon)
+        {
+            return BoonWeights.Get(this.weights, boon);
+        }
 
         public IReadOnlyList<RelicDefinition> Relics => this.relics;
 

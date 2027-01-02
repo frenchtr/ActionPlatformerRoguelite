@@ -1,0 +1,38 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="True">
+    <ui:VisualElement class="wb-row">
+        <Bindings>
+            <ui:DataBinding property="tooltip" data-source-path="Tooltip" binding-mode="ToTarget" />
+            <ui:DataBinding property="style.borderLeftColor" data-source-path="RarityColor" binding-mode="ToTarget" />
+        </Bindings>
+        <ui:Image class="wb-row-icon">
+            <Bindings>
+                <ui:DataBinding property="sprite" data-source-path="Icon" binding-mode="ToTarget" />
+            </Bindings>
+        </ui:Image>
+        <ui:VisualElement class="wb-row-text">
+            <ui:Label class="wb-row-name">
+                <Bindings>
+                    <ui:DataBinding property="text" data-source-path="DisplayName" binding-mode="ToTarget" />
+                </Bindings>
+            </ui:Label>
+            <ui:VisualElement class="wb-row-meta-line">
+                <ui:Label class="wb-row-meta">
+                    <Bindings>
+                        <ui:DataBinding property="text" data-source-path="KindLabel" binding-mode="ToTarget" />
+                    </Bindings>
+                </ui:Label>
+                <ui:Label class="wb-row-rarity-label">
+                    <Bindings>
+                        <ui:DataBinding property="text" data-source-path="RarityLabel" binding-mode="ToTarget" />
+                        <ui:DataBinding property="style.color" data-source-path="RarityColor" binding-mode="ToTarget" />
+                    </Bindings>
+                </ui:Label>
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:Toggle class="wb-pool-toggle">
+            <Bindings>
+                <ui:DataBinding property="value" data-source-path="IsMember" binding-mode="TwoWay" />
+            </Bindings>
+        </ui:Toggle>
+    </ui:VisualElement>
+</ui:UXML>

@@ -1,0 +1,86 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="True">
+    <ui:VisualElement name="root" class="wb-shell">
+        <ui:VisualElement name="top-bar" class="wb-top-bar">
+            <ui:Button name="view-author" text="Author" class="wb-tab wb-tab--active" />
+            <ui:Button name="view-tune" text="Tune" class="wb-tab" />
+            <ui:Button name="view-validate" text="Validate" class="wb-tab" />
+            <ui:Button name="view-pools" text="Pools" class="wb-tab" />
+            <ui:VisualElement class="wb-top-spacer" />
+            <ui:Label name="dirty-label" class="wb-dirty wb-top-status" />
+            <ui:Label name="status-label" class="wb-hint wb-top-status" />
+            <ui:Button name="inspector-toggle" text="Inspector" class="wb-small-button" />
+            <ui:Button name="save-button" text="Save Boon" class="wb-small-button wb-save-button" />
+            <ui:Button name="revert-button" text="Revert" class="wb-small-button" />
+        </ui:VisualElement>
+        <ui:VisualElement name="page" class="wb wb-page">
+            <ui:VisualElement name="left-panel" class="wb-panel wb-left">
+                <ui:Label text="Boons" class="wb-panel-title" />
+                <ui:TextField name="search-field" class="wb-search" />
+                <ui:VisualElement class="wb-filter-bar">
+                    <ui:Button name="filter-toggle" text="Filter" class="wb-small-button wb-stretch-button" />
+                </ui:VisualElement>
+                <ui:Label name="filter-summary" class="wb-hint wb-filter-summary" style="display: none;" />
+                <ui:VisualElement class="wb-sort-bar">
+                    <ui:Label text="Sort" class="wb-sort-label" />
+                    <ui:DropdownField name="sort-field" class="wb-dropdown wb-sort-field" />
+                    <ui:Button name="sort-direction" text="Asc" class="wb-small-button" />
+                </ui:VisualElement>
+                <ui:VisualElement name="filters" class="wb-filters" style="display: none;">
+                    <ui:DropdownField name="kind-filter" label="Kind" class="wb-dropdown" />
+                    <ui:DropdownField name="rarity-filter" label="Rarity" class="wb-dropdown" />
+                    <ui:DropdownField name="tag-filter" label="Build Tag" class="wb-dropdown" />
+                </ui:VisualElement>
+                <ui:ListView name="boon-list" class="wb-list" item-template="BoonWorkbenchRow.uxml" binding-source-selection-mode="AutoAssign" selection-type="Single" fixed-item-height="46" />
+                <ui:Label name="count-label" class="wb-hint" />
+                <ui:VisualElement class="wb-button-row">
+                    <ui:Button name="new-button" text="New Boon" class="wb-button wb-button--primary" />
+                    <ui:Button name="duplicate-button" text="Duplicate" class="wb-button" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement name="center-panel" class="wb-panel wb-center">
+                <ui:VisualElement class="wb-editor-header">
+                    <ui:Label name="boon-title" text="Boon Workbench" class="wb-boon-title" />
+                    <ui:Label name="boon-subtitle" text="Select a Boon" class="wb-hint" />
+                    <ui:VisualElement name="header-buttons" class="wb-button-row" />
+                </ui:VisualElement>
+                <ui:ScrollView name="editor-scroll" class="wb-editor-scroll" />
+                <ui:VisualElement name="validate-pools" class="wb-pools-board" style="display: none;">
+                    <ui:VisualElement class="wb-pool-toolbar">
+                        <ui:Label text="Pool" class="wb-sort-label" />
+                        <ui:VisualElement name="pool-picker" class="wb-chips" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="wb-pool-workspace">
+                        <ui:VisualElement name="pool-members-panel" class="wb-pool-members-panel">
+                            <ui:VisualElement class="wb-pool-members-header">
+                                <ui:VisualElement class="wb-pool-members-heading">
+                                    <ui:VisualElement class="wb-pool-name-row">
+                                        <ui:Label name="pool-members-title" class="wb-section-title" text="Members" />
+                                        <ui:Label name="pool-members-count" class="wb-hint wb-pool-members-count" />
+                                    </ui:VisualElement>
+                                    <ui:TextField name="pool-members-name-field" label="Name" class="wb-pool-authoring-field wb-pool-name-field" />
+                                    <ui:TextField name="pool-members-description-field" class="wb-pool-description-field" />
+                                    <ui:VisualElement name="pool-members-kind-row" class="wb-pool-authoring-row" style="display: none;" />
+                                    <ui:VisualElement name="pool-members-meta-row" class="wb-pool-authoring-row" style="display: none;" />
+                                </ui:VisualElement>
+                                <ui:Button name="pool-add-selected" text="Add selected Boon" class="wb-small-button" />
+                            </ui:VisualElement>
+                            <ui:Label name="pool-members-hint" class="wb-hint" text="Drag a Boon from the list, or add the selected Boon. Raising one weight slider lowers the others." />
+                            <ui:ScrollView name="pool-member-list" class="wb-pool-member-list" />
+                        </ui:VisualElement>
+                        <ui:VisualElement name="pool-insights" class="wb-pool-insights" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement name="right-panel" class="wb-panel wb-right">
+                <ui:Label text="Inspector" class="wb-panel-title" />
+                <ui:Label text="Card values" class="wb-section-title" />
+                <ui:ListView name="bindings-list" class="wb-bindings" item-template="BoonWorkbenchBindingRow.uxml" binding-source-selection-mode="AutoAssign" selection-type="None" virtualization-method="DynamicHeight" focusable="false" />
+                <ui:VisualElement class="wb-validation-header">
+                    <ui:Label text="Issues" class="wb-section-title" />
+                    <ui:Button name="validate-all-button" class="wb-small-button" />
+                </ui:VisualElement>
+                <ui:ScrollView name="validation-scroll" class="wb-validation" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

@@ -12,6 +12,10 @@ Triage uses the default labels: `needs-triage`, `needs-info`, `ready-for-agent`,
 
 Single-context: `GLOSSARY.md` at the repo root and ADRs in `Docs/adr/`. See `Docs/agents/domain.md`.
 
+### Editor tools
+
+Write Editor tool UI with UI Toolkit, not IMGUI. Put layout in UXML and styles in USS where it makes sense. Use UI Toolkit data binding for tool state: view models with `[CreateProperty]` and `INotifyBindablePropertyChanged`, bound in UXML (`<Bindings>`) or in C# (`SetBinding`). Keep `SerializedObject` and `PropertyField` binding for serialized asset data.
+
 ## Cursor Cloud specific instructions
 
 Cloud agents iterate from live Play Mode, not from a guessed scene dump. The saved environment boots with the Editor closed. Open the GUI Editor on the VNC display before driving Play Mode:

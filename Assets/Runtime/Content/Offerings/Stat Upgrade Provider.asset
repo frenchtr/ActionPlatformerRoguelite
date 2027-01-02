@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Stat Upgrade Provider
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Content::TravisRFrench.ActionPlatformerRoguelite.Content.Boons.StaticBoonProvider
   kind: 5
+  description: Stat upgrades mixed into Horde and Elite offering hands.
   offerings:
   - {fileID: 11400000, guid: e72fd6f96bc54d94a39997a7307c6b7a, type: 2}
   - {fileID: 11400000, guid: a857d3df6d6b4776bcd5152e7acafbbd, type: 2}
@@ -41,3 +42,4 @@ MonoBehaviour:
   - {fileID: 11400000, guid: a1c0e1f0000000000000000000000b04, type: 2}
   - {fileID: 11400000, guid: a1c0e1f0000000000000000000000b05, type: 2}
   - {fileID: 11400000, guid: a1c0e1f0000000000000000000000b06, type: 2}
+  weights: []

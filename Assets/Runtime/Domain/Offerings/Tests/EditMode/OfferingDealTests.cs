@@ -113,6 +113,30 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
             Assert.That(featuredOwed, Is.True);
         }
 
+        [Test]
+        public void WeightedPick_SkipsZeroWeightCommons()
+        {
+            var kept = new RankedBoon("kept", BoonRarity.Common, 0);
+            var skipped = new RankedBoon("skipped", BoonRarity.Common, 0);
+            var heal = Heal("Mending");
+            var dealt = OfferingDeal.Draw(
+                new List<OfferingChoice>
+                {
+                    OfferingChoice.FromBoon(kept, 1, 1f),
+                    OfferingChoice.FromBoon(skipped, 1, 0f),
+                    OfferingChoice.FromHeal(heal),
+                },
+                OfferingEncounter.Horde,
+                null,
+                null,
+                3,
+                new System.Random(4)).Choices;
+
+            Assert.That(Contains(dealt, kept), Is.True);
+            Assert.That(Contains(dealt, skipped), Is.False);
+            Object.DestroyImmediate(heal);
+        }
+
         private static bool Contains(IReadOnlyList<OfferingChoice> dealt, IBoon boon)
         {
             for (var i = 0; i < dealt.Count; i++)

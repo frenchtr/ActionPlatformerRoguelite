@@ -28,6 +28,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Content.Boons.Relics
         [TextArea]
         private string description;
         [SerializeField]
+        [TextArea]
+        private string flavorText;
+        [SerializeField]
         private Sprite icon;
         [SerializeField]
         private EffectTemplate[] effects;
@@ -80,6 +83,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Content.Boons.Relics
             string.IsNullOrEmpty(this.displayName) ? this.name : this.displayName;
 
         public string Description => this.description;
+
+        public string FlavorText => this.flavorText ?? string.Empty;
 
         public Sprite Icon => this.icon;
 

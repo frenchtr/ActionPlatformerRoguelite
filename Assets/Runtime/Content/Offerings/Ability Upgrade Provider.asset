@@ -13,8 +13,10 @@ MonoBehaviour:
   m_Name: Ability Upgrade Provider
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Content::TravisRFrench.ActionPlatformerRoguelite.Content.Boons.StaticBoonProvider
   kind: 2
+  description: Ability upgrades mixed into Horde and Elite offering hands.
   offerings:
   - {fileID: 11400000, guid: 64cb31ebb0484314be5d7227f1fc107d, type: 2}
   - {fileID: 11400000, guid: 8ff23724947b4d74894baa5199d0886c, type: 2}
   - {fileID: 11400000, guid: e1cf03cc9d4e472eaf6e09e539d77bac, type: 2}
   - {fileID: 11400000, guid: 9aaf430df71742aea0e9565c82625098, type: 2}
+  weights: []

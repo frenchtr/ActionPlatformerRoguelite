@@ -1,0 +1,19 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="True">
+    <ui:VisualElement class="wb-row wb-pool-row">
+        <Bindings>
+            <ui:DataBinding property="tooltip" data-source-path="Tooltip" binding-mode="ToTarget" />
+        </Bindings>
+        <ui:VisualElement class="wb-row-text">
+            <ui:Label class="wb-row-name">
+                <Bindings>
+                    <ui:DataBinding property="text" data-source-path="PoolName" binding-mode="ToTarget" />
+                </Bindings>
+            </ui:Label>
+            <ui:Label class="wb-row-meta">
+                <Bindings>
+                    <ui:DataBinding property="text" data-source-path="Meta" binding-mode="ToTarget" />
+                </Bindings>
+            </ui:Label>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

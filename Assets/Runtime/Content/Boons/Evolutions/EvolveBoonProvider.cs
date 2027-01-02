@@ -13,12 +13,24 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Content.Boons.Evolutions
     [CreateAssetMenu(
         fileName = "EvolveBoonProvider",
         menuName = "Action Platformer/Evolutions/Evolve Boon Provider")]
-    public sealed class EvolveBoonProvider : ScriptableObject, IBoonProvider
+    public sealed class EvolveBoonProvider : ScriptableObject, IBoonProvider, IBoonWeightSource
     {
         [SerializeField]
+        [TextArea]
+        private string description;
+        [SerializeField]
         private EvolutionDefinition[] evolutions = Array.Empty<EvolutionDefinition>();
+        [SerializeField]
+        private BoonWeightEntry[] weights = Array.Empty<BoonWeightEntry>();
+
+        public string Description => this.description ?? string.Empty;
 
         public BoonKind Kind => BoonKind.Evolve;
+
+        public float GetWeight(IBoon boon)
+        {
+            return BoonWeights.Get(this.weights, boon);
+        }
 
         public IReadOnlyList<EvolutionDefinition> Evolutions => this.evolutions;
 

@@ -110,11 +110,61 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Offerings
 
                 if (support.Count > 0)
                 {
-                    return support[random.Next(support.Count)];
+                    var supported = PickWeighted(support, random);
+                    if (supported != null)
+                    {
+                        return supported;
+                    }
                 }
             }
 
-            return legal[random.Next(legal.Count)];
+            var picked = PickWeighted(legal, random);
+            return picked ?? UnusedHeal(candidates, used, random);
+        }
+
+        public static OfferingChoice PickWeighted(List<OfferingChoice> legal, Random random)
+        {
+            if (legal == null || legal.Count == 0)
+            {
+                return null;
+            }
+
+            random ??= new Random();
+            var total = 0f;
+            for (var i = 0; i < legal.Count; i++)
+            {
+                var weight = legal[i] != null ? legal[i].Weight : 0f;
+                if (weight > 0f)
+                {
+                    total += weight;
+                }
+            }
+
+            if (total <= 0f)
+            {
+                return null;
+            }
+
+            var roll = (float)random.NextDouble() * total;
+            var seen = 0f;
+            OfferingChoice last = null;
+            for (var i = 0; i < legal.Count; i++)
+            {
+                var choice = legal[i];
+                if (choice == null || choice.Weight <= 0f)
+                {
+                    continue;
+                }
+
+                last = choice;
+                seen += choice.Weight;
+                if (roll <= seen)
+                {
+                    return choice;
+                }
+            }
+
+            return last;
         }
 
         private static OfferingChoice UnusedHeal(

@@ -1,0 +1,21 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="True">
+    <ui:VisualElement class="wb-dialog">
+        <ui:VisualElement class="wb-dialog-body">
+            <ui:Label name="info-label" class="wb-dialog-info" />
+            <ui:TextField name="name-field" label="Name" />
+            <ui:Label text="Kind" class="wb-tags-label wb-dialog-label" />
+            <ui:VisualElement name="kind-chips" class="wb-chips" />
+            <ui:Label text="Rarity" class="wb-tags-label wb-dialog-label" />
+            <ui:VisualElement name="rarity-chips" class="wb-chips" />
+            <ui:IntegerField name="cap-field" label="Rank Cap" />
+            <ui:Label name="cap-hint" text="0 means Uncapped." class="wb-hint" />
+            <ui:Label text="Rank Mode" class="wb-tags-label wb-dialog-label" />
+            <ui:VisualElement name="rank-mode-chips" class="wb-chips" />
+            <ui:Label name="error-label" class="wb-dialog-error" />
+            <ui:VisualElement class="wb-dialog-buttons">
+                <ui:Button name="confirm-button" class="wb-button--primary" />
+                <ui:Button name="cancel-button" text="Cancel" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

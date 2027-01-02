@@ -11,11 +11,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Offerings
     /// </summary>
     public sealed class OfferingChoice
     {
-        private OfferingChoice(IBoon boon, HealOffering heal, int offerRank)
+        private OfferingChoice(IBoon boon, HealOffering heal, int offerRank, float weight)
         {
             this.Boon = boon;
             this.Heal = heal;
             this.OfferRank = offerRank;
+            this.Weight = weight < 0f ? 0f : weight;
         }
 
         public IBoon Boon { get; }
@@ -23,6 +24,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Offerings
         public HealOffering Heal { get; }
 
         public int OfferRank { get; }
+
+        public float Weight { get; }
 
         public bool IsHeal => this.Heal != null;
 
@@ -63,12 +66,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Offerings
 
         public static OfferingChoice FromBoon(IBoon boon, int offerRank)
         {
-            return boon == null ? null : new OfferingChoice(boon, null, offerRank);
+            return FromBoon(boon, offerRank, 1f);
+        }
+
+        public static OfferingChoice FromBoon(IBoon boon, int offerRank, float weight)
+        {
+            return boon == null ? null : new OfferingChoice(boon, null, offerRank, weight);
         }
 
         public static OfferingChoice FromHeal(HealOffering heal)
         {
-            return heal == null ? null : new OfferingChoice(null, heal, 0);
+            return heal == null ? null : new OfferingChoice(null, heal, 0, 1f);
         }
 
         public bool CanOffer(IRunHost host)
