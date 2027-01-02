@@ -612,7 +612,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Boons
         [TestCase("Martyr", 47)]
         [TestCase("Trollblood", 48)]
         [TestCase("Cheat Death", 49)]
-        [TestCase("Corpse Burst", 50)]
+        [TestCase("Corpse Burst", 0)]
         [TestCase("Executioner", 51)]
         [TestCase("Warlord", 52)]
         [TestCase("Momentum", 53)]

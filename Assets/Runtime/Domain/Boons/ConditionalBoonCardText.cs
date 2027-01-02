@@ -1,5 +1,6 @@
 using System.Globalization;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Boons.Relics;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Effects;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Players;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Runs;
 
@@ -29,6 +30,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
         public static string Describe(IBoon boon, int rank, IPlayerStats stats, IRunHost host)
         {
             var live = DescribeManaStrikeCards(boon, host);
+            if (live != null)
+            {
+                return live;
+            }
+
+            live = DescribeFixedDamageCards(boon);
             if (live != null)
             {
                 return live;
@@ -123,6 +130,62 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                 default:
                     return false;
             }
+        }
+
+        private static string DescribeFixedDamageCards(IBoon boon)
+        {
+            if (boon is not IRelic relic)
+            {
+                return null;
+            }
+
+            var value = ResolveFixedDamageCardValue(relic);
+            if (value <= 0f)
+            {
+                return null;
+            }
+
+            var amount = Format(value);
+            switch (relic.Id)
+            {
+                case "phantom-edge":
+                    return "Dashing through an enemy deals " + amount + " damage.";
+                case "their-work":
+                    return "A kill deals " + amount
+                        + " damage to nearby enemies. Your weapon hits deal 75% damage.";
+                case "this-ground":
+                    return "Move speed -0.8. Enemies within 3.5 meters take " + amount
+                        + " damage per second.";
+                case "blink":
+                    return "A dash spends 15 mana, grants 0.05 seconds of invulnerability, and deals "
+                        + amount + " damage to enemies you pass through.";
+                case "venom":
+                    return "The ability deals half damage and poisons the target for 4 damage per second for 4 seconds. When a poisoned enemy dies, nearby enemies take "
+                        + amount + " damage.";
+                case "the-bite":
+                    return "Weapon hits heal you for 25% of the damage they deal. Other healing is reduced to 15%. If you go 1.4 seconds without a weapon hit, you take "
+                        + amount + " damage per second.";
+                default:
+                    return null;
+            }
+        }
+
+        public static float ResolveFixedDamageCardValue(IRelic relic)
+        {
+            if (relic?.Effects == null)
+            {
+                return 0f;
+            }
+
+            for (var i = 0; i < relic.Effects.Count; i++)
+            {
+                if (relic.Effects[i] is IFixedDamageCard card)
+                {
+                    return card.CardValue;
+                }
+            }
+
+            return 0f;
         }
 
         private static string DescribeManaStrikeCards(IBoon boon, IRunHost host)

@@ -104,8 +104,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Players
 
             var rules = this.GetComponent<BoonRulesBehaviour>();
             var bonus = rules != null ? rules.DashContactBonus : 0f;
+            var relay = this.GetComponent<IFixedDamageRelicRelay>();
             if (!isDashing || (rules != null && rules.SuppressDashDamage))
             {
+                return;
+            }
+
+            if (relay != null && relay.HasDashDamage)
+            {
+                this.ApplyHits(0f, relay);
                 return;
             }
 
@@ -114,10 +121,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Players
                 return;
             }
 
-            this.ApplyHits(bonus);
+            this.ApplyHits(bonus, null);
         }
 
-        private void ApplyHits(float bonus)
+        private void ApplyHits(float bonus, IFixedDamageRelicRelay relay)
         {
             var center = this.transform.TransformPoint(this.hitboxOffset);
             var halfExtents = this.hitboxSize * 0.5f;
@@ -143,6 +150,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Players
                     || target.Health.Current.Value <= 0f
                     || ReferenceEquals(target, this.selfHealth)
                     || !this.hitThisDash.Add(target))
+                {
+                    continue;
+                }
+
+                if (relay != null && relay.TryApplyDashHit(target, this))
                 {
                     continue;
                 }

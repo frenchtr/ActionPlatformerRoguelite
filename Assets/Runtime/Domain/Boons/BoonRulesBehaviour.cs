@@ -100,6 +100,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
 
             this.FillBody(query);
             var scale = this.state.ModifyWeaponHit(query, this.Actions);
+            this.GetComponent<IFixedDamageRelicRelay>()?.NoteWeaponHit();
             var manaStrike = this.GetComponent<IManaStrikeHitRelay>();
             if (manaStrike != null)
             {
@@ -119,6 +120,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
         {
             this.state.NoteEquippedAbility(this.EquippedAbilityId());
             var scaled = this.state.ModifyAbilityHit(damage, targetCount, charge, manaFraction, target, sameBeat, this.Actions);
+            this.GetComponent<IFixedDamageRelicRelay>()?.NoteAbilityHit(target);
             this.SyncDeathMarkVisual();
             return scaled;
         }

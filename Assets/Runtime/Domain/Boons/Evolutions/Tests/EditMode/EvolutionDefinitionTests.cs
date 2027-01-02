@@ -184,6 +184,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Boons.Evolution
             public Sprite Icon => null;
             public BoonRuleId Rule => BoonRuleId.None;
 
+            public System.Collections.Generic.IReadOnlyList<TravisRFrench.ActionPlatformerRoguelite.Domain.Effects.EffectTemplate> Effects =>
+                System.Array.Empty<TravisRFrench.ActionPlatformerRoguelite.Domain.Effects.EffectTemplate>();
+
             public void OnAcquired(IRunHost host)
             {
             }

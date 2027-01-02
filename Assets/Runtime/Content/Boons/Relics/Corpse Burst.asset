@@ -16,10 +16,12 @@ MonoBehaviour:
   displayName: Corpse Burst
   description: "A kill deals 15 damage to nearby enemies. Your weapon hits deal 75% damage."
   icon: {fileID: 21300000, guid: c6a1d8d9ab15c1e4eac5bd942e30e51e, type: 3}
-  effects: []
+  effects:
+  - {fileID: 2000000001}
+  - {fileID: 2000000002}
   requiresMetaUnlock: 0
-  rule: 50
-  rulePrimary: 15
+  rule: 0
+  rulePrimary: 0
   ruleSecondary: 0
   weaponFilter: 0
   requiresVerb: 0
@@ -29,3 +31,39 @@ MonoBehaviour:
   rankMode: 0
   rankValues: []
   rankDescriptionFormat: ""
+
+--- !u!114 &2000000001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 84bf5ea2fe6540caa81fc30d84193e56, type: 3}
+  m_Name: Corpse Burst Attack Power
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Content::TravisRFrench.ActionPlatformerRoguelite.Content.Effects.ModifyStatEffectTemplate
+  statTarget: 2
+  mode: 2
+  value: 0.75
+  modifierGroup: {fileID: 0}
+  fallbackGroupPriority: 0
+
+--- !u!114 &2000000002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fa1be7e9c8f542089f70c3ee834242d2, type: 3}
+  m_Name: Corpse Burst Trigger
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Domain::TravisRFrench.ActionPlatformerRoguelite.Domain.Effects.RegisterFixedDamageTriggerEffectTemplate
+  trigger: 1
+  damageEffect: {fileID: 11400000, guid: eaf4d3bab4f842cc8dd843d0bc71e197, type: 2}
+  radius: 3.5
+  quietSeconds: 0
+  scaleByDeltaTime: 0
