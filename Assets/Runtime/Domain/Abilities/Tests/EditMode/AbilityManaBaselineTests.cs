@@ -15,7 +15,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
         private const string PlayerPrefabPath =
             "Assets/Runtime/Content/Players/PlayerCharacter.prefab";
         private const float AbilityManaCost = 50f;
+        private const float SmiteTickManaCost = 1f;
         private const float PlayerManaMaximum = 200f;
+        private const string PulsePrefabPath =
+            "Assets/Runtime/Content/Abilities/SignaturePulse.prefab";
+        private const string ArcPrefabPath =
+            "Assets/Runtime/Content/Abilities/Arc.prefab";
 
         [Test]
         public void CatalogAbilities_SpendTheBaselineManaCost()
@@ -31,11 +36,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
 
                 var manaCost = entry.AbilityPrefab.GetComponent<ManaCost>();
                 Assert.That(manaCost, Is.Not.Null, entry.Id);
+
+                var expected = entry.Id == SignatureAbilityIds.Smite
+                    ? SmiteTickManaCost
+                    : AbilityManaCost;
                 Assert.That(
                     manaCost.Amount,
-                    Is.EqualTo(AbilityManaCost).Within(0.001f),
+                    Is.EqualTo(expected).Within(0.001f),
                     entry.Id);
             }
+
+            AssertPrefabManaCost(PulsePrefabPath, AbilityManaCost);
+            AssertPrefabManaCost(ArcPrefabPath, AbilityManaCost);
         }
 
         [Test]
@@ -74,6 +86,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             var catalog = AssetDatabase.LoadAssetAtPath<SignatureAbilityCatalog>(CatalogPath);
             Assert.That(catalog, Is.Not.Null);
             return catalog;
+        }
+
+        private static void AssertPrefabManaCost(string path, float expected)
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+            Assert.That(prefab, Is.Not.Null, path);
+            var manaCost = prefab.GetComponent<ManaCost>();
+            Assert.That(manaCost, Is.Not.Null, path);
+            Assert.That(manaCost.Amount, Is.EqualTo(expected).Within(0.001f), path);
         }
 
         private static float ReadPlayerManaMaximum()
