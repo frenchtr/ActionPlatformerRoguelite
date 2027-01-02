@@ -126,7 +126,7 @@ One unopened Hand the player has earned. A Pending Offering is a Hand, not a sin
 
 Shop Stock and Event grants are not Pending Offerings.
 
-A level-up Hand stays pending until the player opens it. The badge counts only those Hands. An Elite Hand opens immediately when idle, waits if a Hand is already open, then opens before leftover level-ups. A Boss Hand follows the same open rule when the Run earns one. An empty level-up Hand stays pending. An empty Elite Hand is dropped. Death or Abandon Run loses Pending Offerings.
+A Horde clear earns a Horde Hand. That Hand opens immediately when idle, waits if a Hand is already open, then opens before leftover level-ups. A level-up Hand stays pending until the player opens it. The badge counts only those Hands. An Elite Hand opens immediately when idle, waits if a Hand is already open, then opens before leftover level-ups. A Boss Hand follows the same open rule when the Run earns one. An empty level-up Hand stays pending. An empty Horde, Elite, or Boss Hand is dropped. Death or Abandon Run loses Pending Offerings.
 
 ## Reward
 
@@ -154,7 +154,7 @@ A Boon that adds a passive, always-on rule. The old Relic kind.
 
 ## Evolution
 
-A kind of Boon that transforms a Weapon or an Ability. Evolution is the noun; evolve is the verb.
+A kind of Boon that transforms a Weapon or an Ability. An Evolution changes how that Weapon or Ability behaves in a fight: a new verb, a new hit rule, a new movement, or another readable change in play. A damage, cooldown, mana, or other number change belongs to a Weapon Upgrade, an Ability Upgrade, or a Stat Upgrade. Evolution is the noun; evolve is the verb.
 
 ## Rarity
 
@@ -180,11 +180,11 @@ One active instance of a Condition on an entity. When the same Condition is appl
 
 ## Recipe
 
-The rule for the Rarities in a Hand for an Encounter. A Hand is the cards drawn. A Recipe is the rule.
+The rule for the Rarities in a Hand for an Encounter. A Hand is the cards drawn. A Recipe is the rule. Rank is how many times a Boon has been taken. A Recipe slot accepts a Boon by Rarity. Rank does not decide which Encounter may offer that Boon.
 
 ## Featured
 
-The open card in a Hand. Its allowed Rarities depend on the Encounter. Horde: Uncommon or Rare, or Epic when Draft Sympathy is armed and the card matches the player's Build Tags. Elite: Rare, Epic, or Legendary. Boss: no Featured card. Draft Sympathy and Pity can steer only the Featured card.
+The open card in a Hand. Featured deals a Boon that changes a fight rule: a new verb, a new hit rule, a new movement, or another readable change in the next fight. A number-only bump does not fill Featured. Its allowed Rarities depend on the Encounter. Horde: Uncommon or Rare, or Epic when Draft Sympathy is armed and the card matches the player's Build Tags. Elite: Rare, Epic, or Legendary. Boss: no Featured card. Draft Sympathy and Pity can steer only the Featured card.
 
 ## Reroll
 

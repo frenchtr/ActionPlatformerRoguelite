@@ -20,6 +20,7 @@ Prototype source: throwaway branch `prototype/ability-verbs`. Production work st
 - Teleports, pulls, blinks, and plunges keep the player's Z on the play plane. Depth stays a readability rail, as in [`level-design-rules.md`](./level-design-rules.md).
 - Each Ability has a unique thematic icon on the ability HUD and in the Home Loadout.
 - Mana is the spend. Cooldown or charges gate the next cast.
+- Ability cost is the baseline that keeps Ability in later fights. A full mana bar lasts more than two casts. Rest and recovery Boons stay optional Sustain. They are not the way Ability returns to the fight.
 - God Mode may freeze mana for debugging. That rule is not player-facing Ability design.
 
 ### Ability HUD
@@ -151,4 +152,4 @@ Shared AI yield rules live here so Horde, Elite, and Boss all obey the same Abil
 - Prototype overlay, `[` / `]` cycling, and throwaway delivery code
 - God Mode mana freeze, except as a debug note above
 - New Ability buttons, stick aim, or vertical tilts
-- Evolutions and Boons that modify these verbs
+- Evolutions and Boons that modify these verbs. An Evolution still has to change how the Ability behaves, as in [`core-gameplay-loop.md`](./core-gameplay-loop.md).
