@@ -120,10 +120,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Abilities.Prototy
             {
                 this.iconRect.localScale = this.restScale * (1f + (0.12f * this.punch));
                 this.icon.color = Color.Lerp(this.restColor, new Color(1f, 0.96f, 0.75f, 1f), this.punch);
+                this.PaintCooldown();
                 return;
             }
 
             this.ResetIcon();
+            this.PaintCooldown();
+        }
+
+        private void PaintCooldown()
+        {
+            var cooldown = this.caster.ActiveAbility != null ? this.caster.ActiveAbility.Cooldown : null;
+            var ready = cooldown != null ? cooldown.GetReadyPercentage() : 1f;
+            this.view.SetClockDim(ready < 0.999f ? AbilityClockDim.Cooldown : AbilityClockDim.None);
+            this.view.SetTo(ready);
         }
 
         private void BindIcon()

@@ -14,6 +14,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities.Prototype
 
         public const float ChannelTickSeconds = 0.016f;
 
+        public const float CooldownSeconds = 0.5f;
+
         private static readonly FieldInfo IconField =
             typeof(ConditionTemplate).GetField("icon", BindingFlags.Instance | BindingFlags.NonPublic);
 
@@ -36,6 +38,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities.Prototype
         public static string LastSfx { get; set; } = "none";
 
         public static string ButtonPhase { get; set; } = "idle";
+
+        public static bool DumpWindowOpen { get; set; }
+
+        public static string LastShakeAxis { get; set; } = "none";
+
+        public static bool ShouldSlamShake(GameObject owner)
+        {
+            return DumpWindowOpen || CountStacks(owner) > 0;
+        }
 
         public static Sprite AbilityIcon
         {

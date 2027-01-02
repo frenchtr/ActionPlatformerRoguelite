@@ -7,18 +7,22 @@ Loop:
 - A stack lands when reserved mana reaches 25
 - Release before that refunds the reserved mana
 - Channel continues until release or mana runs out
+- Starting a channel begins a 0.5s cooldown
+- Charge SFX stops if the player dies mid-hold
 - No charges and no recharge
 - No stack cap yet
 - Stacks persist until a connecting weapon hit
 - The weapon glows and pulls small, soft gold motes inward while charging or stacked
 - The next connecting weapon attack consumes every stack and deals bonus untyped burst damage
     only to foes that attack actually hits
+- Smite impact screen shake kicks mostly down, not along the swing
 - Burst is baseline-strong at 1 stack and grows per extra stack
 
 Prototype starting values:
 - 1 mana per channel tick
 - 25 mana per stack
 - 0.016s between ticks; first tick lands immediately on hold
+- 0.5s cooldown starting when the channel begins
 - burst = 42 + 30 per extra stack (1: 42, 2: 72, 3: 102, ...)
 - burst uses untyped damage; swap PrototypeSmiteDamage.BurstType to Solar later
 

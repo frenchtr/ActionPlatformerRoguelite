@@ -95,6 +95,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities.Prototype
             this.pendingStacks = consumed;
             this.pendingBurst = PrototypeSmiteDamage.BurstForStacks(consumed);
             this.dumpOpen = true;
+            PrototypeSmiteRuntime.DumpWindowOpen = true;
             this.dumped.Clear();
             PrototypeSmiteAudio.PlayHit(consumed);
             this.ApplyBurst(signal.Target, this.pendingBurst, consumed);
@@ -127,6 +128,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities.Prototype
         private void CloseDump()
         {
             this.dumpOpen = false;
+            PrototypeSmiteRuntime.DumpWindowOpen = false;
             this.pendingBurst = 0f;
             this.pendingStacks = 0;
             this.dumped.Clear();

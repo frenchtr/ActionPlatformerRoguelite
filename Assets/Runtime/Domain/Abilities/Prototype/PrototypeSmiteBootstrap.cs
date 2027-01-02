@@ -1,3 +1,4 @@
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Vitals;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Weapons;
 using UnityEngine;
 
@@ -24,6 +25,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities.Prototype
                 return;
             }
 
+            PrototypeSmiteRuntime.ReservedMana = 0f;
+            PrototypeSmiteRuntime.LastSfx = "none";
+            PrototypeSmiteRuntime.ButtonPhase = "idle";
+            PrototypeSmiteRuntime.DumpWindowOpen = false;
+            PrototypeSmiteRuntime.LastShakeAxis = "none";
             var host = new GameObject("PROTOTYPE Smite Ability");
             DontDestroyOnLoad(host);
             host.AddComponent<PrototypeSmiteBootstrap>();
@@ -60,7 +66,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities.Prototype
         {
             const int width = 520;
             const float top = 168f;
-            GUI.Box(new Rect(8f, top, width, 136f), "PROTOTYPE Smite Ability");
+            GUI.Box(new Rect(8f, top, width, 154f), "PROTOTYPE Smite Ability");
             GUI.Label(new Rect(16f, top + 20f, width - 16f, 18f), "Hold to charge. Early release refunds reserved mana.");
             GUI.Label(new Rect(16f, top + 38f, width - 16f, 18f), "Phase: " + PrototypeSmiteRuntime.Phase);
             GUI.Label(new Rect(16f, top + 56f, width - 16f, 18f), PrototypeSmiteRuntime.Detail);
@@ -71,6 +77,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities.Prototype
             GUI.Label(
                 new Rect(16f, top + 110f, width - 16f, 18f),
                 $"burst {PrototypeSmiteDamage.BaselineBurst:0}+{PrototypeSmiteDamage.BurstPerExtraStack:0}/extra    untyped (Solar later)");
+            GUI.Label(
+                new Rect(16f, top + 128f, width - 16f, 18f),
+                "impact shake: " + PrototypeSmiteRuntime.LastShakeAxis);
         }
 
         private void Equip()
@@ -78,7 +87,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities.Prototype
             this.caster.ActiveAbility?.Cancel(includeActive: true);
             var ability = PrototypeSmiteFactory.Create(this.caster.AbilitiesRoot);
             this.caster.AdoptAbility(ability);
+            var leftover = ability.GetComponent<PrototypeSmiteDelivery>();
+            leftover?.RefundIfNeeded(this.caster.gameObject);
             PrototypeSmiteRuntime.ReservedMana = 0f;
+            PrototypeSmiteRuntime.LastSfx = "none";
             PrototypeSmiteRuntime.Phase = "ready";
             PrototypeSmiteRuntime.Detail = "Smite equipped";
         }
@@ -108,16 +120,30 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities.Prototype
             }
 
             var ability = this.caster.ActiveAbility;
-            var channeling = ability != null && ability.State == AbilityState.Channeling;
+            var dead = this.IsPlayerDead();
+            if (dead && ability != null && ability.State != AbilityState.Idle)
+            {
+                ability.Cancel(includeActive: true);
+            }
+
+            var channeling = !dead && ability != null && ability.State == AbilityState.Channeling;
             var reserved = PrototypeSmiteRuntime.ReservedMana;
-            if (this.wasChanneling && !channeling)
+            if (!channeling && reserved > 0.01f)
             {
                 var infusion = ability != null ? ability.GetComponent<PrototypeSmiteDelivery>() : null;
                 infusion?.RefundIfNeeded(this.caster.gameObject);
             }
 
             var stacks = PrototypeSmiteRuntime.CountStacks(this.caster.gameObject);
-            this.audio.SetCharging(channeling, stacks, reserved);
+            if (dead)
+            {
+                this.audio.Interrupt();
+            }
+            else
+            {
+                this.audio.SetCharging(channeling, stacks, reserved);
+            }
+
             this.wasChanneling = channeling;
         }
 
@@ -130,7 +156,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities.Prototype
             }
 
             var stacks = PrototypeSmiteRuntime.CountStacks(this.caster.gameObject);
-            var charging = this.caster.ActiveAbility != null
+            var charging = !this.IsPlayerDead()
+                && this.caster.ActiveAbility != null
                 && this.caster.ActiveAbility.State == AbilityState.Channeling;
             this.glow.Refresh(this.caster.gameObject, stacks, charging);
         }
@@ -141,7 +168,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities.Prototype
             var mana = PrototypeSmiteRuntime.ReadMana(this.caster.gameObject);
             var stacks = PrototypeSmiteRuntime.CountStacks(this.caster.gameObject);
             var state = ability != null ? ability.State.ToString() : "?";
-            if (ability != null && ability.State == AbilityState.Channeling)
+            var cooldown = ability?.Cooldown;
+            var cooldownText = cooldown == null
+                ? "none"
+                : cooldown.IsReady ? "ready" : $"{cooldown.Remaining:0.00}s";
+            if (this.IsPlayerDead())
+            {
+                PrototypeSmiteRuntime.Phase = "dead";
+            }
+            else if (ability != null && ability.State == AbilityState.Channeling)
             {
                 PrototypeSmiteRuntime.Phase = "channeling";
             }
@@ -155,7 +190,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities.Prototype
             }
 
             PrototypeSmiteRuntime.Detail =
-                $"state {state}  mana {mana:0}  stacks {stacks}  glow={(stacks > 0 || (ability != null && ability.State == AbilityState.Channeling) ? "on" : "off")}";
+                $"state {state}  mana {mana:0}  stacks {stacks}  cd {cooldownText}  glow={(stacks > 0 || (ability != null && ability.State == AbilityState.Channeling && !this.IsPlayerDead()) ? "on" : "off")}";
+        }
+
+        private bool IsPlayerDead()
+        {
+            var health = this.caster.GetComponent<HealthBehaviour>()
+                ?? this.caster.GetComponentInParent<HealthBehaviour>();
+            return health != null && health.Health != null && health.Health.IsDead;
         }
     }
 }

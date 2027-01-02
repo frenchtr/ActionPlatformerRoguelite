@@ -94,8 +94,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities.Prototype
                 return;
             }
 
-            this.hold.Stop();
-            this.holding = false;
+            this.StopHold();
             if (reserved > 0.01f)
             {
                 this.oneShot.PlayOneShot(this.refundClip, 0.4f);
@@ -106,6 +105,23 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities.Prototype
                 this.oneShot.PlayOneShot(this.releaseClip, 0.46f);
                 PrototypeSmiteRuntime.LastSfx = "charge release";
             }
+        }
+
+        public void Interrupt()
+        {
+            if (!this.holding)
+            {
+                return;
+            }
+
+            this.StopHold();
+            PrototypeSmiteRuntime.LastSfx = "charge interrupt";
+        }
+
+        private void StopHold()
+        {
+            this.hold.Stop();
+            this.holding = false;
         }
 
         private void PlayStart()

@@ -19,6 +19,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities.Prototype
             SetTickIntervalUnclamped(channel, PrototypeSmiteRuntime.ChannelTickSeconds);
             host.AddComponent<SelfAim>();
             var infusion = host.AddComponent<PrototypeSmiteDelivery>();
+            var cooldown = host.AddComponent<CooldownCost>();
+            cooldown.SetDuration(PrototypeSmiteRuntime.CooldownSeconds);
             var identity = host.AddComponent<SignatureAbilityIdentity>();
             identity.Assign(PrototypeSmiteIds.AbilityId);
             var ability = host.AddComponent<Ability>();

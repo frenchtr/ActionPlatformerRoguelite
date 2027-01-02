@@ -8,7 +8,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities.Prototype
     /// reserved mana reaches the stack cost. Incomplete reservation refunds
     /// when the channel ends.
     /// </summary>
-    public sealed class PrototypeSmiteDelivery : MonoBehaviour, IAbilityCondition, IAbilityEffect, IManaRestoreSource
+    public sealed class PrototypeSmiteDelivery : MonoBehaviour, IAbilityCondition, IAbilityEffect, IAbilityEnd, IManaRestoreSource
     {
         public bool Evaluate(AbilityContext context)
         {
@@ -43,6 +43,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities.Prototype
             PrototypeSmiteRuntime.Detail = $"Smite stacks {stacks}";
             PrototypeSmiteGlow.PulseInfuse(owner, stacks);
             PrototypeSmiteAudio.PlayStackLock();
+        }
+
+        public void OnEnd(AbilityContext context, bool cancelled)
+        {
+            this.RefundIfNeeded(context?.Owner);
         }
 
         public void RefundIfNeeded(GameObject owner)
