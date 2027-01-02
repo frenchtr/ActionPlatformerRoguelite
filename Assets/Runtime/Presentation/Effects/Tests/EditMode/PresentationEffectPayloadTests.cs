@@ -24,14 +24,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Presentation
             boon.name = "presentation-boon";
             var effectPayload = new EffectPayload(
                 bank,
-                EffectSource.FromBoon(boon),
+                boon,
                 originator,
                 1f,
                 0.1f);
             var conditionPayload = new ConditionPayload(bank, 0.1f);
 
             Assert.AreSame(bank, effectPayload.Subject);
-            Assert.AreEqual(EffectSourceKind.Boon, effectPayload.Source.Kind);
+            Assert.AreSame(boon, effectPayload.Source);
             Assert.AreSame(originator, effectPayload.Originator);
             Assert.AreEqual(0.1f, effectPayload.DeltaTime, 0.001f);
             Assert.AreSame(bank, conditionPayload.Subject);

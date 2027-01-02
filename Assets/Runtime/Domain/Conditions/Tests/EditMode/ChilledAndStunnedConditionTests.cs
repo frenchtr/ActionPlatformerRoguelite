@@ -82,7 +82,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Conditions
             var stunned = AssetDatabase.LoadAssetAtPath<ConditionTemplate>(StunnedPath);
             using var fixture = new Fixture();
 
-            StunEffect.Apply(fixture.Target, stunned, fixture.Originator, fixture.Originator, 1.5f);
+            StunEffect.Apply(
+                fixture.Target,
+                stunned,
+                EffectSourceIdentity.Of(fixture.Originator),
+                fixture.Originator,
+                1.5f);
 
             Assert.That(fixture.Bank.Count(stunned), Is.EqualTo(1));
             Assert.That(fixture.Bank.Conditions[0].Time, Is.EqualTo(1.5f).Within(0.001f));

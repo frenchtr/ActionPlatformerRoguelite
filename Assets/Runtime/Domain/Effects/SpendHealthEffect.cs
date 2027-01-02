@@ -23,7 +23,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
             }
 
             var health = this.Host.Health;
-            health?.Spend(this.SourceObject as IHealthSpendSource, this.amount);
+            health?.Spend(this.Source as IHealthSpendSource, this.amount);
         }
     }
 }

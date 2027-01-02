@@ -11,7 +11,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Offerings
     [CreateAssetMenu(
         fileName = "HealOffering",
         menuName = "Action Platformer/Offerings/Heal")]
-    public sealed class HealOffering : ScriptableObject, IHealingSource
+    public sealed class HealOffering : ScriptableObject, IHealingSource, IEffectSource
     {
         [SerializeField]
         private string displayName;

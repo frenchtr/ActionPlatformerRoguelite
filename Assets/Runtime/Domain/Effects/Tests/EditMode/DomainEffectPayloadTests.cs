@@ -26,7 +26,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Effects
 
             var bank = go.AddComponent<ConditionBank>();
             var condition = new FakeCondition();
-            var source = EffectSource.FromCondition(condition);
+            IEffectSource source = condition;
             var payload = new EffectPayload(bank, source, go);
 
             Assert.AreEqual(1f, payload.Magnitude, 0.001f);
@@ -71,8 +71,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Effects
             var payload = capture.Captured;
             Assert.AreEqual(1f, payload.Magnitude, 0.001f);
             Assert.AreEqual(0f, payload.DeltaTime, 0.001f);
-            Assert.AreEqual(EffectSourceKind.Condition, payload.Source.Kind);
-            Assert.AreSame(bank.Conditions[0], payload.Source.Value);
+            Assert.IsInstanceOf<ICondition>(payload.Source);
+            Assert.AreSame(bank.Conditions[0], payload.Source);
             Assert.AreSame(go, payload.Originator);
             Assert.IsNotNull(payload.Subject);
 
@@ -93,7 +93,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Effects
             var moveSpeed = new Stat { Base = 8f };
             moveSpeedField.SetValue(move, moveSpeed);
             var bank = go.AddComponent<ConditionBank>();
-            var source = new object();
+            IEffectSource source = new FakeEffectSource();
 
             var template = ScriptableObject.CreateInstance<ModifyStatEffectTemplate>();
             SetField(template, "statTarget", EffectStatTarget.MoveSpeed);
@@ -128,7 +128,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Effects
 
             var payload = new EffectPayload(
                 bank,
-                EffectSource.FromCondition(condition),
+                condition,
                 go);
             new EffectsGrants().Apply(new EffectTemplate[] { template }, payload);
 
@@ -168,6 +168,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Effects
             public void Invoke()
             {
             }
+        }
+
+        private sealed class FakeEffectSource : IEffectSource
+        {
         }
 
         private sealed class FakeCondition : ICondition

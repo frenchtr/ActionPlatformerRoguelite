@@ -27,8 +27,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Effects
             var modify = CreateMaxHealthModifier(25f);
             var payload = ContentEffectPayloads.ForBoon(host, boon);
 
-            Assert.AreEqual(EffectSourceKind.Boon, payload.Source.Kind);
-            Assert.AreSame(boon, payload.Source.Value);
+            Assert.IsInstanceOf<IBoon>(payload.Source);
+            Assert.AreSame(boon, payload.Source);
             Assert.AreEqual(1f, payload.Magnitude, 0.001f);
 
             modify.Create(payload).Invoke();
@@ -94,7 +94,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Effects
                 .With<IConditionBank>(bank);
             var payload = new EffectPayload(
                 EffectHosts.ForRunHost(host),
-                EffectSource.FromBoon(boon),
+                boon,
                 player,
                 1f);
 

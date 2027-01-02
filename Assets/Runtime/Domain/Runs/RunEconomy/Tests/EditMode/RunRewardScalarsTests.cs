@@ -35,7 +35,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.RunsEconomy
             Object.DestroyImmediate(go);
         }
 
-        private static void ApplyAdditive(object subject, EffectStatTarget target, float value)
+        private static void ApplyAdditive(RunRewardScalarsBehaviour subject, EffectStatTarget target, float value)
         {
             var template = ScriptableObject.CreateInstance<ModifyStatEffectTemplate>();
             SetField(template, "statTarget", target);

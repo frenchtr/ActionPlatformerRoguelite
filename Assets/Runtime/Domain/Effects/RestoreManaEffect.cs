@@ -20,7 +20,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
             }
 
             var mana = this.Host.Mana;
-            mana?.Restore(this.SourceObject as IManaRestoreSource, this.amount);
+            mana?.Restore(this.Source as IManaRestoreSource, this.amount);
         }
     }
 }

@@ -17,7 +17,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Conditions
         {
             var owner = new GameObject(nameof(DelayedApply_UsesStoredTemplateSourceOriginatorAndMagnitude));
             var originator = new GameObject("originator");
-            var source = new object();
+            IEffectSource source = new FakeEffectSource();
             var bank = owner.AddComponent<ConditionBank>();
             var relay = owner.AddComponent<ConditionOnKillRelay>();
             var bus = ScriptableObject.CreateInstance<ScriptableSignalBus>();
@@ -33,7 +33,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Conditions
 
             var register = ScriptableObject.CreateInstance<RegisterConditionOnKillEffectTemplate>();
             SetField(register, "conditionTemplate", template);
-            register.Create(new EffectPayload(bank, EffectSource.Wrap(source), originator, 4.5f)).Invoke();
+            register.Create(new EffectPayload(bank, source, originator, 4.5f)).Invoke();
 
             var killer = owner.AddComponent<FakeDamageSourceBehaviour>();
             ((ISignalBus)bus).Publish(new KilledSignal
@@ -71,6 +71,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Conditions
                 BindingFlags.Instance | BindingFlags.NonPublic);
             Assert.IsNotNull(field, fieldName);
             field.SetValue(target, value);
+        }
+
+        private sealed class FakeEffectSource : IEffectSource
+        {
         }
 
         private sealed class FakeDamageSourceBehaviour : MonoBehaviour, IDamageSource

@@ -12,7 +12,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
 
         public EffectPayload(
             object subject,
-            EffectSource source,
+            IEffectSource source,
             GameObject originator)
         {
             this.Subject = subject;
@@ -25,7 +25,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
 
         public EffectPayload(
             object subject,
-            EffectSource source,
+            IEffectSource source,
             GameObject originator,
             float magnitude,
             float deltaTime = 0f)
@@ -44,9 +44,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
         public object Subject { get; }
 
         /// <summary>
-        /// What caused it: a boon, ability, weapon, or condition.
+        /// What caused it: a boon, ability, weapon, condition, or GameObject identity.
         /// </summary>
-        public EffectSource Source { get; }
+        public IEffectSource Source { get; }
 
         /// <summary>
         /// The entity that owns the source.

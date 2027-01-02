@@ -1,9 +1,10 @@
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Effects;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Stats;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Runs.RunEconomy
 {
-    public sealed class RunRewardScalarsBehaviour : MonoBehaviour, IRunRewardScalars
+    public sealed class RunRewardScalarsBehaviour : MonoBehaviour, IRunRewardScalars, IEffectSource
     {
         private Stat xpGain;
         private Stat goldGain;

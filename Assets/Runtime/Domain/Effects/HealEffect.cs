@@ -20,7 +20,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
             }
 
             var health = this.Host.Health;
-            health?.Heal(this.SourceObject as IHealingSource, this.amount);
+            health?.Heal(this.Source as IHealingSource, this.amount);
         }
     }
 }

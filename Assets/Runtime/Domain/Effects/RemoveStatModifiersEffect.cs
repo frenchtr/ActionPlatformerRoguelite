@@ -12,13 +12,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
 
         protected override void InvokeEffect()
         {
-            if (this.SourceObject == null)
+            if (this.Source == null)
             {
                 return;
             }
 
             var stat = EffectStatResolver.ResolveStat(this.Host, this.statTarget);
-            stat?.RemoveModifiersFromSource(this.SourceObject);
+            stat?.RemoveModifiersFromSource(this.Source);
         }
     }
 }

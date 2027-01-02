@@ -11,6 +11,10 @@ These two damage-type decisions are settled. The rest of this draft is unchanged
 - **Default type for untagged damage:** none. Untagged damage uses the static `DamageType.None` null object, which implements `IDamageType`. It is not Physical. Callers hold a `DamageType` asset, `IDamageType`, or `DamageType.None`. Do not Resources-load Physical or Fire as a default.
 - **Authoring:** a `DamageType` ScriptableObject asset, backed by the `IDamageType` domain interface. Damage effects reference the damage type asset (`DealDamageEffect` and the other damage effects). Conditions do not own the damage type; the effect that deals the damage references the asset.
 
+### Effect source interface
+
+Travis's review of PR 322: replace `EffectSource` and `EffectSourceKind` with `IEffectSource`. Boons, abilities, weapons, and conditions implement it. Do not wrap those types and switch on kind. A GameObject that needs to be a source gets an identity component that implements `IEffectSource` and may expose the GameObject. That GameObject reference stays in the layer that owns the component. Callers use the interface, and cast to a capability interface only when they need that capability. Other open questions on this page stay open.
+
 ### APR-316 Ability scaling
 
 Travis settled these Ability rules. Other open design questions on this page stay open.

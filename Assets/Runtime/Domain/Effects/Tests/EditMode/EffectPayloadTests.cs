@@ -5,6 +5,7 @@ using TravisRFrench.ActionPlatformerRoguelite.Domain.Boons;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Effects;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Offerings;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Players;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Runs;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Weapons;
 using UnityEngine;
@@ -18,7 +19,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Effects
         {
             var originator = new GameObject(nameof(Constructor_StoresTicketFields));
             var subject = new object();
-            var source = EffectSource.FromBoon(new FakeBoon());
+            IEffectSource source = new FakeBoon();
 
             var payload = new EffectPayload(subject, source, originator, 2.5f, 0.2f);
 
@@ -34,7 +35,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Effects
         [Test]
         public void Magnitude_DefaultsToOne()
         {
-            var constructed = new EffectPayload(null, EffectSource.None, null);
+            var constructed = new EffectPayload(null, null, null);
             var unset = default(EffectPayload);
 
             Assert.AreEqual(1f, constructed.Magnitude, 0.001f);
@@ -42,31 +43,46 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Effects
         }
 
         [Test]
-        public void SourceMarker_WrapsBoonAbilityWeaponAndCondition()
+        public void SourceMarker_UsesBoonAbilityWeaponAndCondition()
         {
-            var abilityObject = new GameObject(nameof(SourceMarker_WrapsBoonAbilityWeaponAndCondition));
+            var abilityObject = new GameObject(nameof(SourceMarker_UsesBoonAbilityWeaponAndCondition));
             var ability = abilityObject.AddComponent<Ability>();
             var weaponObject = new GameObject("weapon");
             var weapon = weaponObject.AddComponent<WeaponModule>();
             var boon = new FakeBoon();
             var condition = new FakeCondition();
 
-            var boonSource = EffectSource.FromBoon(boon);
-            var abilitySource = EffectSource.FromAbility(ability);
-            var weaponSource = EffectSource.FromWeapon(weapon);
-            var conditionSource = EffectSource.FromCondition(condition);
+            IEffectSource boonSource = boon;
+            IEffectSource abilitySource = ability;
+            IEffectSource weaponSource = weapon;
+            IEffectSource conditionSource = condition;
 
-            Assert.AreEqual(EffectSourceKind.Boon, boonSource.Kind);
-            Assert.AreSame(boon, boonSource.Value);
-            Assert.AreEqual(EffectSourceKind.Ability, abilitySource.Kind);
-            Assert.AreSame(ability, abilitySource.Value);
-            Assert.AreEqual(EffectSourceKind.Weapon, weaponSource.Kind);
-            Assert.AreSame(weapon, weaponSource.Value);
-            Assert.AreEqual(EffectSourceKind.Condition, conditionSource.Kind);
-            Assert.AreSame(condition, conditionSource.Value);
+            Assert.IsInstanceOf<IBoon>(boonSource);
+            Assert.AreSame(boon, boonSource);
+            Assert.IsInstanceOf<Ability>(abilitySource);
+            Assert.AreSame(ability, abilitySource);
+            Assert.IsInstanceOf<IEquippedWeapon>(weaponSource);
+            Assert.AreSame(weapon, weaponSource);
+            Assert.IsInstanceOf<ICondition>(conditionSource);
+            Assert.AreSame(condition, conditionSource);
 
             Object.DestroyImmediate(abilityObject);
             Object.DestroyImmediate(weaponObject);
+        }
+
+        [Test]
+        public void GameObjectSource_UsesIdentityComponent()
+        {
+            var gameObject = new GameObject(nameof(GameObjectSource_UsesIdentityComponent));
+            var identity = EffectSourceIdentity.Of(gameObject);
+            var payload = new EffectPayload(gameObject, identity, gameObject);
+
+            Assert.AreSame(identity, payload.Source);
+            Assert.AreSame(identity, EffectSourceIdentity.Of(gameObject));
+            Assert.IsInstanceOf<IGameObjectEffectSource>(payload.Source);
+            Assert.AreSame(gameObject, ((IGameObjectEffectSource)payload.Source).GameObject);
+
+            Object.DestroyImmediate(gameObject);
         }
 
         [Test]
@@ -81,7 +97,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Effects
         [Test]
         public void Payload_DoesNotCarryRank()
         {
-            var payload = new EffectPayload(new object(), EffectSource.None, null);
+            var payload = new EffectPayload(new object(), null, null);
 
             Assert.IsFalse(payload.HasMagnitude);
             Assert.AreEqual(1f, payload.Magnitude, 0.001f);

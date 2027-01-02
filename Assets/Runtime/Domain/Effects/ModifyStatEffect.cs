@@ -31,7 +31,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
                 return;
             }
 
-            stat.AddModifier(new StatModifier(this.group, this.mode, this.value, this.SourceObject));
+            stat.AddModifier(new StatModifier(this.group, this.mode, this.value, this.Source));
         }
     }
 }

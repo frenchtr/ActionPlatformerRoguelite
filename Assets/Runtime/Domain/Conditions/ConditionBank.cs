@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Core.Signals;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Effects;
 using TravisRFrench.Signals;
 using UnityEngine;
 
@@ -10,7 +11,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions
     /// Owns the lifecycle clock and tick cadence. Conditions keep no timer.
     /// A template that persists until removed is ticked, but only leaves through remove, dispel, or clear.
     /// </summary>
-    public sealed class ConditionBank : MonoBehaviour, IConditionBank
+    public sealed class ConditionBank : MonoBehaviour, IConditionBank, IEffectSource
     {
         [SerializeField]
         private ScriptableSignalBus signalBus;
