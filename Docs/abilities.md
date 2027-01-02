@@ -20,6 +20,7 @@ Prototype source: throwaway branch `prototype/ability-verbs`. Production work st
 - Teleports, pulls, blinks, and plunges keep the player's Z on the play plane. Depth stays a readability rail, as in [`level-design-rules.md`](./level-design-rules.md).
 - Each Ability has a unique thematic icon on the ability HUD and in the Home Loadout.
 - Mana is the spend. Cooldown or charges gate the next cast.
+- Ability cost is the baseline that keeps Ability in later fights. A full mana bar lasts more than two casts. Rest and recovery Boons stay optional Sustain. They are not the way Ability returns to the fight.
 - God Mode may freeze mana for debugging. That rule is not player-facing Ability design.
 
 ### Ability HUD
@@ -44,8 +45,11 @@ Shadowstep uses two icons: Stage 1 cloak, and Stage 2 strike. The HUD swaps them
 | Shadowstep | Cloak, then blink behind a marked foe and weapon-attack | Stage 1 charges; Stage 2 mana while cloaked |
 | Flickering Waltz | Blink-strike a chain of on-screen foes, then return | Charges |
 | Rolling Thunder | Roll a line of strikes forward until it hits a wall | Cooldown |
+| Smite | Hold to infuse the Weapon, then dump every Stack on the next connecting Weapon hit | Cooldown |
 
-Pulse and Arc are retired. The Loadout lists Skyfall, Grapple, Shadowstep, Flickering Waltz, and Rolling Thunder. A missing or unknown save id equips Skyfall.
+Pulse and Arc are retired. The Loadout lists Skyfall, Grapple, Shadowstep, Flickering Waltz, Rolling Thunder, and Smite. A missing or unknown save id equips Skyfall.
+
+Smite is a hold-to-channel Ability. Design, starting values, and look-and-feel assets live in [`smite-ability.md`](./smite-ability.md).
 
 ---
 
@@ -151,4 +155,4 @@ Shared AI yield rules live here so Horde, Elite, and Boss all obey the same Abil
 - Prototype overlay, `[` / `]` cycling, and throwaway delivery code
 - God Mode mana freeze, except as a debug note above
 - New Ability buttons, stick aim, or vertical tilts
-- Evolutions and Boons that modify these verbs
+- Evolutions and Boons that modify these verbs. An Evolution still has to change how the Ability behaves, as in [`core-gameplay-loop.md`](./core-gameplay-loop.md).

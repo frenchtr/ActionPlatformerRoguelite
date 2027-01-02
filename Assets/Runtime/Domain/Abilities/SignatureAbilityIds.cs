@@ -19,6 +19,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
 
         public const string Shadowstep = "shadowstep";
 
+        public const string Smite = SmiteIds.AbilityId;
+
         /// <summary>Loadout Ability used when a save id is missing, unknown, or retired.</summary>
         public const string Default = Skyfall;
 

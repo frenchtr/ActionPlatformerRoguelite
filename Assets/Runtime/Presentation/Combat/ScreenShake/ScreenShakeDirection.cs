@@ -1,3 +1,4 @@
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Enemies.AI;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Enemies.AI.Behavior;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Vitals;
@@ -50,6 +51,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Combat.ScreenShak
             if (TryVerbTravel(source, out var travel))
             {
                 return travel;
+            }
+
+            // Smite dump kicks down like a slam instead of along the swing.
+            if (source is WeaponModule weapon && SmiteRules.ShouldSlamShake(weapon.gameObject))
+            {
+                return Vector3.down;
             }
 
             if (!IsDirectional(source) || source is not Component sourceComponent || target == null)

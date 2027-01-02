@@ -36,6 +36,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Abilities.Ability
             var interaction = this.GetComponent<AbilityCooldownInteraction>()
                 ?? this.gameObject.AddComponent<AbilityCooldownInteraction>();
             interaction.Bind(this.catalog, this.entity, this.indicatorView);
+            var smiteHud = this.GetComponent<SmiteHudFeedback>()
+                ?? this.gameObject.AddComponent<SmiteHudFeedback>();
+            smiteHud.Bind(this.entity, this.indicatorView);
         }
 
         private void OnDestroy()
