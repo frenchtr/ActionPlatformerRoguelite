@@ -1157,7 +1157,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
             {
                 var hit = pending[i];
                 hit.Remaining -= deltaTime;
-                if (hit.Remaining > 0f)
+                if (hit.Remaining > 0.0001f)
                 {
                     pending[i] = hit;
                     continue;
