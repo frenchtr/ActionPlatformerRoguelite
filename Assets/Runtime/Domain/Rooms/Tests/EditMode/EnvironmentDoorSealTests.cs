@@ -91,6 +91,67 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Rooms
         }
 
         [Test]
+        public void PrepareAirlock_LeavesHubFacingDoorOpen_WhenPassageDoorNamesAreReversed()
+        {
+            var gateGo = CreateEnvironmentGate(
+                "EastPassage",
+                new Vector3(62.5f, 0f, 0f),
+                out var gate,
+                westDoorName: "DoorEast",
+                eastDoorName: "DoorWest",
+                westLocalX: -7.5f,
+                eastLocalX: 7.44f);
+
+            try
+            {
+                gate.PrepareAirlock();
+
+                var west = gate.WestLockable as Component;
+                var east = gate.EastLockable as Component;
+                Assert.That(west, Is.Not.Null);
+                Assert.That(east, Is.Not.Null);
+                Assert.That(west.transform.position.x, Is.LessThan(east.transform.position.x));
+                Assert.That(gate.WestLockable.IsLocked, Is.False, "The Home-facing passage door must stay open.");
+                Assert.That(gate.EastLockable.IsLocked, Is.True, "The far passage door stays sealed until the throat.");
+            }
+            finally
+            {
+                Object.DestroyImmediate(gateGo);
+            }
+        }
+
+        [Test]
+        public void Unlock_OpensDoor_WhenPlayerOccupiedWhileLocked()
+        {
+            var gateGo = CreateEnvironmentGate("EastPassage", new Vector3(62.5f, 0f, 0f), out var gate);
+
+            try
+            {
+                var east = gate.EastLockable as Component;
+                Assert.That(east, Is.Not.Null);
+                InvokePrivate(east.GetComponent<EnvironmentDoor>(), "Awake");
+                gate.PrepareAirlock();
+
+                var trigger = east.GetComponent<OpenOnTriggerBehaviour>();
+                var openable = east.GetComponent<TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms.Environments.Doors.OpenableBehaviour>();
+                InvokePrivate(trigger, "OnEntered", this.playerGo.GetComponent<Collider>());
+
+                Assert.That(trigger.IsLocked, Is.True);
+                Assert.That(trigger.HasOccupants, Is.True);
+                Assert.That(openable.IsClosed, Is.True);
+
+                gate.EastLockable.Unlock();
+
+                Assert.That(trigger.IsLocked, Is.False);
+                Assert.That(openable.IsClosed, Is.False, "Unlocking must open a door the player is already standing in.");
+            }
+            finally
+            {
+                Object.DestroyImmediate(gateGo);
+            }
+        }
+
+        [Test]
         public void Entrance_StaysOpen_UntilPlayerClearsDoorWestThreshold()
         {
             this.playerGo.transform.position = new Vector3(80.4f, 0f, 0f);
@@ -151,7 +212,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Rooms
             return root;
         }
 
-        private static GameObject CreateEnvironmentGate(string name, Vector3 position, out Gate gate)
+        private static GameObject CreateEnvironmentGate(
+            string name,
+            Vector3 position,
+            out Gate gate,
+            string westDoorName = "DoorWest",
+            string eastDoorName = "DoorEast",
+            float westLocalX = -9f,
+            float eastLocalX = 9f)
         {
             var root = new GameObject(name);
             root.SetActive(false);
@@ -165,8 +233,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Rooms
 
             var doors = new GameObject("Doors");
             doors.transform.SetParent(root.transform, false);
-            InstantiateDoor(doors.transform, "DoorWest", new Vector3(-9f, 0f, 0f));
-            InstantiateDoor(doors.transform, "DoorEast", new Vector3(9f, 0f, 0f));
+            InstantiateDoor(doors.transform, westDoorName, new Vector3(westLocalX, 0f, 0f));
+            InstantiateDoor(doors.transform, eastDoorName, new Vector3(eastLocalX, 0f, 0f));
 
             gate = root.AddComponent<Gate>();
             SetPrivate(gate, "levelModule", module);
@@ -216,13 +284,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Rooms
             field.SetValue(target, value);
         }
 
-        private static void InvokePrivate(object target, string methodName)
+        private static void InvokePrivate(object target, string methodName, params object[] args)
         {
             var method = target.GetType().GetMethod(
                 methodName,
                 BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
             Assert.That(method, Is.Not.Null, $"Missing method '{methodName}' on {target.GetType().Name}");
-            method.Invoke(target, null);
+            method.Invoke(target, args.Length == 0 ? null : args);
         }
     }
 }
