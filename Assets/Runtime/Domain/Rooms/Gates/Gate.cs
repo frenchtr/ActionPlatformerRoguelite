@@ -5,6 +5,7 @@ using TravisRFrench.ActionPlatformerRoguelite.Domain.Runs;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Runs.StartingWeapons;
 using UnityEngine;
 using TravisRFrench.ActionPlatformerRoguelite.Core;
+using EnvironmentDoor = TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms.Environments.Doors.Door;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms.Gates
 {
@@ -42,6 +43,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms.Gates
         private bool isCap;
         private bool throatCrossedWhileDisarmed;
         private bool throatSubscribed;
+        private Doors.EnvironmentDoorLock westEnvironmentLock;
+        private Doors.EnvironmentDoorLock eastEnvironmentLock;
+        private Transform westDoorTransform;
+        private Transform eastDoorTransform;
 
         public LevelModule LevelModule => this.levelModule;
 
@@ -51,9 +56,23 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms.Gates
 
         public Doors.Door EastDoor => this.eastDoor;
 
-        public Doors.ILockable WestLockable => this.westDoor;
+        public Doors.ILockable WestLockable
+        {
+            get
+            {
+                this.ResolveDoors();
+                return this.westDoor != null ? this.westDoor : this.westEnvironmentLock;
+            }
+        }
 
-        public Doors.ILockable EastLockable => this.eastDoor;
+        public Doors.ILockable EastLockable
+        {
+            get
+            {
+                this.ResolveDoors();
+                return this.eastDoor != null ? this.eastDoor : this.eastEnvironmentLock;
+            }
+        }
 
         public bool AirlockEngaged => this.airlockEngaged;
 
@@ -109,9 +128,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms.Gates
             }
 
             this.ResolveDoors();
-            if (this.eastDoor != null && !this.eastDoor.IsLocked)
+            if (this.EastLockable != null && !this.EastLockable.IsLocked)
             {
-                this.eastDoor.Lock(animate: false);
+                this.EastLockable.Lock(animate: false);
             }
         }
 
@@ -129,12 +148,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms.Gates
             this.airlockEngaged = true;
             this.ResolveDoors();
 
-            if (this.westDoor != null && !this.westDoor.IsLocked)
+            if (this.WestLockable != null && !this.WestLockable.IsLocked)
             {
-                this.westDoor.Lock(animate: true);
+                this.WestLockable.Lock(animate: true);
             }
 
-            this.eastDoor?.Unlock();
+            this.EastLockable?.Unlock();
         }
 
         /// <summary>
@@ -152,7 +171,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms.Gates
 
             this.airlockEngaged = false;
             this.ResolveDoors();
-            this.westDoor?.Unlock();
+            this.WestLockable?.Unlock();
             this.PrepareAirlock();
         }
 
@@ -242,6 +261,30 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms.Gates
             {
                 this.eastDoor = this.FindDoor("DoorEast");
             }
+
+            if (this.westDoor == null && this.westEnvironmentLock == null)
+            {
+                var environmentDoor = this.FindEnvironmentDoor("DoorWest");
+                this.westEnvironmentLock = Doors.EnvironmentDoorLock.Bind(environmentDoor);
+                this.westDoorTransform = environmentDoor != null ? environmentDoor.transform : null;
+            }
+
+            if (this.eastDoor == null && this.eastEnvironmentLock == null)
+            {
+                var environmentDoor = this.FindEnvironmentDoor("DoorEast");
+                this.eastEnvironmentLock = Doors.EnvironmentDoorLock.Bind(environmentDoor);
+                this.eastDoorTransform = environmentDoor != null ? environmentDoor.transform : null;
+            }
+
+            if (this.westDoor != null)
+            {
+                this.westDoorTransform = this.westDoor.transform;
+            }
+
+            if (this.eastDoor != null)
+            {
+                this.eastDoorTransform = this.eastDoor.transform;
+            }
         }
 
         private Doors.Door FindDoor(string doorName)
@@ -257,6 +300,32 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms.Gates
             }
 
             var doors = this.GetComponentsInChildren<Doors.Door>(true);
+            for (var i = 0; i < doors.Length; i++)
+            {
+                if (doors[i].name == doorName)
+                {
+                    return doors[i];
+                }
+            }
+
+            return null;
+        }
+
+        private EnvironmentDoor FindEnvironmentDoor(string doorName)
+        {
+            var child = this.transform.Find($"Doors/{doorName}")
+                        ?? this.transform.Find($"Geometry/{doorName}")
+                        ?? this.transform.Find(doorName);
+            if (child != null)
+            {
+                var door = child.GetComponent<EnvironmentDoor>();
+                if (door != null)
+                {
+                    return door;
+                }
+            }
+
+            var doors = this.GetComponentsInChildren<EnvironmentDoor>(true);
             for (var i = 0; i < doors.Length; i++)
             {
                 if (doors[i].name == doorName)
@@ -320,7 +389,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms.Gates
                 return;
             }
 
-            if (this.westDoor != null && this.westDoor.IsLocked)
+            if (this.WestLockable != null && this.WestLockable.IsLocked)
             {
                 return;
             }
@@ -350,7 +419,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms.Gates
                 return;
             }
 
-            if (this.westDoor != null && this.westDoor.IsLocked)
+            if (this.WestLockable != null && this.WestLockable.IsLocked)
             {
                 return;
             }
@@ -390,9 +459,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms.Gates
             }
 
             // Stay within the gate module's east reach so rooms further east do not false-trigger.
-            if (this.eastDoor != null)
+            if (this.eastDoorTransform != null)
             {
-                return player.position.x <= this.eastDoor.transform.position.x + 2f;
+                return player.position.x <= this.eastDoorTransform.position.x + 2f;
             }
 
             return player.position.x <= throatMaxX + 8f;

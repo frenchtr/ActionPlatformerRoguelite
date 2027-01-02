@@ -215,6 +215,37 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms
             return ResolveGate(east);
         }
 
+        /// <summary>Environment door on this room shell, named <c>DoorWest</c> or <c>DoorEast</c>.</summary>
+        public TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms.Environments.Doors.Door GetEnvironmentDoor(
+            string doorName)
+        {
+            if (string.IsNullOrEmpty(doorName))
+            {
+                return null;
+            }
+
+            var child = this.transform.Find($"Doors/{doorName}") ?? this.transform.Find(doorName);
+            if (child != null)
+            {
+                var door = child.GetComponent<TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms.Environments.Doors.Door>();
+                if (door != null)
+                {
+                    return door;
+                }
+            }
+
+            var doors = this.GetComponentsInChildren<TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms.Environments.Doors.Door>(true);
+            for (var i = 0; i < doors.Length; i++)
+            {
+                if (doors[i].name == doorName)
+                {
+                    return doors[i];
+                }
+            }
+
+            return null;
+        }
+
         internal void NotifyLinksChanged()
         {
             this.ResolveBus()?.Publish(new RoomLinksChangedSignal { Room = this });

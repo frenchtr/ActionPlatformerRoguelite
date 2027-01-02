@@ -3,10 +3,8 @@ using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms.Doors;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Encounters;
 using TravisRFrench.Signals;
 using UnityEngine;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Encounters;
 using RoomModule = TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms.Room;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Encounters
@@ -19,9 +17,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Encounters
     public sealed class SealedGateHintRules : IDisposable
     {
         private readonly ISignalBus signalBus;
-        private readonly HashSet<Door> occupiedDoors = new(RefComparer<Door>.Instance);
+        private readonly HashSet<Component> occupiedDoors = new(RefComparer<Component>.Instance);
         private readonly HashSet<IRoomIdentity> clearedRooms = new(RefComparer<IRoomIdentity>.Instance);
-        private readonly Dictionary<Door, bool> published = new(RefComparer<Door>.Instance);
+        private readonly Dictionary<Component, bool> published = new(RefComparer<Component>.Instance);
         private bool wasDisposed;
 
         public SealedGateHintRules(ISignalBus signalBus)
@@ -76,18 +74,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Encounters
 
         private void OnDoorLocked(DoorLockedSignal signal)
         {
-            if (signal.Target is Door door)
-            {
-                this.Refresh(door);
-            }
+            this.Refresh(signal.Target as Component);
         }
 
         private void OnDoorUnlocked(DoorUnlockedSignal signal)
         {
-            if (signal.Target is Door door)
-            {
-                this.Refresh(door);
-            }
+            this.Refresh(signal.Target as Component);
         }
 
         private void OnRoomCleared(RoomClearedSignal signal)
@@ -154,7 +146,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Encounters
                 return;
             }
 
-            var doors = new Door[this.occupiedDoors.Count];
+            var doors = new Component[this.occupiedDoors.Count];
             this.occupiedDoors.CopyTo(doors);
             for (var i = 0; i < doors.Length; i++)
             {
@@ -162,7 +154,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Encounters
             }
         }
 
-        private void Refresh(Door door)
+        private void Refresh(Component door)
         {
             if (door == null)
             {
@@ -197,7 +189,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Encounters
             });
         }
 
-        private void HideDestroyed(Door door)
+        private void HideDestroyed(Component door)
         {
             this.occupiedDoors.Remove(door);
             this.published.TryGetValue(door, out var wasShown);
@@ -214,9 +206,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Encounters
             });
         }
 
-        private bool ShouldShow(Door door)
+        private bool ShouldShow(Component door)
         {
-            if (door == null || !this.occupiedDoors.Contains(door) || !door.IsLocked)
+            if (door == null || !this.occupiedDoors.Contains(door) || !IsLocked(door))
             {
                 return false;
             }
@@ -230,7 +222,23 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Encounters
             return !this.clearedRooms.Contains(room);
         }
 
-        private static IRoomIdentity FindOwningRoom(Door door)
+        private static bool IsLocked(Component door)
+        {
+            if (door is Door legacy)
+            {
+                return legacy.IsLocked;
+            }
+
+            if (door is EnvironmentDoorLock environmentLock)
+            {
+                return environmentLock.IsLocked;
+            }
+
+            var trigger = door.GetComponent<TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms.Environments.Doors.OpenOnTriggerBehaviour>();
+            return trigger != null && trigger.IsLocked;
+        }
+
+        private static IRoomIdentity FindOwningRoom(Component door)
         {
             var listed = MatchOwner(RoomPassages.ActiveIdentities, door);
             if (listed != null)
@@ -244,7 +252,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Encounters
             for (var i = 0; i < found.Length; i++)
             {
                 var room = found[i];
-                if (room != null && ReferenceEquals(RoomPassages.ExitLock(room), door))
+                if (room != null && OwnsExit(room, door))
                 {
                     return room;
                 }
@@ -253,7 +261,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Encounters
             return null;
         }
 
-        private static IRoomIdentity MatchOwner(IReadOnlyList<IRoomIdentity> rooms, Door door)
+        private static IRoomIdentity MatchOwner(IReadOnlyList<IRoomIdentity> rooms, Component door)
         {
             for (var i = 0; i < rooms.Count; i++)
             {
@@ -263,13 +271,44 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Encounters
                     continue;
                 }
 
-                if (ReferenceEquals(RoomPassages.ExitLock(room), door))
+                if (OwnsExit(room, door))
                 {
                     return room;
                 }
             }
 
             return null;
+        }
+
+        private static bool OwnsExit(IRoomIdentity room, Component door)
+        {
+            if (door == null)
+            {
+                return false;
+            }
+
+            if (MatchesLock(RoomPassages.ExitLock(room), door)
+                || MatchesLock(RoomPassages.RoomExitLock(room), door))
+            {
+                return true;
+            }
+
+            return false;
+        }
+
+        private static bool MatchesLock(ILockable lockable, Component door)
+        {
+            if (lockable == null || door == null)
+            {
+                return false;
+            }
+
+            if (ReferenceEquals(lockable, door))
+            {
+                return true;
+            }
+
+            return lockable is Component component && component.gameObject == door.gameObject;
         }
 
         /// <summary>

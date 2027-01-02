@@ -61,13 +61,78 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms
         public static ILockable ExitLock(IRoomIdentity identity)
         {
             var room = AsRoom(identity);
-            return room?.GetEastGate()?.WestLockable;
+            var passageLock = room?.GetEastGate()?.WestLockable;
+            return passageLock ?? RoomDoorLock(room, "DoorEast");
         }
 
         public static ILockable EntranceLock(IRoomIdentity identity)
         {
             var room = AsRoom(identity);
-            return room?.GetWestGate()?.EastLockable;
+            var passageLock = room?.GetWestGate()?.EastLockable;
+            return passageLock ?? RoomDoorLock(room, "DoorWest");
+        }
+
+        public static ILockable RoomExitLock(IRoomIdentity identity)
+        {
+            return RoomDoorLock(AsRoom(identity), "DoorEast");
+        }
+
+        public static ILockable RoomEntranceLock(IRoomIdentity identity)
+        {
+            return RoomDoorLock(AsRoom(identity), "DoorWest");
+        }
+
+        /// <summary>
+        /// True once the player is inside the room and east of the entrance door
+        /// threshold. Rooms without an environment west door count as cleared.
+        /// </summary>
+        public static bool HasClearedEntranceThreshold(IRoomIdentity identity)
+        {
+            var room = AsRoom(identity);
+            if (room == null)
+            {
+                return false;
+            }
+
+            var door = room.GetEnvironmentDoor("DoorWest");
+            if (door == null)
+            {
+                return true;
+            }
+
+            var player = FindPlayerTransform();
+            if (player == null)
+            {
+                return false;
+            }
+
+            return player.position.x >= door.transform.position.x + EntranceClearance;
+        }
+
+        private const float EntranceClearance = 1.25f;
+
+        private static ILockable RoomDoorLock(Room room, string doorName)
+        {
+            var door = room != null ? room.GetEnvironmentDoor(doorName) : null;
+            return Doors.EnvironmentDoorLock.Bind(door);
+        }
+
+        private static Transform FindPlayerTransform()
+        {
+            try
+            {
+                var tagged = GameObject.FindGameObjectWithTag("Player");
+                if (tagged != null)
+                {
+                    return tagged.transform;
+                }
+            }
+            catch (UnityException)
+            {
+                // Tag may be undefined in isolated EditMode fixtures.
+            }
+
+            return null;
         }
 
         public static bool TryGetEastTarget(IRoomIdentity identity, float y, float z, out Vector3 target)

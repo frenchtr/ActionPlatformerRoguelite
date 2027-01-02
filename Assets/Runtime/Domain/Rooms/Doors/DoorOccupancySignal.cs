@@ -1,4 +1,4 @@
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms.Environments.Doors;
+using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms.Doors
 {
@@ -8,7 +8,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms.Doors
     /// </summary>
     public readonly struct DoorOccupancySignal
     {
-        public Door Target { get; init; }
+        public Component Target { get; init; }
 
         public bool Occupied { get; init; }
     }
