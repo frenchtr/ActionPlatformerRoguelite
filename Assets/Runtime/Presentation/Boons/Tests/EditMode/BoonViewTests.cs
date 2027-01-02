@@ -18,9 +18,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Boons
             Assert.That(template, Is.Not.Null);
             Assert.That(BoonViews.TryCreate(template, 2, out var view), Is.True);
             Assert.That(view.DisplayName, Is.EqualTo("Quickcast"));
-            Assert.That(view.Description, Is.EqualTo("Ability cooldown is 0.15 seconds shorter."));
+            Assert.That(
+                CardTextResolver.StripRichText(view.Description),
+                Is.EqualTo("Ability cooldown is 0.15 seconds shorter."));
             Assert.That(view.Icon, Is.Not.Null);
-            Assert.That(view.RankText, Is.EqualTo("Rank 2"));
+            Assert.That(CardTextResolver.StripRichText(view.RankText), Is.EqualTo("Rank 2"));
         }
 
         [Test]

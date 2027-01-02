@@ -96,20 +96,23 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Boons.Relics
             var overcharge = AssetDatabase.LoadAssetAtPath<BoonTemplate>(OverchargePath);
 
             var manaStrikeView = BoonViews.ForChoice(OfferingChoice.FromBoon(relic, 1), fixture.Host);
-            Assert.That(manaStrikeView.Description, Does.Contain("4 mana"));
-            Assert.That(manaStrikeView.Description, Does.Contain("4 extra damage"));
+            var manaStrikeText = CardTextResolver.StripRichText(manaStrikeView.Description);
+            Assert.That(manaStrikeText, Does.Contain("4 mana"));
+            Assert.That(manaStrikeText, Does.Contain("4 extra damage"));
 
             fixture.GrantManaStrike();
             fixture.GrantOvercharge();
             fixture.GrantOvercharge();
 
             manaStrikeView = BoonViews.ForChoice(OfferingChoice.FromBoon(relic, 1), fixture.Host);
-            Assert.That(manaStrikeView.Description, Does.Contain("8 mana"));
-            Assert.That(manaStrikeView.Description, Does.Contain("8 extra damage"));
+            manaStrikeText = CardTextResolver.StripRichText(manaStrikeView.Description);
+            Assert.That(manaStrikeText, Does.Contain("8 mana"));
+            Assert.That(manaStrikeText, Does.Contain("8 extra damage"));
 
             var overchargeView = BoonViews.ForChoice(OfferingChoice.FromBoon(overcharge, 1), fixture.Host);
-            Assert.That(overchargeView.Description, Does.Contain("8 mana"));
-            Assert.That(overchargeView.Description, Does.Contain("8 extra damage"));
+            var overchargeText = CardTextResolver.StripRichText(overchargeView.Description);
+            Assert.That(overchargeText, Does.Contain("8 mana"));
+            Assert.That(overchargeText, Does.Contain("8 extra damage"));
         }
 
         [Test]
