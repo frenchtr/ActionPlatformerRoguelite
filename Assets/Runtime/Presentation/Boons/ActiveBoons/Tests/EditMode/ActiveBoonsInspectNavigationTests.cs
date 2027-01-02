@@ -12,7 +12,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             Assert.That(ActiveBoonsInspectNavigation.Move(0, 7, 6, 1, 0), Is.EqualTo(1));
             Assert.That(ActiveBoonsInspectNavigation.Move(5, 7, 6, 1, 0), Is.EqualTo(5));
             Assert.That(ActiveBoonsInspectNavigation.Move(0, 7, 6, 0, -1), Is.EqualTo(6));
-            Assert.That(ActiveBoonsInspectNavigation.Move(6, 7, 6, 0, 1), Is.EqualTo(6));
+            Assert.That(ActiveBoonsInspectNavigation.Move(6, 7, 6, 0, 1), Is.EqualTo(0));
+            Assert.That(ActiveBoonsInspectNavigation.Move(6, 7, 6, 0, -1), Is.EqualTo(6));
             Assert.That(ActiveBoonsInspectNavigation.Move(6, 7, 6, 1, 0), Is.EqualTo(6));
         }
     }

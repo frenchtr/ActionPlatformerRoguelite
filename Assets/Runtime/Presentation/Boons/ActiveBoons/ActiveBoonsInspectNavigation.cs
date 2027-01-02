@@ -31,13 +31,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Boons.ActiveBoons
                 return current + 1;
             }
 
-            if (dy < 0 && row > 0)
+            if (dy > 0 && row > 0)
             {
                 var next = current - rowSize;
                 return next >= 0 ? next : current;
             }
 
-            if (dy > 0)
+            if (dy < 0)
             {
                 var next = current + rowSize;
                 if (next < count)
