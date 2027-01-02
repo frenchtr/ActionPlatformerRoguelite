@@ -503,7 +503,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                 3,
                 false,
                 1f,
-                onTickedEntries: ticks);
+                onTickedEntries: ticks,
+                description: "Takes damage over time.");
         }
 
         private void SyncDeathMarkVisual()

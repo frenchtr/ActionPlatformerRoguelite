@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Invisibility
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Domain::TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions.ConditionTemplate
   displayName: Invisibility
+  description: You cannot be seen.
   polarity: 0
   icon: {fileID: 21300000, guid: b019aaf5f8dda0f49aaa2e68fb620703, type: 3}
   hidden: 0

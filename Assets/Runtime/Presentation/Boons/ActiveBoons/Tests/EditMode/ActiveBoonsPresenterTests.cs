@@ -53,6 +53,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
                 Assert.That(view.Icons[0].Id, Is.EqualTo("shop-heal"));
                 Assert.That(view.Icons[0].Icon, Is.SameAs(first));
                 Assert.That(view.Icons[0].StackCount, Is.EqualTo(2));
+                Assert.That(view.Icons[0].Title, Is.EqualTo("Shop Heal"));
                 Assert.That(view.Icons[1].Id, Is.EqualTo("iron-skin"));
                 Assert.That(view.Icons[1].Icon, Is.SameAs(second));
                 Assert.That(view.Icons[1].StackCount, Is.EqualTo(2));

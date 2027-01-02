@@ -88,6 +88,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Abilities.Ability
             this.SetStageIcon(1);
         }
 
+        public Sprite CurrentIcon => this.iconImage != null ? this.iconImage.sprite : null;
+
         public void SetStageIcon(int stage)
         {
             if (this.iconImage == null)

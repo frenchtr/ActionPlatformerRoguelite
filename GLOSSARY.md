@@ -164,6 +164,12 @@ A Boon's quality tier. Rarity sets the card frame and the ceiling of the Boon. T
 
 The number of times a Boon has been taken during the run. Each Rank adds the Boon's effect again, unless the Boon's ranks are absolute. A Rank Cap is the highest Rank a Boon can reach.
 
+## Active Boons
+
+The HUD strip of Boons held this run. Each Boon appears once, with its Rank. Heals do not appear there.
+
+*Avoid: Boon indicators, Active Offerings.*
+
 ## Condition
 
 An ongoing effect on an entity. A Condition can be Positive or Negative. It lasts for a duration or until removed. A Condition can Stack. Bleeding and Chilled are Conditions. Invisibility is a Condition.

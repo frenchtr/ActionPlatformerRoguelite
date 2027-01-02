@@ -12,6 +12,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions
         private string displayName;
 
         [SerializeField]
+        private string description;
+
+        [SerializeField]
         private ConditionPolarity polarity = ConditionPolarity.Positive;
 
         [SerializeField]
@@ -60,6 +63,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions
 
         public string DisplayName =>
             string.IsNullOrEmpty(this.displayName) ? this.name : this.displayName;
+
+        public string Description => this.description ?? string.Empty;
 
         public ConditionPolarity Polarity => this.polarity;
 
@@ -119,12 +124,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions
             float tickInterval = 1f,
             bool hidden = false,
             EffectEntry[] onTickedEntries = null,
-            ConditionDispelStackMode dispelStackMode = ConditionDispelStackMode.One)
+            ConditionDispelStackMode dispelStackMode = ConditionDispelStackMode.One,
+            string description = null)
         {
             var template = CreateInstance<ConditionTemplate>();
             template.hideFlags = HideFlags.HideAndDontSave;
             template.name = displayName;
             template.displayName = displayName;
+            template.description = description;
             template.duration = duration;
             template.maxStacks = maxStacks;
             template.persistsUntilRemoved = persistsUntilRemoved;

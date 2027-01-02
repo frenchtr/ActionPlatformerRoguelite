@@ -11,6 +11,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions
 
         string DisplayName { get; }
 
+        string Description { get; }
+
         ConditionPolarity Polarity { get; }
 
         Sprite Icon { get; }

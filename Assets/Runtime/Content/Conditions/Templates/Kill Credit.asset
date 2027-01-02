@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Kill Credit
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Domain::TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions.ConditionTemplate
   displayName: Kill Credit
+  description: A kill in this window refunds a charge.
   polarity: 0
   icon: {fileID: 0}
   hidden: 1
