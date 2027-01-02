@@ -109,6 +109,60 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
         }
 
         [Test]
+        public void EliteFeatured_CanDealARareFightRuleBoon()
+        {
+            var fightRule = new RankedBoon("elite-rare-fight-rule", BoonRarity.Rare, 1, BuildTag.Skyfall);
+            var firstHeal = Heal("Mending");
+            var secondHeal = Heal("Second Wind");
+            var thirdHeal = Heal("Healing Draught");
+            var dealt = OfferingDeal.Draw(
+                new List<OfferingChoice>
+                {
+                    OfferingChoice.FromBoon(fightRule, 1),
+                    OfferingChoice.FromHeal(firstHeal),
+                    OfferingChoice.FromHeal(secondHeal),
+                    OfferingChoice.FromHeal(thirdHeal),
+                },
+                OfferingEncounter.Elite,
+                null,
+                null,
+                3,
+                new System.Random(5)).Choices;
+
+            Assert.That(Contains(dealt, fightRule), Is.True);
+            Object.DestroyImmediate(firstHeal);
+            Object.DestroyImmediate(secondHeal);
+            Object.DestroyImmediate(thirdHeal);
+        }
+
+        [Test]
+        public void EliteHand_KeepsRareOrBetter_WhenTheOnlyRareIsANumberOnlyBump()
+        {
+            var uncommon = new RankedBoon("elite-uncommon", BoonRarity.Uncommon, 1, BuildTag.Health);
+            var bump = new RankedBoon("elite-rare-bump", BoonRarity.Rare, 1, false, BuildTag.Weapon);
+            var heal = Heal("Mending");
+            var otherHeal = Heal("Second Wind");
+            var dealt = OfferingDeal.Draw(
+                new List<OfferingChoice>
+                {
+                    OfferingChoice.FromBoon(uncommon, 1),
+                    OfferingChoice.FromBoon(bump, 1),
+                    OfferingChoice.FromHeal(heal),
+                    OfferingChoice.FromHeal(otherHeal),
+                },
+                OfferingEncounter.Elite,
+                null,
+                null,
+                3,
+                new System.Random(8)).Choices;
+
+            Assert.That(ContainsRareOrBetter(dealt), Is.True);
+            Assert.That(Contains(dealt, bump), Is.True);
+            Object.DestroyImmediate(heal);
+            Object.DestroyImmediate(otherHeal);
+        }
+
+        [Test]
         public void FeaturedSlot_PrefersTheLeaningTag()
         {
             var mana = new RankedBoon("mana", BoonRarity.Rare, 4, BuildTag.Mana);
