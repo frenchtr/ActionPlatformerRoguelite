@@ -44,8 +44,11 @@ Shadowstep uses two icons: Stage 1 cloak, and Stage 2 strike. The HUD swaps them
 | Shadowstep | Cloak, then blink behind a marked foe and weapon-attack | Stage 1 charges; Stage 2 mana while cloaked |
 | Flickering Waltz | Blink-strike a chain of on-screen foes, then return | Charges |
 | Rolling Thunder | Roll a line of strikes forward until it hits a wall | Cooldown |
+| Smite | Hold to infuse the Weapon, then dump every Stack on the next connecting Weapon hit | Cooldown |
 
 Pulse and Arc are retired once Skyfall, Grapple, Shadowstep, and Flickering Waltz are in the catalog.
+
+Smite is a hold-to-channel Ability. Design, starting values, and look-and-feel assets live in [`smite-ability.md`](./smite-ability.md).
 
 ---
 

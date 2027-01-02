@@ -45,7 +45,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
         private bool untouchedBroken;
         private bool parryRangeCut;
         private bool recentlyDefended;
-        private bool blessed;
         private bool leaveTheStandWeak;
         private bool dashSuppressesDamage;
         private float dashContactBonus;
@@ -97,8 +96,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
         }
 
         public bool AffectsAbilities =>
-            this.Has(BoonRuleId.Smite)
-            || this.Has(BoonRuleId.Turned)
+            this.Has(BoonRuleId.Turned)
             || this.Has(BoonRuleId.Overload)
             || this.Has(BoonRuleId.Gravity)
             || this.Has(BoonRuleId.OneInTheSight)
@@ -296,7 +294,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
             this.untouchedBroken = false;
             this.parryRangeCut = false;
             this.recentlyDefended = false;
-            this.blessed = false;
             this.leaveTheStandWeak = false;
             this.veilTimeRemaining = -1f;
             this.buildDipRemaining = 0f;
@@ -459,11 +456,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                     * Mathf.Clamp01(manaFraction);
                 actions.SpendMana(spend);
             }
-
-            if (this.Has(BoonRuleId.Smite))
-            {
-                this.blessed = true;
-            }
         }
 
         public float ModifyAbilityHit(
@@ -475,7 +467,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
             bool sameBeatAsWeapon,
             BoonActions actions)
         {
-            if (this.abilitySealed || this.Has(BoonRuleId.Smite))
+            if (this.abilitySealed)
             {
                 damage = 0f;
             }
@@ -737,14 +729,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                 {
                     damage += spend;
                 }
-            }
-
-            if (this.blessed && this.Has(BoonRuleId.Smite))
-            {
-                this.blessed = false;
-                var cost = this.Primary(BoonRuleId.Smite) > 0f ? this.Primary(BoonRuleId.Smite) : 20f;
-                var paid = actions == null || actions.SpendMana(cost);
-                scale *= paid ? 3f : 0.5f;
             }
 
             if (this.Has(BoonRuleId.Nicked))
