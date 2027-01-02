@@ -70,15 +70,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Boons
         }
 
         [Test]
-        public void Smite_BlessesTheNextWeaponHitOnlyWhenManaIsPaid()
+        public void Smite_NoLongerChangesAbilityOrWeaponHits()
         {
             var state = new BoonRuleState();
             state.Grant(BoonRuleId.Smite, 20f, 0f);
             state.BeginAbility(1f, new RecordingActions { Pay = true });
-            Assert.That(state.ModifyAbilityHit(30f, 1, 1f, 1f, null, false, new BoonActions()), Is.EqualTo(0f));
-            Assert.That(state.ModifyWeaponHit(Hit(10f), new RecordingActions { Pay = false }), Is.EqualTo(5f).Within(0.001f));
-            state.BeginAbility(1f, new BoonActions());
-            Assert.That(state.ModifyWeaponHit(Hit(10f), new RecordingActions { Pay = true }), Is.EqualTo(30f).Within(0.001f));
+            Assert.That(state.ModifyAbilityHit(30f, 1, 1f, 1f, null, false, new BoonActions()), Is.EqualTo(30f));
+            Assert.That(state.ModifyWeaponHit(Hit(10f), new RecordingActions { Pay = true }), Is.EqualTo(10f).Within(0.001f));
         }
 
         [Test]
