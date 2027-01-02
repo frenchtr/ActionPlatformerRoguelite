@@ -18,6 +18,12 @@ MonoBehaviour:
   icon: {fileID: 21300000, guid: 3bcbae7fe4f4ff346927d8de01405433, type: 3}
   effects: []
   requiresMetaUnlock: 0
+  tags:
+  - 0
+  - 3
+  leanToward:
+  - 0
+  drop: []
   rule: 54
   rulePrimary: 20
   ruleSecondary: 0

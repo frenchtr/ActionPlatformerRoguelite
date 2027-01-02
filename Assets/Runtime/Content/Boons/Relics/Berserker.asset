@@ -19,6 +19,10 @@ MonoBehaviour:
   effects:
   - {fileID: 2000000001}
   requiresMetaUnlock: 0
+  tags:
+  - 3
+  leanToward: []
+  drop: []
   rule: 44
   rulePrimary: 0
   ruleSecondary: 0

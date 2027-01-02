@@ -17,7 +17,7 @@ MonoBehaviour:
   kind: 5
   isUnique: 0
   tags:
-  - 2
+  - 10
   prerequisites: []
   maxStacks: 4
   rarity: 0
