@@ -93,7 +93,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Offerings
                 if (encounter == OfferingEncounter.Elite
                     && WouldEraseLastRareOrBetter(used, heal, slot, candidates))
                 {
-                    var refill = UnusedRareOrBetter(candidates, used, random);
+                    var refill = UnusedRareOrBetter(candidates, used, random, preferFightRule: true);
                     if (refill != null)
                     {
                         return refill;
@@ -150,7 +150,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Offerings
                 return;
             }
 
-            var refill = UnusedRareOrBetter(candidates, used, random);
+            var refill = UnusedRareOrBetter(candidates, used, random, preferFightRule: true);
             if (refill == null)
             {
                 return;
@@ -203,35 +203,42 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Offerings
             IReadOnlyList<OfferingChoice> candidates,
             List<OfferingChoice> used)
         {
-            return UnusedRareOrBetter(candidates, used, null) != null;
+            return UnusedRareOrBetter(candidates, used, null, preferFightRule: false) != null;
         }
 
         private static OfferingChoice UnusedRareOrBetter(
             IReadOnlyList<OfferingChoice> candidates,
             List<OfferingChoice> used,
-            Random random)
+            Random random,
+            bool preferFightRule)
         {
             var rare = new List<OfferingChoice>();
+            var fightRule = new List<OfferingChoice>();
             for (var i = 0; i < candidates.Count; i++)
             {
                 var choice = candidates[i];
                 if (IsRareOrBetter(choice) && !Used(used, choice))
                 {
                     rare.Add(choice);
+                    if (choice.Boon.ChangesFightRule)
+                    {
+                        fightRule.Add(choice);
+                    }
                 }
             }
 
-            if (rare.Count == 0)
+            var pool = preferFightRule && fightRule.Count > 0 ? fightRule : rare;
+            if (pool.Count == 0)
             {
                 return null;
             }
 
             if (random == null)
             {
-                return rare[0];
+                return pool[0];
             }
 
-            return rare[random.Next(rare.Count)];
+            return pool[random.Next(pool.Count)];
         }
 
         private static bool IsRareOrBetter(OfferingChoice choice)
