@@ -97,7 +97,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Abilities
             if (this.delivery.ImpactSerial != this.lastImpactSerial)
             {
                 this.lastImpactSerial = this.delivery.ImpactSerial;
-                this.PlayPulse(this.delivery.ImpactPosition, this.delivery.ImpactRadius);
+                this.PlayPulse(this.delivery.ImpactPosition, this.delivery.ResolvedImpactRadius);
                 this.BeginSquash();
             }
 
@@ -128,7 +128,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Abilities
             this.mark = GameObject.CreatePrimitive(PrimitiveType.Cube);
             this.mark.name = "SkyfallLandingMark";
             Object.Destroy(this.mark.GetComponent<Collider>());
-            var diameter = Mathf.Max(0.1f, this.delivery.ImpactRadius * 2f);
+            var diameter = Mathf.Max(0.1f, this.delivery.ResolvedImpactRadius * 2f);
             this.mark.transform.localScale = new Vector3(diameter, 0.04f, diameter);
             this.mark.transform.position = this.delivery.MarkPosition + (Vector3.up * 0.04f);
 

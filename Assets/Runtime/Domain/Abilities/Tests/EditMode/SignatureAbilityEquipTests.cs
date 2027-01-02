@@ -75,7 +75,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
 
             var box = caster.ActiveAbility.GetComponent<ForwardBoxResolver>();
             Assert.That(box, Is.Not.Null, caster.ActiveAbility.name);
-            Assert.That(box.ForwardOffset, Is.EqualTo(radius).Within(0.001f));
+            Assert.That(box.ForwardOffset, Is.EqualTo(2.2f).Within(0.001f));
+            var scaling = caster.ActiveAbility.GetComponent<AbilityScaling>();
+            Assert.That(scaling, Is.Not.Null);
+            Assert.That(scaling.ResolveRadius(caster.gameObject, box.ForwardOffset), Is.EqualTo(radius).Within(0.001f));
             Assert.That(caster.EquippedAbilityId, Is.EqualTo(SignatureAbilityIds.Arc));
             Assert.That(caster.ActiveAbility.GetComponent<ForwardBurstFeedbackEffect>(), Is.Not.Null);
 

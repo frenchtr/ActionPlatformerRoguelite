@@ -11,10 +11,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
         private float damage = 40f;
 
         [SerializeField]
-        [Tooltip("When set, the caster damage stat replaces the authored damage. Turn off for abilities that tune their own per-hit damage.")]
-        private bool useCasterDamage = true;
-
-        [SerializeField]
         [Tooltip("Damage type asset. Empty uses Physical.")]
         private DamageType damageType;
 
@@ -22,12 +18,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
         {
             get => this.damage;
             set => this.damage = Mathf.Max(0f, value);
-        }
-
-        public bool UseCasterDamage
-        {
-            get => this.useCasterDamage;
-            set => this.useCasterDamage = value;
         }
 
         public IDamageType Type
@@ -38,11 +28,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
 
         public void Apply(AbilityContext context)
         {
+            var amount = this.ResolveHitDamage(context);
             var rules = context?.Owner != null
                 ? context.Owner.GetComponent<BoonRulesBehaviour>() ?? context.Owner.GetComponentInParent<BoonRulesBehaviour>()
                 : null;
             var shaped = rules != null && rules.HandlesAbilities;
-            if (context?.Targets == null || (!shaped && this.damage <= 0f))
+            if (context?.Targets == null || (!shaped && amount <= 0f))
             {
                 return;
             }
@@ -55,11 +46,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
 
             if (shaped)
             {
-                this.ApplyShaped(context, rules, source);
+                this.ApplyShaped(context, rules, source, amount);
                 return;
             }
 
-            var amount = this.damage * Mathf.Max(0f, context.FalloffMultiplier);
+            var hitAmount = amount * Mathf.Max(0f, context.FalloffMultiplier);
             IHasHealth self = null;
             if (context.Owner != null)
             {
@@ -67,10 +58,27 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
                     ?? context.Owner.GetComponentInParent<IHasHealth>();
             }
 
-            SignatureAbilityPulse.ApplyHits(source, self, context.Targets, amount, this.Type);
+            SignatureAbilityPulse.ApplyHits(source, self, context.Targets, hitAmount, this.Type);
         }
 
-        private void ApplyShaped(AbilityContext context, BoonRulesBehaviour rules, IDamageSource source)
+        private float ResolveHitDamage(AbilityContext context)
+        {
+            var scaling = AbilityScaling.Find(this);
+            if (scaling != null
+                && context?.Owner != null
+                && scaling.TryResolveDamage(context.Owner, out var scaled))
+            {
+                return scaled;
+            }
+
+            return this.damage;
+        }
+
+        private void ApplyShaped(
+            AbilityContext context,
+            BoonRulesBehaviour rules,
+            IDamageSource source,
+            float damageAmount)
         {
             var mana = context.Owner.GetComponent<IHasMana>()?.Mana
                 ?? context.Owner.GetComponentInParent<IHasMana>()?.Mana;
@@ -85,7 +93,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
                 }
             }
 
-            var baseDamage = this.damage * Mathf.Max(0f, context.FalloffMultiplier);
+            var baseDamage = damageAmount * Mathf.Max(0f, context.FalloffMultiplier);
             var sameBeat = rules.State.SameBeatAsWeapon;
             for (var i = 0; i < context.Targets.Count; i++)
             {

@@ -143,7 +143,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
             }
 
             var facing = context.AimData.Direction.x < 0f ? -1f : 1f;
-            var volume = this.ResolveVolume(owner.transform.position, facing);
+            var reach = this.forwardOffset;
+            var scaling = AbilityScaling.Find(this);
+            if (scaling != null)
+            {
+                reach = scaling.ResolveRadius(owner, this.forwardOffset);
+            }
+
+            var volume = ResolveHitVolume(
+                owner.transform.position,
+                facing,
+                this.heightOffset,
+                this.hitboxSize,
+                reach);
             var hitCount = Physics.OverlapBoxNonAlloc(
                 volume.Center,
                 volume.Size * 0.5f,
