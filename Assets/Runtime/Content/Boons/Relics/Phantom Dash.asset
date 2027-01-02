@@ -20,9 +20,9 @@ MonoBehaviour:
   - {fileID: 2000000001}
   requiresMetaUnlock: 0
   tags:
-  - 2
+  - 7
   leanToward:
-  - 2
+  - 7
   drop: []
   maxStacks: 1
   rarity: 2

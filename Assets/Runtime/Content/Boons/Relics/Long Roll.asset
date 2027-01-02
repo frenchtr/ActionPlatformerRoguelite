@@ -19,9 +19,9 @@ MonoBehaviour:
   effects: []
   requiresMetaUnlock: 0
   tags:
-  - 5
+  - 15
   leanToward:
-  - 5
+  - 15
   drop: []
   prerequisites:
   - {fileID: 11400000, guid: b7e1a9c04d2f4e8a91c3d5e7f8091a15, type: 2}

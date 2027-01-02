@@ -43,7 +43,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
     }
 
     /// <summary>
-    /// Authored rarity and rank for every run Boon. Heals and meta purchases are absent.
+    /// Authored rarity, rank, and Build Tags for every run Boon. Heals and meta purchases are absent.
     /// A relic that is not listed is Uncommon and a single take.
     /// </summary>
     public static class BoonRankCatalog
@@ -88,7 +88,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                     BoonRankMode.Additive,
                     System.Array.Empty<float>(),
                     "",
-                    new[] { BuildTag.MovementSpeed },
+                    new[] { BuildTag.WallJump },
                     System.Array.Empty<BuildTag>(),
                     System.Array.Empty<BuildTag>())
             },
@@ -148,7 +148,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                     BoonRankMode.Additive,
                     System.Array.Empty<float>(),
                     "",
-                    new[] { BuildTag.MovementSpeed, BuildTag.Dash },
+                    new[] { BuildTag.Dash },
                     System.Array.Empty<BuildTag>(),
                     System.Array.Empty<BuildTag>())
             },
@@ -160,7 +160,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                     BoonRankMode.Additive,
                     System.Array.Empty<float>(),
                     "",
-                    new[] { BuildTag.MovementSpeed, BuildTag.Dash },
+                    new[] { BuildTag.Dash },
                     System.Array.Empty<BuildTag>(),
                     System.Array.Empty<BuildTag>())
             },
@@ -172,7 +172,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                     BoonRankMode.Additive,
                     System.Array.Empty<float>(),
                     "",
-                    new[] { BuildTag.MovementSpeed, BuildTag.Dash },
+                    new[] { BuildTag.Dash },
                     System.Array.Empty<BuildTag>(),
                     System.Array.Empty<BuildTag>())
             },
@@ -184,7 +184,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                     BoonRankMode.Additive,
                     System.Array.Empty<float>(),
                     "",
-                    new[] { BuildTag.MovementSpeed, BuildTag.Dash },
+                    new[] { BuildTag.Dash },
                     System.Array.Empty<BuildTag>(),
                     System.Array.Empty<BuildTag>())
             },
@@ -232,7 +232,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                     BoonRankMode.Additive,
                     System.Array.Empty<float>(),
                     "",
-                    new[] { BuildTag.Guard },
+                    new[] { BuildTag.Block },
                     System.Array.Empty<BuildTag>(),
                     System.Array.Empty<BuildTag>())
             },
@@ -244,7 +244,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                     BoonRankMode.Additive,
                     System.Array.Empty<float>(),
                     "",
-                    new[] { BuildTag.MovementSpeed },
+                    new[] { BuildTag.Jump },
                     System.Array.Empty<BuildTag>(),
                     System.Array.Empty<BuildTag>())
             },
@@ -280,7 +280,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                     BoonRankMode.Additive,
                     System.Array.Empty<float>(),
                     "",
-                    new[] { BuildTag.Guard },
+                    new[] { BuildTag.Parry },
                     System.Array.Empty<BuildTag>(),
                     System.Array.Empty<BuildTag>())
             },
@@ -328,7 +328,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                     BoonRankMode.Additive,
                     System.Array.Empty<float>(),
                     "",
-                    new[] { BuildTag.MovementSpeed },
+                    new[] { BuildTag.Dash },
                     System.Array.Empty<BuildTag>(),
                     System.Array.Empty<BuildTag>())
             },
@@ -352,7 +352,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                     BoonRankMode.Additive,
                     System.Array.Empty<float>(),
                     "",
-                    new[] { BuildTag.Guard },
+                    new[] { BuildTag.Parry },
                     System.Array.Empty<BuildTag>(),
                     System.Array.Empty<BuildTag>())
             },
@@ -400,7 +400,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                     BoonRankMode.Additive,
                     System.Array.Empty<float>(),
                     "",
-                    new[] { BuildTag.Weapon },
+                    new[] { BuildTag.Bleed },
                     System.Array.Empty<BuildTag>(),
                     System.Array.Empty<BuildTag>())
             },
@@ -436,7 +436,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                     BoonRankMode.Additive,
                     System.Array.Empty<float>(),
                     "",
-                    new[] { BuildTag.Weapon },
+                    new[] { BuildTag.Weapon, BuildTag.Mana },
                     System.Array.Empty<BuildTag>(),
                     System.Array.Empty<BuildTag>())
             },
@@ -448,7 +448,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                     BoonRankMode.Additive,
                     System.Array.Empty<float>(),
                     "",
-                    new[] { BuildTag.Guard },
+                    new[] { BuildTag.Parry, BuildTag.Block },
                     System.Array.Empty<BuildTag>(),
                     System.Array.Empty<BuildTag>())
             },
@@ -472,7 +472,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                     BoonRankMode.Additive,
                     System.Array.Empty<float>(),
                     "",
-                    new[] { BuildTag.MovementSpeed },
+                    new[] { BuildTag.Backstep },
                     System.Array.Empty<BuildTag>(),
                     System.Array.Empty<BuildTag>())
             },
@@ -520,7 +520,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                     BoonRankMode.Additive,
                     System.Array.Empty<float>(),
                     "",
-                    System.Array.Empty<BuildTag>(),
+                    new[] { BuildTag.Ability },
                     System.Array.Empty<BuildTag>(),
                     System.Array.Empty<BuildTag>())
             },
@@ -580,7 +580,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                     BoonRankMode.Additive,
                     System.Array.Empty<float>(),
                     "",
-                    System.Array.Empty<BuildTag>(),
+                    new[] { BuildTag.Health },
                     System.Array.Empty<BuildTag>(),
                     System.Array.Empty<BuildTag>())
             },
@@ -664,7 +664,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                     BoonRankMode.Additive,
                     System.Array.Empty<float>(),
                     "",
-                    new[] { BuildTag.MovementSpeed },
+                    new[] { BuildTag.Jump },
                     System.Array.Empty<BuildTag>(),
                     System.Array.Empty<BuildTag>())
             },
@@ -688,8 +688,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                     BoonRankMode.Additive,
                     System.Array.Empty<float>(),
                     "",
-                    new[] { BuildTag.MovementSpeed },
-                    new[] { BuildTag.MovementSpeed },
+                    new[] { BuildTag.Dash },
+                    new[] { BuildTag.Dash },
                     System.Array.Empty<BuildTag>())
             },
             {
@@ -724,7 +724,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                     BoonRankMode.Additive,
                     System.Array.Empty<float>(),
                     "",
-                    new[] { BuildTag.Health },
+                    new[] { BuildTag.Health, BuildTag.Ability },
                     new[] { BuildTag.Health },
                     new[] { BuildTag.Mana })
             },
@@ -736,8 +736,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                     BoonRankMode.Additive,
                     System.Array.Empty<float>(),
                     "",
-                    new[] { BuildTag.Ability },
-                    new[] { BuildTag.Ability },
+                    new[] { BuildTag.Shadowstep, BuildTag.Weapon },
+                    new[] { BuildTag.Shadowstep },
                     System.Array.Empty<BuildTag>())
             },
             {
@@ -748,8 +748,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                     BoonRankMode.Additive,
                     System.Array.Empty<float>(),
                     "",
-                    new[] { BuildTag.Ability },
-                    new[] { BuildTag.Ability },
+                    new[] { BuildTag.Shadowstep, BuildTag.Weapon },
+                    new[] { BuildTag.Shadowstep },
                     System.Array.Empty<BuildTag>())
             },
             {
@@ -760,8 +760,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                     BoonRankMode.Additive,
                     System.Array.Empty<float>(),
                     "",
-                    new[] { BuildTag.Ability },
-                    new[] { BuildTag.Ability },
+                    new[] { BuildTag.Shadowstep },
+                    new[] { BuildTag.Shadowstep },
                     System.Array.Empty<BuildTag>())
             },
             {
@@ -772,8 +772,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                     BoonRankMode.Additive,
                     System.Array.Empty<float>(),
                     "",
-                    new[] { BuildTag.Ability },
-                    new[] { BuildTag.Ability },
+                    new[] { BuildTag.Shadowstep, BuildTag.Weapon },
+                    new[] { BuildTag.Shadowstep },
                     System.Array.Empty<BuildTag>())
             },
             {
@@ -784,8 +784,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                     BoonRankMode.Additive,
                     System.Array.Empty<float>(),
                     "",
-                    new[] { BuildTag.Ability },
-                    new[] { BuildTag.Ability },
+                    new[] { BuildTag.Shadowstep },
+                    new[] { BuildTag.Shadowstep },
                     System.Array.Empty<BuildTag>())
             },
             {
@@ -796,8 +796,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                     BoonRankMode.Additive,
                     System.Array.Empty<float>(),
                     "",
-                    new[] { BuildTag.Ability },
-                    new[] { BuildTag.Ability },
+                    new[] { BuildTag.Grapple, BuildTag.Weapon },
+                    new[] { BuildTag.Grapple },
                     System.Array.Empty<BuildTag>())
             },
             {
@@ -808,8 +808,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                     BoonRankMode.Additive,
                     System.Array.Empty<float>(),
                     "",
-                    new[] { BuildTag.Ability },
-                    new[] { BuildTag.Ability },
+                    new[] { BuildTag.Skyfall },
+                    new[] { BuildTag.Skyfall },
                     System.Array.Empty<BuildTag>())
             },
             {
@@ -820,8 +820,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                     BoonRankMode.Additive,
                     System.Array.Empty<float>(),
                     "",
-                    new[] { BuildTag.Ability },
-                    new[] { BuildTag.Ability },
+                    new[] { BuildTag.FlickeringWaltz },
+                    new[] { BuildTag.FlickeringWaltz },
                     System.Array.Empty<BuildTag>())
             },
             {
@@ -832,8 +832,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                     BoonRankMode.Additive,
                     System.Array.Empty<float>(),
                     "",
-                    new[] { BuildTag.Ability },
-                    new[] { BuildTag.Ability },
+                    new[] { BuildTag.RollingThunder },
+                    new[] { BuildTag.RollingThunder },
                     System.Array.Empty<BuildTag>())
             },
             {
@@ -844,8 +844,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                     BoonRankMode.Additive,
                     System.Array.Empty<float>(),
                     "",
-                    new[] { BuildTag.Ability },
-                    new[] { BuildTag.Ability },
+                    new[] { BuildTag.Shadowstep },
+                    new[] { BuildTag.Shadowstep },
                     System.Array.Empty<BuildTag>())
             },
             {
@@ -856,8 +856,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                     BoonRankMode.Additive,
                     System.Array.Empty<float>(),
                     "",
-                    new[] { BuildTag.Ability },
-                    new[] { BuildTag.Ability },
+                    new[] { BuildTag.Shadowstep, BuildTag.Weapon },
+                    new[] { BuildTag.Shadowstep },
                     System.Array.Empty<BuildTag>())
             },
             {
@@ -868,8 +868,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                     BoonRankMode.Additive,
                     System.Array.Empty<float>(),
                     "",
-                    new[] { BuildTag.Ability },
-                    new[] { BuildTag.Ability },
+                    new[] { BuildTag.Shadowstep },
+                    new[] { BuildTag.Shadowstep },
                     System.Array.Empty<BuildTag>())
             },
             {
@@ -880,8 +880,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                     BoonRankMode.Additive,
                     System.Array.Empty<float>(),
                     "",
-                    new[] { BuildTag.Ability },
-                    new[] { BuildTag.Ability },
+                    new[] { BuildTag.Grapple },
+                    new[] { BuildTag.Grapple },
                     System.Array.Empty<BuildTag>())
             },
             {
@@ -892,8 +892,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                     BoonRankMode.Additive,
                     System.Array.Empty<float>(),
                     "",
-                    new[] { BuildTag.Ability },
-                    new[] { BuildTag.Ability },
+                    new[] { BuildTag.Grapple, BuildTag.Weapon },
+                    new[] { BuildTag.Grapple },
                     System.Array.Empty<BuildTag>())
             },
             {
@@ -904,8 +904,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                     BoonRankMode.Additive,
                     System.Array.Empty<float>(),
                     "",
-                    new[] { BuildTag.Ability },
-                    new[] { BuildTag.Ability },
+                    new[] { BuildTag.Grapple },
+                    new[] { BuildTag.Grapple },
                     System.Array.Empty<BuildTag>())
             },
             {
@@ -916,8 +916,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                     BoonRankMode.Additive,
                     System.Array.Empty<float>(),
                     "",
-                    new[] { BuildTag.Ability },
-                    new[] { BuildTag.Ability },
+                    new[] { BuildTag.Grapple },
+                    new[] { BuildTag.Grapple },
                     System.Array.Empty<BuildTag>())
             },
             {
@@ -928,8 +928,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                     BoonRankMode.Additive,
                     System.Array.Empty<float>(),
                     "",
-                    new[] { BuildTag.Ability },
-                    new[] { BuildTag.Ability },
+                    new[] { BuildTag.Grapple },
+                    new[] { BuildTag.Grapple },
                     System.Array.Empty<BuildTag>())
             },
             {
@@ -940,8 +940,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                     BoonRankMode.Additive,
                     System.Array.Empty<float>(),
                     "",
-                    new[] { BuildTag.Ability },
-                    new[] { BuildTag.Ability },
+                    new[] { BuildTag.Grapple, BuildTag.Weapon },
+                    new[] { BuildTag.Grapple },
                     System.Array.Empty<BuildTag>())
             },
             {
@@ -952,8 +952,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                     BoonRankMode.Additive,
                     System.Array.Empty<float>(),
                     "",
-                    new[] { BuildTag.Ability },
-                    new[] { BuildTag.Ability },
+                    new[] { BuildTag.Skyfall },
+                    new[] { BuildTag.Skyfall },
                     System.Array.Empty<BuildTag>())
             },
             {
@@ -964,8 +964,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                     BoonRankMode.Additive,
                     System.Array.Empty<float>(),
                     "",
-                    new[] { BuildTag.Ability },
-                    new[] { BuildTag.Ability },
+                    new[] { BuildTag.Skyfall },
+                    new[] { BuildTag.Skyfall },
                     System.Array.Empty<BuildTag>())
             },
             {
@@ -976,8 +976,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                     BoonRankMode.Additive,
                     System.Array.Empty<float>(),
                     "",
-                    new[] { BuildTag.Ability },
-                    new[] { BuildTag.Ability },
+                    new[] { BuildTag.Skyfall },
+                    new[] { BuildTag.Skyfall },
                     System.Array.Empty<BuildTag>())
             },
             {
@@ -988,8 +988,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                     BoonRankMode.Additive,
                     System.Array.Empty<float>(),
                     "",
-                    new[] { BuildTag.Ability },
-                    new[] { BuildTag.Ability },
+                    new[] { BuildTag.Skyfall },
+                    new[] { BuildTag.Skyfall },
                     System.Array.Empty<BuildTag>())
             },
             {
@@ -1000,8 +1000,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                     BoonRankMode.Additive,
                     System.Array.Empty<float>(),
                     "",
-                    new[] { BuildTag.Ability },
-                    new[] { BuildTag.Ability },
+                    new[] { BuildTag.Skyfall },
+                    new[] { BuildTag.Skyfall },
                     System.Array.Empty<BuildTag>())
             },
             {
@@ -1012,8 +1012,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                     BoonRankMode.Additive,
                     System.Array.Empty<float>(),
                     "",
-                    new[] { BuildTag.Ability },
-                    new[] { BuildTag.Ability },
+                    new[] { BuildTag.Skyfall, BuildTag.Weapon },
+                    new[] { BuildTag.Skyfall },
                     System.Array.Empty<BuildTag>())
             },
             {
@@ -1024,8 +1024,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                     BoonRankMode.Additive,
                     System.Array.Empty<float>(),
                     "",
-                    new[] { BuildTag.Ability },
-                    new[] { BuildTag.Ability },
+                    new[] { BuildTag.FlickeringWaltz },
+                    new[] { BuildTag.FlickeringWaltz },
                     System.Array.Empty<BuildTag>())
             },
             {
@@ -1036,8 +1036,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                     BoonRankMode.Additive,
                     System.Array.Empty<float>(),
                     "",
-                    new[] { BuildTag.Ability },
-                    new[] { BuildTag.Ability },
+                    new[] { BuildTag.FlickeringWaltz },
+                    new[] { BuildTag.FlickeringWaltz },
                     System.Array.Empty<BuildTag>())
             },
             {
@@ -1048,8 +1048,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                     BoonRankMode.Additive,
                     System.Array.Empty<float>(),
                     "",
-                    new[] { BuildTag.Ability },
-                    new[] { BuildTag.Ability },
+                    new[] { BuildTag.FlickeringWaltz },
+                    new[] { BuildTag.FlickeringWaltz },
                     System.Array.Empty<BuildTag>())
             },
             {
@@ -1060,8 +1060,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                     BoonRankMode.Additive,
                     System.Array.Empty<float>(),
                     "",
-                    new[] { BuildTag.Ability },
-                    new[] { BuildTag.Ability },
+                    new[] { BuildTag.FlickeringWaltz },
+                    new[] { BuildTag.FlickeringWaltz },
                     System.Array.Empty<BuildTag>())
             },
             {
@@ -1072,8 +1072,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                     BoonRankMode.Additive,
                     System.Array.Empty<float>(),
                     "",
-                    new[] { BuildTag.Ability },
-                    new[] { BuildTag.Ability },
+                    new[] { BuildTag.FlickeringWaltz },
+                    new[] { BuildTag.FlickeringWaltz },
                     System.Array.Empty<BuildTag>())
             },
             {
@@ -1084,8 +1084,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                     BoonRankMode.Additive,
                     System.Array.Empty<float>(),
                     "",
-                    new[] { BuildTag.Ability },
-                    new[] { BuildTag.Ability },
+                    new[] { BuildTag.FlickeringWaltz },
+                    new[] { BuildTag.FlickeringWaltz },
                     System.Array.Empty<BuildTag>())
             },
             {
@@ -1096,8 +1096,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                     BoonRankMode.Additive,
                     System.Array.Empty<float>(),
                     "",
-                    new[] { BuildTag.Ability },
-                    new[] { BuildTag.Ability },
+                    new[] { BuildTag.RollingThunder },
+                    new[] { BuildTag.RollingThunder },
                     System.Array.Empty<BuildTag>())
             },
             {
@@ -1108,8 +1108,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                     BoonRankMode.Additive,
                     System.Array.Empty<float>(),
                     "",
-                    new[] { BuildTag.Ability },
-                    new[] { BuildTag.Ability },
+                    new[] { BuildTag.RollingThunder },
+                    new[] { BuildTag.RollingThunder },
                     System.Array.Empty<BuildTag>())
             },
             {
@@ -1120,8 +1120,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                     BoonRankMode.Additive,
                     System.Array.Empty<float>(),
                     "",
-                    new[] { BuildTag.Ability },
-                    new[] { BuildTag.Ability },
+                    new[] { BuildTag.RollingThunder },
+                    new[] { BuildTag.RollingThunder },
                     System.Array.Empty<BuildTag>())
             },
             {
@@ -1132,8 +1132,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                     BoonRankMode.Additive,
                     System.Array.Empty<float>(),
                     "",
-                    new[] { BuildTag.Ability },
-                    new[] { BuildTag.Ability },
+                    new[] { BuildTag.RollingThunder },
+                    new[] { BuildTag.RollingThunder },
                     System.Array.Empty<BuildTag>())
             },
             {
@@ -1144,8 +1144,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                     BoonRankMode.Additive,
                     System.Array.Empty<float>(),
                     "",
-                    new[] { BuildTag.Ability },
-                    new[] { BuildTag.Ability },
+                    new[] { BuildTag.RollingThunder },
+                    new[] { BuildTag.RollingThunder },
                     System.Array.Empty<BuildTag>())
             },
             {
@@ -1156,8 +1156,680 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                     BoonRankMode.Additive,
                     System.Array.Empty<float>(),
                     "",
+                    new[] { BuildTag.RollingThunder },
+                    new[] { BuildTag.RollingThunder },
+                    System.Array.Empty<BuildTag>())
+            },
+            {
+                "Ambusher",
+                new BoonRankSpec(
+                    BoonRarity.Uncommon,
+                    1,
+                    BoonRankMode.Additive,
+                    System.Array.Empty<float>(),
+                    "",
+                    new[] { BuildTag.Weapon },
+                    System.Array.Empty<BuildTag>(),
+                    System.Array.Empty<BuildTag>())
+            },
+            {
+                "Backstab",
+                new BoonRankSpec(
+                    BoonRarity.Uncommon,
+                    1,
+                    BoonRankMode.Additive,
+                    System.Array.Empty<float>(),
+                    "",
+                    new[] { BuildTag.Weapon },
+                    System.Array.Empty<BuildTag>(),
+                    System.Array.Empty<BuildTag>())
+            },
+            {
+                "Battlerhythm",
+                new BoonRankSpec(
+                    BoonRarity.Uncommon,
+                    1,
+                    BoonRankMode.Additive,
+                    System.Array.Empty<float>(),
+                    "",
+                    new[] { BuildTag.Ability, BuildTag.Weapon },
+                    System.Array.Empty<BuildTag>(),
+                    System.Array.Empty<BuildTag>())
+            },
+            {
+                "Berserker",
+                new BoonRankSpec(
+                    BoonRarity.Uncommon,
+                    1,
+                    BoonRankMode.Additive,
+                    System.Array.Empty<float>(),
+                    "",
+                    new[] { BuildTag.Weapon },
+                    System.Array.Empty<BuildTag>(),
+                    System.Array.Empty<BuildTag>())
+            },
+            {
+                "Blade Dance",
+                new BoonRankSpec(
+                    BoonRarity.Uncommon,
+                    1,
+                    BoonRankMode.Additive,
+                    System.Array.Empty<float>(),
+                    "",
+                    new[] { BuildTag.Weapon },
+                    System.Array.Empty<BuildTag>(),
+                    System.Array.Empty<BuildTag>())
+            },
+            {
+                "Blood Tithe",
+                new BoonRankSpec(
+                    BoonRarity.Uncommon,
+                    1,
+                    BoonRankMode.Additive,
+                    System.Array.Empty<float>(),
+                    "",
+                    new[] { BuildTag.Health, BuildTag.Mana },
+                    new[] { BuildTag.Health },
+                    System.Array.Empty<BuildTag>())
+            },
+            {
+                "Brand",
+                new BoonRankSpec(
+                    BoonRarity.Uncommon,
+                    1,
+                    BoonRankMode.Additive,
+                    System.Array.Empty<float>(),
+                    "",
                     new[] { BuildTag.Ability },
+                    System.Array.Empty<BuildTag>(),
+                    System.Array.Empty<BuildTag>())
+            },
+            {
+                "Cheat Death",
+                new BoonRankSpec(
+                    BoonRarity.Uncommon,
+                    1,
+                    BoonRankMode.Additive,
+                    System.Array.Empty<float>(),
+                    "",
+                    new[] { BuildTag.Health, BuildTag.Ability },
+                    new[] { BuildTag.Health },
+                    System.Array.Empty<BuildTag>())
+            },
+            {
+                "Combo",
+                new BoonRankSpec(
+                    BoonRarity.Uncommon,
+                    1,
+                    BoonRankMode.Additive,
+                    System.Array.Empty<float>(),
+                    "",
+                    new[] { BuildTag.Weapon },
+                    System.Array.Empty<BuildTag>(),
+                    System.Array.Empty<BuildTag>())
+            },
+            {
+                "Corpse Burst",
+                new BoonRankSpec(
+                    BoonRarity.Uncommon,
+                    1,
+                    BoonRankMode.Additive,
+                    System.Array.Empty<float>(),
+                    "",
+                    new[] { BuildTag.Weapon },
+                    System.Array.Empty<BuildTag>(),
+                    System.Array.Empty<BuildTag>())
+            },
+            {
+                "Couched Lance",
+                new BoonRankSpec(
+                    BoonRarity.Uncommon,
+                    1,
+                    BoonRankMode.Additive,
+                    System.Array.Empty<float>(),
+                    "",
+                    new[] { BuildTag.Dash, BuildTag.Weapon },
+                    new[] { BuildTag.Dash },
+                    System.Array.Empty<BuildTag>())
+            },
+            {
+                "Crushing Landing",
+                new BoonRankSpec(
+                    BoonRarity.Uncommon,
+                    1,
+                    BoonRankMode.Additive,
+                    System.Array.Empty<float>(),
+                    "",
+                    new[] { BuildTag.Jump, BuildTag.Weapon },
+                    new[] { BuildTag.Jump },
+                    System.Array.Empty<BuildTag>())
+            },
+            {
+                "Desecration",
+                new BoonRankSpec(
+                    BoonRarity.Uncommon,
+                    1,
+                    BoonRankMode.Additive,
+                    System.Array.Empty<float>(),
+                    "",
+                    new[] { BuildTag.MovementSpeed },
+                    new[] { BuildTag.MovementSpeed },
+                    System.Array.Empty<BuildTag>())
+            },
+            {
+                "Duelist",
+                new BoonRankSpec(
+                    BoonRarity.Uncommon,
+                    1,
+                    BoonRankMode.Additive,
+                    System.Array.Empty<float>(),
+                    "",
+                    new[] { BuildTag.Parry, BuildTag.Block, BuildTag.Weapon },
+                    new[] { BuildTag.Parry, BuildTag.Block },
+                    System.Array.Empty<BuildTag>())
+            },
+            {
+                "Executioner",
+                new BoonRankSpec(
+                    BoonRarity.Uncommon,
+                    1,
+                    BoonRankMode.Additive,
+                    System.Array.Empty<float>(),
+                    "",
+                    new[] { BuildTag.Weapon },
+                    System.Array.Empty<BuildTag>(),
+                    System.Array.Empty<BuildTag>())
+            },
+            {
+                "Feint",
+                new BoonRankSpec(
+                    BoonRarity.Uncommon,
+                    1,
+                    BoonRankMode.Additive,
+                    System.Array.Empty<float>(),
+                    "",
+                    new[] { BuildTag.Backstep, BuildTag.Weapon },
+                    new[] { BuildTag.Backstep },
+                    System.Array.Empty<BuildTag>())
+            },
+            {
+                "Flawless",
+                new BoonRankSpec(
+                    BoonRarity.Uncommon,
+                    1,
+                    BoonRankMode.Additive,
+                    System.Array.Empty<float>(),
+                    "",
+                    new[] { BuildTag.Parry },
+                    new[] { BuildTag.Parry },
+                    System.Array.Empty<BuildTag>())
+            },
+            {
+                "Frost Mage",
+                new BoonRankSpec(
+                    BoonRarity.Uncommon,
+                    1,
+                    BoonRankMode.Additive,
+                    System.Array.Empty<float>(),
+                    "",
+                    new[] { BuildTag.Ability, BuildTag.Chill },
+                    new[] { BuildTag.Chill },
+                    System.Array.Empty<BuildTag>())
+            },
+            {
+                "Glass Cannon",
+                new BoonRankSpec(
+                    BoonRarity.Uncommon,
+                    1,
+                    BoonRankMode.Additive,
+                    System.Array.Empty<float>(),
+                    "",
                     new[] { BuildTag.Ability },
+                    System.Array.Empty<BuildTag>(),
+                    System.Array.Empty<BuildTag>())
+            },
+            {
+                "Gravity Well",
+                new BoonRankSpec(
+                    BoonRarity.Uncommon,
+                    1,
+                    BoonRankMode.Additive,
+                    System.Array.Empty<float>(),
+                    "",
+                    new[] { BuildTag.Ability },
+                    System.Array.Empty<BuildTag>(),
+                    System.Array.Empty<BuildTag>())
+            },
+            {
+                "Grounded",
+                new BoonRankSpec(
+                    BoonRarity.Uncommon,
+                    1,
+                    BoonRankMode.Additive,
+                    System.Array.Empty<float>(),
+                    "",
+                    new[] { BuildTag.Weapon, BuildTag.Dash },
+                    new[] { BuildTag.Dash },
+                    System.Array.Empty<BuildTag>())
+            },
+            {
+                "Headshot",
+                new BoonRankSpec(
+                    BoonRarity.Uncommon,
+                    1,
+                    BoonRankMode.Additive,
+                    System.Array.Empty<float>(),
+                    "",
+                    new[] { BuildTag.Ability },
+                    System.Array.Empty<BuildTag>(),
+                    System.Array.Empty<BuildTag>())
+            },
+            {
+                "Hemorrhage",
+                new BoonRankSpec(
+                    BoonRarity.Uncommon,
+                    1,
+                    BoonRankMode.Additive,
+                    System.Array.Empty<float>(),
+                    "",
+                    new[] { BuildTag.Bleed, BuildTag.Weapon },
+                    new[] { BuildTag.Bleed },
+                    System.Array.Empty<BuildTag>())
+            },
+            {
+                "Hunter's Mark",
+                new BoonRankSpec(
+                    BoonRarity.Uncommon,
+                    1,
+                    BoonRankMode.Additive,
+                    System.Array.Empty<float>(),
+                    "",
+                    new[] { BuildTag.Weapon },
+                    System.Array.Empty<BuildTag>(),
+                    System.Array.Empty<BuildTag>())
+            },
+            {
+                "Hunter's Rite",
+                new BoonRankSpec(
+                    BoonRarity.Uncommon,
+                    1,
+                    BoonRankMode.Additive,
+                    System.Array.Empty<float>(),
+                    "",
+                    new[] { BuildTag.Health, BuildTag.Weapon },
+                    new[] { BuildTag.Health },
+                    System.Array.Empty<BuildTag>())
+            },
+            {
+                "Immovable",
+                new BoonRankSpec(
+                    BoonRarity.Uncommon,
+                    1,
+                    BoonRankMode.Additive,
+                    System.Array.Empty<float>(),
+                    "",
+                    new[] { BuildTag.Backstep, BuildTag.Block },
+                    new[] { BuildTag.Block },
+                    System.Array.Empty<BuildTag>())
+            },
+            {
+                "Ironclad",
+                new BoonRankSpec(
+                    BoonRarity.Uncommon,
+                    1,
+                    BoonRankMode.Additive,
+                    System.Array.Empty<float>(),
+                    "",
+                    new[] { BuildTag.Health },
+                    new[] { BuildTag.Health },
+                    System.Array.Empty<BuildTag>())
+            },
+            {
+                "Juggernaut",
+                new BoonRankSpec(
+                    BoonRarity.Uncommon,
+                    1,
+                    BoonRankMode.Additive,
+                    System.Array.Empty<float>(),
+                    "",
+                    new[] { BuildTag.Weapon },
+                    System.Array.Empty<BuildTag>(),
+                    System.Array.Empty<BuildTag>())
+            },
+            {
+                "Last Stand",
+                new BoonRankSpec(
+                    BoonRarity.Uncommon,
+                    1,
+                    BoonRankMode.Additive,
+                    System.Array.Empty<float>(),
+                    "",
+                    new[] { BuildTag.Health, BuildTag.Weapon },
+                    new[] { BuildTag.Health },
+                    System.Array.Empty<BuildTag>())
+            },
+            {
+                "Mana Strike",
+                new BoonRankSpec(
+                    BoonRarity.Uncommon,
+                    1,
+                    BoonRankMode.Additive,
+                    System.Array.Empty<float>(),
+                    "",
+                    new[] { BuildTag.Weapon, BuildTag.Mana },
+                    new[] { BuildTag.Mana },
+                    System.Array.Empty<BuildTag>())
+            },
+            {
+                "Martyr",
+                new BoonRankSpec(
+                    BoonRarity.Uncommon,
+                    1,
+                    BoonRankMode.Additive,
+                    System.Array.Empty<float>(),
+                    "",
+                    new[] { BuildTag.Ability },
+                    System.Array.Empty<BuildTag>(),
+                    System.Array.Empty<BuildTag>())
+            },
+            {
+                "Mirror Image",
+                new BoonRankSpec(
+                    BoonRarity.Uncommon,
+                    1,
+                    BoonRankMode.Additive,
+                    System.Array.Empty<float>(),
+                    "",
+                    new[] { BuildTag.Dash, BuildTag.Backstep, BuildTag.Ability },
+                    new[] { BuildTag.Dash },
+                    System.Array.Empty<BuildTag>())
+            },
+            {
+                "Momentum",
+                new BoonRankSpec(
+                    BoonRarity.Uncommon,
+                    1,
+                    BoonRankMode.Additive,
+                    System.Array.Empty<float>(),
+                    "",
+                    new[] { BuildTag.Weapon },
+                    System.Array.Empty<BuildTag>(),
+                    System.Array.Empty<BuildTag>())
+            },
+            {
+                "Nemesis",
+                new BoonRankSpec(
+                    BoonRarity.Uncommon,
+                    1,
+                    BoonRankMode.Additive,
+                    System.Array.Empty<float>(),
+                    "",
+                    new[] { BuildTag.Weapon },
+                    System.Array.Empty<BuildTag>(),
+                    System.Array.Empty<BuildTag>())
+            },
+            {
+                "Opening Cut",
+                new BoonRankSpec(
+                    BoonRarity.Uncommon,
+                    1,
+                    BoonRankMode.Additive,
+                    System.Array.Empty<float>(),
+                    "",
+                    new[] { BuildTag.Weapon },
+                    System.Array.Empty<BuildTag>(),
+                    System.Array.Empty<BuildTag>())
+            },
+            {
+                "Overchannel",
+                new BoonRankSpec(
+                    BoonRarity.Uncommon,
+                    1,
+                    BoonRankMode.Additive,
+                    System.Array.Empty<float>(),
+                    "",
+                    new[] { BuildTag.Ability },
+                    System.Array.Empty<BuildTag>(),
+                    System.Array.Empty<BuildTag>())
+            },
+            {
+                "Perfect Riposte",
+                new BoonRankSpec(
+                    BoonRarity.Uncommon,
+                    1,
+                    BoonRankMode.Additive,
+                    System.Array.Empty<float>(),
+                    "",
+                    new[] { BuildTag.Parry, BuildTag.Mana },
+                    new[] { BuildTag.Parry },
+                    System.Array.Empty<BuildTag>())
+            },
+            {
+                "Poisoner",
+                new BoonRankSpec(
+                    BoonRarity.Uncommon,
+                    1,
+                    BoonRankMode.Additive,
+                    System.Array.Empty<float>(),
+                    "",
+                    new[] { BuildTag.Ability, BuildTag.Poison },
+                    new[] { BuildTag.Poison },
+                    System.Array.Empty<BuildTag>())
+            },
+            {
+                "Pyromancer",
+                new BoonRankSpec(
+                    BoonRarity.Uncommon,
+                    1,
+                    BoonRankMode.Additive,
+                    System.Array.Empty<float>(),
+                    "",
+                    new[] { BuildTag.Ability, BuildTag.Burn },
+                    new[] { BuildTag.Burn },
+                    System.Array.Empty<BuildTag>())
+            },
+            {
+                "Reckless",
+                new BoonRankSpec(
+                    BoonRarity.Uncommon,
+                    1,
+                    BoonRankMode.Additive,
+                    System.Array.Empty<float>(),
+                    "",
+                    new[] { BuildTag.Weapon },
+                    System.Array.Empty<BuildTag>(),
+                    System.Array.Empty<BuildTag>())
+            },
+            {
+                "Shadowstep",
+                new BoonRankSpec(
+                    BoonRarity.Uncommon,
+                    1,
+                    BoonRankMode.Additive,
+                    System.Array.Empty<float>(),
+                    "",
+                    new[] { BuildTag.Dash },
+                    new[] { BuildTag.Dash },
+                    System.Array.Empty<BuildTag>())
+            },
+            {
+                "Shapeshifter",
+                new BoonRankSpec(
+                    BoonRarity.Uncommon,
+                    1,
+                    BoonRankMode.Additive,
+                    System.Array.Empty<float>(),
+                    "",
+                    new[] { BuildTag.Weapon },
+                    System.Array.Empty<BuildTag>(),
+                    System.Array.Empty<BuildTag>())
+            },
+            {
+                "Skirmisher",
+                new BoonRankSpec(
+                    BoonRarity.Uncommon,
+                    1,
+                    BoonRankMode.Additive,
+                    System.Array.Empty<float>(),
+                    "",
+                    new[] { BuildTag.Dash, BuildTag.Weapon },
+                    new[] { BuildTag.Dash },
+                    System.Array.Empty<BuildTag>())
+            },
+            {
+                "Skyhunter",
+                new BoonRankSpec(
+                    BoonRarity.Uncommon,
+                    1,
+                    BoonRankMode.Additive,
+                    System.Array.Empty<float>(),
+                    "",
+                    new[] { BuildTag.Jump, BuildTag.Weapon },
+                    new[] { BuildTag.Jump },
+                    System.Array.Empty<BuildTag>())
+            },
+            {
+                "Soul Feast",
+                new BoonRankSpec(
+                    BoonRarity.Uncommon,
+                    1,
+                    BoonRankMode.Additive,
+                    System.Array.Empty<float>(),
+                    "",
+                    new[] { BuildTag.Mana },
+                    new[] { BuildTag.Mana },
+                    System.Array.Empty<BuildTag>())
+            },
+            {
+                "Spellblade",
+                new BoonRankSpec(
+                    BoonRarity.Uncommon,
+                    1,
+                    BoonRankMode.Additive,
+                    System.Array.Empty<float>(),
+                    "",
+                    new[] { BuildTag.Mana, BuildTag.Weapon },
+                    new[] { BuildTag.Mana },
+                    System.Array.Empty<BuildTag>())
+            },
+            {
+                "Spellweaving",
+                new BoonRankSpec(
+                    BoonRarity.Uncommon,
+                    1,
+                    BoonRankMode.Additive,
+                    System.Array.Empty<float>(),
+                    "",
+                    new[] { BuildTag.Ability, BuildTag.Weapon },
+                    System.Array.Empty<BuildTag>(),
+                    System.Array.Empty<BuildTag>())
+            },
+            {
+                "Spiked Bulwark",
+                new BoonRankSpec(
+                    BoonRarity.Uncommon,
+                    1,
+                    BoonRankMode.Additive,
+                    System.Array.Empty<float>(),
+                    "",
+                    new[] { BuildTag.Block },
+                    new[] { BuildTag.Block },
+                    System.Array.Empty<BuildTag>())
+            },
+            {
+                "Stalwart",
+                new BoonRankSpec(
+                    BoonRarity.Uncommon,
+                    1,
+                    BoonRankMode.Additive,
+                    System.Array.Empty<float>(),
+                    "",
+                    new[] { BuildTag.Weapon },
+                    System.Array.Empty<BuildTag>(),
+                    System.Array.Empty<BuildTag>())
+            },
+            {
+                "Thorns",
+                new BoonRankSpec(
+                    BoonRarity.Uncommon,
+                    1,
+                    BoonRankMode.Additive,
+                    System.Array.Empty<float>(),
+                    "",
+                    new[] { BuildTag.Weapon, BuildTag.Health },
+                    System.Array.Empty<BuildTag>(),
+                    System.Array.Empty<BuildTag>())
+            },
+            {
+                "Trollblood",
+                new BoonRankSpec(
+                    BoonRarity.Uncommon,
+                    1,
+                    BoonRankMode.Additive,
+                    System.Array.Empty<float>(),
+                    "",
+                    new[] { BuildTag.Health, BuildTag.Dash },
+                    new[] { BuildTag.Dash },
+                    System.Array.Empty<BuildTag>())
+            },
+            {
+                "Untouchable",
+                new BoonRankSpec(
+                    BoonRarity.Uncommon,
+                    1,
+                    BoonRankMode.Additive,
+                    System.Array.Empty<float>(),
+                    "",
+                    new[] { BuildTag.Weapon },
+                    System.Array.Empty<BuildTag>(),
+                    System.Array.Empty<BuildTag>())
+            },
+            {
+                "Vampirism",
+                new BoonRankSpec(
+                    BoonRarity.Uncommon,
+                    1,
+                    BoonRankMode.Additive,
+                    System.Array.Empty<float>(),
+                    "",
+                    new[] { BuildTag.Health, BuildTag.Weapon },
+                    new[] { BuildTag.Health },
+                    System.Array.Empty<BuildTag>())
+            },
+            {
+                "Vanish",
+                new BoonRankSpec(
+                    BoonRarity.Uncommon,
+                    1,
+                    BoonRankMode.Additive,
+                    System.Array.Empty<float>(),
+                    "",
+                    new[] { BuildTag.Dash },
+                    new[] { BuildTag.Dash },
+                    System.Array.Empty<BuildTag>())
+            },
+            {
+                "Warlord",
+                new BoonRankSpec(
+                    BoonRarity.Uncommon,
+                    1,
+                    BoonRankMode.Additive,
+                    System.Array.Empty<float>(),
+                    "",
+                    new[] { BuildTag.Weapon },
+                    System.Array.Empty<BuildTag>(),
+                    System.Array.Empty<BuildTag>())
+            },
+            {
+                "Whirlwind",
+                new BoonRankSpec(
+                    BoonRarity.Uncommon,
+                    1,
+                    BoonRankMode.Additive,
+                    System.Array.Empty<float>(),
+                    "",
+                    new[] { BuildTag.Weapon },
+                    System.Array.Empty<BuildTag>(),
                     System.Array.Empty<BuildTag>())
             },
             };
