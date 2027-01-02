@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Vitals;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Weapons;
 using TravisRFrench.Signals;
@@ -7,15 +8,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities.Prototype
 {
     /// <summary>
     /// PROTOTYPE: the next connecting weapon hit consumes every Smite stack and
-    /// deals bonus burst damage. A multi-hit swing or piercing arrow dumps once
-    /// and bursts on each foe in that short window. Burst damage itself does not retrigger.
+    /// deals bonus burst damage only to foes that weapon attack actually hits.
+    /// Burst damage itself does not retrigger.
     /// </summary>
     public sealed class PrototypeSmiteHitRelay : MonoBehaviour
     {
+        private readonly HashSet<IHasHealth> dumped = new();
         private ISignalBus bus;
         private WeaponModule weapon;
         private bool dumping;
-        private float dumpWindowRemaining;
+        private bool dumpOpen;
         private float pendingBurst;
         private int pendingStacks;
 
@@ -31,9 +33,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities.Prototype
         {
             this.bus?.Unsubscribe<DamagedSignal>(this.OnDamaged);
             this.bus = null;
-            this.dumpWindowRemaining = 0f;
-            this.pendingBurst = 0f;
-            this.pendingStacks = 0;
+            this.CloseDump();
         }
 
         private void OnDestroy()
@@ -43,10 +43,22 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities.Prototype
 
         private void Update()
         {
-            if (this.dumpWindowRemaining > 0f)
+            if (!this.dumpOpen)
             {
-                this.dumpWindowRemaining -= UnityEngine.Time.deltaTime;
+                return;
             }
+
+            if (this.weapon != null && this.weapon.IsAttacking)
+            {
+                return;
+            }
+
+            if (HasLiveWeaponArrow(this.weapon))
+            {
+                return;
+            }
+
+            this.CloseDump();
         }
 
         private void OnDamaged(DamagedSignal signal)
@@ -61,7 +73,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities.Prototype
                 return;
             }
 
-            if (this.dumpWindowRemaining > 0f && this.pendingBurst > 0f)
+            if (this.dumpOpen && this.pendingBurst > 0f)
             {
                 this.ApplyBurst(signal.Target, this.pendingBurst, this.pendingStacks);
                 return;
@@ -82,13 +94,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities.Prototype
 
             this.pendingStacks = consumed;
             this.pendingBurst = PrototypeSmiteDamage.BurstForStacks(consumed);
-            this.dumpWindowRemaining = PrototypeSmiteRuntime.DumpWindowSeconds;
+            this.dumpOpen = true;
+            this.dumped.Clear();
             this.ApplyBurst(signal.Target, this.pendingBurst, consumed);
         }
 
         private void ApplyBurst(IHasHealth target, float burst, int stacks)
         {
-            if (target?.Health == null || burst <= 0f)
+            if (target?.Health == null || burst <= 0f || !this.dumped.Add(target))
             {
                 return;
             }
@@ -106,8 +119,35 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities.Prototype
 
             if (target is Component body)
             {
-                PrototypeSmiteGlow.PlayBurst(body.transform.position + (Vector3.up * 1f), stacks);
+                PrototypeSmiteGlow.PlayHitSpark(body.transform.position + (Vector3.up * 1f), stacks);
             }
+        }
+
+        private void CloseDump()
+        {
+            this.dumpOpen = false;
+            this.pendingBurst = 0f;
+            this.pendingStacks = 0;
+            this.dumped.Clear();
+        }
+
+        private static bool HasLiveWeaponArrow(WeaponModule weapon)
+        {
+            if (weapon == null)
+            {
+                return false;
+            }
+
+            var arrows = FindObjectsByType<ArrowProjectile>(FindObjectsSortMode.None);
+            for (var i = 0; i < arrows.Length; i++)
+            {
+                if (arrows[i] != null && arrows[i].isActiveAndEnabled)
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
     }
 }

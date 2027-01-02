@@ -5,8 +5,9 @@ Question: does Smite as a charge-and-dump Ability feel like a paladin infusing a
 Loop:
 - Ability spends mana and one of two charges, then adds one Smite Condition stack
 - Stacks persist until a connecting weapon hit
-- The weapon glows while any stack is active; glow grows with stacks
+- The weapon glows and sheds gold particles while any stack is active; glow grows with stacks
 - The next connecting weapon attack consumes every stack and deals bonus untyped burst damage
+    only to foes that attack actually hits
 - Burst is baseline-strong at 1 stack and grows per extra stack
 
 Prototype starting values:
@@ -15,6 +16,10 @@ Prototype starting values:
 - max 5 stacks
 - burst = 42 + 30 per extra stack (1: 42, 2: 72, 3: 102, 4: 132, 5: 162)
 - burst uses untyped damage; swap PrototypeSmiteDamage.BurstType to Solar later
+
+Icons from 5000FantasyIcons:
+- Ability HUD: Paladinskill_08_smite
+- Smite buff: Paladinskill_01_hollysword
 
 Assumptions to judge in play:
 - A missed swing keeps the stacks

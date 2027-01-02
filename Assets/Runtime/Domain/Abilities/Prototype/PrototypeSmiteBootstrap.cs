@@ -56,13 +56,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities.Prototype
         private void OnGUI()
         {
             const int width = 430;
-            GUI.Box(new Rect(8f, 8f, width, 118f), "PROTOTYPE Smite Ability");
-            GUI.Label(new Rect(16f, 28f, width - 16f, 18f), "Infuse with Ability. Next weapon hit dumps every stack.");
-            GUI.Label(new Rect(16f, 46f, width - 16f, 18f), "Phase: " + PrototypeSmiteRuntime.Phase);
-            GUI.Label(new Rect(16f, 64f, width - 16f, 18f), PrototypeSmiteRuntime.Detail);
-            GUI.Label(new Rect(16f, 82f, width - 16f, 18f), "Last burst: " + PrototypeSmiteRuntime.LastBurst);
+            const float top = 168f;
+            GUI.Box(new Rect(8f, top, width, 118f), "PROTOTYPE Smite Ability");
+            GUI.Label(new Rect(16f, top + 20f, width - 16f, 18f), "Infuse with Ability. Next weapon hit dumps every stack.");
+            GUI.Label(new Rect(16f, top + 38f, width - 16f, 18f), "Phase: " + PrototypeSmiteRuntime.Phase);
+            GUI.Label(new Rect(16f, top + 56f, width - 16f, 18f), PrototypeSmiteRuntime.Detail);
+            GUI.Label(new Rect(16f, top + 74f, width - 16f, 18f), "Last burst: " + PrototypeSmiteRuntime.LastBurst);
             GUI.Label(
-                new Rect(16f, 100f, width - 16f, 18f),
+                new Rect(16f, top + 92f, width - 16f, 18f),
                 $"burst {PrototypeSmiteDamage.BaselineBurst:0}+{PrototypeSmiteDamage.BurstPerExtraStack:0}/extra    untyped (Solar later)");
         }
 

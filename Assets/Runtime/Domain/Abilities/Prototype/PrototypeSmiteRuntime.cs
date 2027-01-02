@@ -1,3 +1,4 @@
+using System.Reflection;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Vitals.Mana;
 using UnityEngine;
@@ -15,9 +16,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities.Prototype
 
         public const int MaxStacks = 5;
 
-        public const float DumpWindowSeconds = 0.28f;
+        private static readonly FieldInfo IconField =
+            typeof(ConditionTemplate).GetField("icon", BindingFlags.Instance | BindingFlags.NonPublic);
 
         private static ConditionTemplate template;
+        private static Sprite abilityIcon;
+        private static Sprite buffIcon;
 
         public static string Phase { get; set; } = "idle";
 
@@ -28,6 +32,32 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities.Prototype
         public static int LastConsumedStacks { get; set; }
 
         public static float LastBurstDamage { get; set; }
+
+        public static Sprite AbilityIcon
+        {
+            get
+            {
+                if (abilityIcon == null)
+                {
+                    abilityIcon = LoadSprite(PrototypeSmiteIds.AbilityIconPath);
+                }
+
+                return abilityIcon;
+            }
+        }
+
+        public static Sprite BuffIcon
+        {
+            get
+            {
+                if (buffIcon == null)
+                {
+                    buffIcon = LoadSprite(PrototypeSmiteIds.BuffIconPath);
+                }
+
+                return buffIcon;
+            }
+        }
 
         public static ConditionTemplate Template
         {
@@ -42,6 +72,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities.Prototype
                         maxStacks: MaxStacks,
                         persistsUntilRemoved: true,
                         incomingMitigation: ConditionIncomingMitigation.None);
+                    IconField?.SetValue(template, BuffIcon);
                 }
 
                 return template;
@@ -102,6 +133,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities.Prototype
             var mana = owner.GetComponent<IHasMana>()?.Mana
                 ?? owner.GetComponentInParent<IHasMana>()?.Mana;
             return mana != null ? mana.Current.Value : -1f;
+        }
+
+        private static Sprite LoadSprite(string path)
+        {
+#if UNITY_EDITOR
+            return UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>(path);
+#else
+            return null;
+#endif
         }
     }
 }
