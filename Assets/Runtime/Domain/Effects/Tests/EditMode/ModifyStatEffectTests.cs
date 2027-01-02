@@ -36,7 +36,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Effects
 
             var payload = new EffectPayload(
                 bank,
-                EffectSource.FromCondition(condition),
+                condition,
                 go);
             var first = modifyTemplate.Create(payload);
             var second = modifyTemplate.Create(payload);
@@ -67,7 +67,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Effects
             var applyTemplate = ScriptableObject.CreateInstance<ApplyConditionEffectTemplate>();
             SetField(applyTemplate, "conditionTemplate", conditionTemplate);
 
-            applyTemplate.Create(new EffectPayload(bank, EffectSource.None, go)).Invoke();
+            applyTemplate.Create(new EffectPayload(bank, null, go)).Invoke();
 
             Assert.AreEqual(1, bank.Count(conditionTemplate));
 

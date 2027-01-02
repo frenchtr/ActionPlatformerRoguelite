@@ -125,7 +125,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Effects
             template.Create(payload).Invoke();
             Assert.That(loadout.CooldownDuration, Is.EqualTo(ReduceAbilityCooldownEffect.MinimumDuration).Within(0.001f));
 
-            Object.DestroyImmediate((Object)payload.Source.Value);
+            Object.DestroyImmediate(payload.Source as Object);
             Object.DestroyImmediate(template);
         }
 

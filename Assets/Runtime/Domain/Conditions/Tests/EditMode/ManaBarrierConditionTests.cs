@@ -106,7 +106,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Conditions
             var effect = ScriptableObject.CreateInstance<EnableManaBarrierEffectTemplate>();
             var payload = new EffectPayload(
                 EffectHosts.ForObject(fixture.Bank),
-                EffectSource.FromBoon(null),
+                null,
                 fixture.Player,
                 0.1f);
 

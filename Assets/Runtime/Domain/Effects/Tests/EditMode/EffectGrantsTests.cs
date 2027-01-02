@@ -65,7 +65,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Effects
         public void Apply_PassesPayloadSubjectSourceAndMagnitude_ToEachTemplate()
         {
             var host = new Host();
-            var source = new object();
+            IEffectSource source = new FakeEffectSource();
             var template = ScriptableObject.CreateInstance<CaptureEffectTemplate>();
             var effects = new EffectTemplate[] { template };
 
@@ -74,7 +74,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Effects
                 EffectPayloads.From(EffectHosts.ForRunHost(host), source, 2.5f));
 
             Assert.That(template.Captured.Subject, Is.Not.Null);
-            Assert.That(template.Captured.Source.Value, Is.SameAs(source));
+            Assert.That(template.Captured.Source, Is.SameAs(source));
             Assert.That(template.Captured.HasMagnitude, Is.True);
             Assert.That(template.Captured.Magnitude, Is.EqualTo(2.5f).Within(0.001f));
 
@@ -162,6 +162,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Effects
                 capability = null;
                 return false;
             }
+        }
+
+        private sealed class FakeEffectSource : IEffectSource
+        {
         }
 
         private sealed class CaptureEffectTemplate : EffectTemplate
