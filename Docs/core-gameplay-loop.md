@@ -40,7 +40,7 @@ Home
 1. Enter arena (mostly flat; light verticality only when it improves the fight).
 2. Read threats; move with jump / dash / wall-jump.
 3. Aim and time **weapon attacks**; use **ability** and **dash-strike** for burst/space.
-4. Clear room → choose reward → continue.
+4. Clear room → choose reward → continue. A Horde clear opens a Hand.
 
 ### Macro loop (in a run)
 
@@ -104,9 +104,13 @@ A Boon that adds a passive, always-on rule. The main “broken law of physics”
 
 ### Evolutions
 
-Transformations of a weapon or ability when prerequisites are met (other abilities, Boons, or explicit draft choices). Primary vehicle for survivors-like “build came online” moments.
+An Evolution transforms a Weapon or an Ability when its Prerequisite is met. It is the primary vehicle for survivors-like “build came online” moments.
 
-**Reward tension:** mid-run “new active ability” fights the button budget. Prefer upgrades/evolutions/Boons; treat brand-new actives as rare or replacement picks.
+An Evolution changes how that Weapon or Ability behaves in a fight. After the player takes it, the next fight should play differently in a way they can name: a new verb, a new hit rule, a new movement, or another readable change in play. A damage bump, a cooldown cut, a mana cut, or another number-only change is a Weapon Upgrade, an Ability Upgrade, or a Stat Upgrade.
+
+The two current Evolutions do not yet meet this rule. Crimson Brand adds Weapon damage after Keen Edge. Spell Echo shortens Ability cooldown after Haste.
+
+**Reward tension:** mid-run “new active ability” fights the button budget. Prefer upgrades, Evolutions, and Boons. Treat brand-new actives as rare or replacement picks.
 
 > Open: evolution trigger (auto-merge vs explicit evolve choice vs Shop-only).
 
@@ -120,7 +124,7 @@ A **Combat Room** is a Room with regular combat. Its rule sets how the player cl
 
 | Type | Purpose | Typical payout |
 |---|---|---|
-| Combat Room | Core combat + build fuel; the rule of the Room sets the fight. Horde is one kind | Minor upgrade / Boon / Gold |
+| Combat Room | Core combat + build fuel; the rule of the Room sets the fight. Horde is one kind | Horde Hand / Gold |
 | Elite | Spotlight fight; 1 elite enemy + escorts | Higher-rarity Boon or Evolution offer |
 | Boss | Region gear-check + setpiece | Major power / key progression |
 | Shop | Spend Gold; intentional build shaping | Purchases |
@@ -173,9 +177,9 @@ Avoid raw stat sticks as the dominant reward—synergy discovery is the strategi
 
 **Rarity** is the card frame and the ceiling: Common (white), Uncommon (green), Rare (blue), Epic (purple), Legendary (orange).
 
-**Rank** is how many times that Boon has been taken. Common stacks without a cap, and each take applies its effect again. A finite cap is the take limit. Aegis is the absolute case: each rank replaces the share of a hit paid from mana (10%, 25%, 50%, 100%) instead of adding a second barrier. At 100%, mana pays the hit and health pays whatever mana cannot cover.
+**Rank** is how many times that Boon has been taken. Common stacks without a cap, and each take applies its effect again. A finite cap is the take limit. Aegis is the absolute case: each rank replaces the share of a hit paid from mana (10%, 25%, 50%, 100%) instead of adding a second barrier. At 100%, mana pays the hit and health pays whatever mana cannot cover. Rank does not decide which Encounter may offer a Boon. A Recipe slot accepts a Boon by Rarity.
 
-A Hand follows a Recipe of three cards, then shuffles. A Horde deals two Commons and a Featured card. An Elite deals Uncommon, Rare, and a Featured card. A Boss deals Rare, Epic, and Legendary. Build Tags still choose the Featured card: the draft prefers `LeanToward` and skips `Drop`. Commons stay an unweighted pair. An empty slot becomes a Heal.
+A Hand follows a Recipe of three cards, then shuffles. A Horde clear opens a Horde Hand: two Commons and a Featured card. A level-up uses that same Horde Recipe. An Elite deals Uncommon, Rare, and a Featured card. The Elite Uncommon slot accepts a first-rank Uncommon. A Boss deals Rare, Epic, and Legendary. Featured deals a Boon that changes a fight rule. Build Tags still choose the Featured card: the draft prefers `LeanToward` and skips `Drop`. Commons stay an unweighted pair. An empty slot becomes a Heal.
 
 The Shop sets the Price of a Boon by Rarity, then multiplies by the Rank on offer. Kind prices remain the fallback. The Shop does not sell a Legendary.
 
