@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using TMPro;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Runs;
+using TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.CardTooltips;
 using TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.Framework;
 using UnityEngine;
 using UnityEngine.UI;
@@ -28,6 +29,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Homes.SignatureAb
         private readonly List<SignatureAbilityRowView> rows = new();
         private readonly List<string> rowIds = new();
         private readonly List<Button> equipButtons = new();
+        private SignatureAbilityRowPresentation[] shown = Array.Empty<SignatureAbilityRowPresentation>();
+        private CardTooltipPanel tooltipPanel;
+        private CardSelectionTooltips selectionTooltips;
 
         public event Action<string> EquipClicked;
 
@@ -72,10 +76,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Homes.SignatureAb
 
         public void Hide()
         {
+            this.tooltipPanel?.Hide();
             if (this.root != null)
             {
                 this.root.SetActive(false);
             }
+        }
+
+        public bool TryCloseTooltip()
+        {
+            return this.selectionTooltips != null && this.selectionTooltips.TryHandleCancel();
         }
 
         public void SetStatus(string status)
@@ -89,6 +99,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Homes.SignatureAb
         public void SetRows(IReadOnlyList<SignatureAbilityRowPresentation> presentations)
         {
             var count = presentations?.Count ?? 0;
+            this.shown = new SignatureAbilityRowPresentation[count];
+            for (var i = 0; i < count; i++)
+            {
+                this.shown[i] = presentations[i];
+            }
+
+            this.EnsureTooltips();
             this.EnsureRowCount(count);
             this.rowIds.Clear();
             this.equipButtons.Clear();
@@ -193,6 +210,56 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Homes.SignatureAb
         private void OnCloseClicked()
         {
             this.CloseClicked?.Invoke();
+        }
+
+        private void LateUpdate()
+        {
+            this.selectionTooltips?.Refresh();
+        }
+
+        private void EnsureTooltips()
+        {
+            var parent = this.root != null ? this.root.transform : this.transform;
+            this.tooltipPanel = CardTooltipPanel.Ensure(parent);
+            this.selectionTooltips = this.GetComponent<CardSelectionTooltips>()
+                ?? this.gameObject.AddComponent<CardSelectionTooltips>();
+            this.selectionTooltips.Bind(
+                this.tooltipPanel,
+                this.FindFocusedRowIndex,
+                this.DescribeTooltip);
+        }
+
+        private int FindFocusedRowIndex()
+        {
+            var eventSystem = UnityEngine.EventSystems.EventSystem.current;
+            var selected = eventSystem != null ? eventSystem.currentSelectedGameObject : null;
+            if (selected == null)
+            {
+                return -1;
+            }
+
+            for (var i = 0; i < this.equipButtons.Count; i++)
+            {
+                if (this.equipButtons[i] != null && selected == this.equipButtons[i].gameObject)
+                {
+                    return i;
+                }
+            }
+
+            return -1;
+        }
+
+        private string DescribeTooltip(int index)
+        {
+            if (index < 0 || index >= this.shown.Length)
+            {
+                return string.Empty;
+            }
+
+            var presentation = this.shown[index];
+            return string.IsNullOrEmpty(presentation.Tooltip)
+                ? presentation.Title + "\n" + presentation.Description
+                : presentation.Tooltip;
         }
     }
 }

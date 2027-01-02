@@ -5,6 +5,8 @@ using TravisRFrench.ActionPlatformerRoguelite.Domain.Homes;
 using TravisRFrench.ActionPlatformerRoguelite.Application.Boons.Relics;
 using TravisRFrench.ActionPlatformerRoguelite.Content.Boons.Relics;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Boons.Relics;
+using TravisRFrench.ActionPlatformerRoguelite.Presentation.Boons;
+using TravisRFrench.ActionPlatformerRoguelite.Content.Boons;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Homes.MetaShop
 {
@@ -47,12 +49,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Homes.MetaShop
                 return string.Empty;
             }
 
-            return relic.Description?.Trim() ?? string.Empty;
+            var view = CardTooltipBuilder.ForBoon(relic, 1, CardTextContext.FromHost(null, 1));
+            return CardTextResolver.StripRichText(view.Description)?.Trim() ?? string.Empty;
         }
 
         private static bool AlreadyExplains(string body, RelicDefinition relic)
         {
-            var meaning = relic.Description?.Trim();
+            var meaning = Explain(relic);
             return !string.IsNullOrEmpty(meaning)
                 && body.IndexOf(meaning, StringComparison.OrdinalIgnoreCase) >= 0;
         }

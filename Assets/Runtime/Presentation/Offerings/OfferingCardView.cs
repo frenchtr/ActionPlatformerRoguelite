@@ -37,6 +37,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Offerings
 
             if (this.descriptionText != null)
             {
+                this.descriptionText.richText = true;
                 this.descriptionText.text = presentation.Description ?? string.Empty;
             }
 

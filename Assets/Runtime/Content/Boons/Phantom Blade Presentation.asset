@@ -14,7 +14,29 @@ MonoBehaviour:
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Content::TravisRFrench.ActionPlatformerRoguelite.Content.Boons.BoonPresentation
   template: {fileID: 11400000, guid: 179370c3b5ad42cb93fa7bc91d517a3d, type: 2}
   displayName: Phantom Blade
-  description: Dash contact damage +1.
+  description: Dash contact damage +{0}.
   icon: {fileID: 21300000, guid: 7ecdc2bd768ff1f4fa1ca0745b14e517, type: 3}
   rankDescriptionFormat: ""
+  bindings:
+  - index: 0
+    kind: 0
+    effectIndex: 0
+    slot: 0
+    abilityOutput: 0
+    stat: 0
+    format: 0.##
+    icon: 
+    color: "#F0D27A"
+    absolute: 0
+  rankBindings:
+  - index: 0
+    kind: 7
+    effectIndex: 0
+    slot: 0
+    abilityOutput: 0
+    stat: 0
+    format: integer
+    icon: 
+    color: 
+    absolute: 0
   rankTextFormat: Rank {0}

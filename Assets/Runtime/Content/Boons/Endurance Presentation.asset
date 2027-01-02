@@ -14,7 +14,29 @@ MonoBehaviour:
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Content::TravisRFrench.ActionPlatformerRoguelite.Content.Boons.BoonPresentation
   template: {fileID: 11400000, guid: 16f0b42f40a042af8f21a1c684ed2771, type: 2}
   displayName: Endurance
-  description: Maximum health +15.
+  description: Maximum health +{0}.
   icon: {fileID: 21300000, guid: f63267440c3c6b04289a9ccc488a7666, type: 3}
   rankDescriptionFormat: ""
+  bindings:
+  - index: 0
+    kind: 0
+    effectIndex: 0
+    slot: 0
+    abilityOutput: 0
+    stat: 0
+    format: 0.##
+    icon: 
+    color: "#F0D27A"
+    absolute: 0
+  rankBindings:
+  - index: 0
+    kind: 7
+    effectIndex: 0
+    slot: 0
+    abilityOutput: 0
+    stat: 0
+    format: integer
+    icon: 
+    color: 
+    absolute: 0
   rankTextFormat: Rank {0}

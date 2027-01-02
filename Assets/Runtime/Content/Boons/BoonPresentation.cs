@@ -1,4 +1,6 @@
+using System.Collections.Generic;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Boons;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Effects;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Content.Boons
@@ -24,6 +26,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Content.Boons
         private string rankDescriptionFormat;
         [SerializeField]
         private string rankTextFormat = "Rank {0}";
+        [SerializeField]
+        private CardValueBinding[] bindings = System.Array.Empty<CardValueBinding>();
+        [SerializeField]
+        private CardValueBinding[] rankBindings = System.Array.Empty<CardValueBinding>();
 
         public BoonTemplate Template => this.template;
 
@@ -37,6 +43,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Content.Boons
         public Sprite Icon => this.icon;
 
         public string RankDescriptionFormat => this.rankDescriptionFormat ?? string.Empty;
+
+        public string RankTextFormat =>
+            string.IsNullOrEmpty(this.rankTextFormat) ? "Rank {0}" : this.rankTextFormat;
+
+        public IReadOnlyList<CardValueBinding> Bindings =>
+            this.bindings ?? System.Array.Empty<CardValueBinding>();
+
+        public IReadOnlyList<CardValueBinding> RankBindings =>
+            this.rankBindings ?? System.Array.Empty<CardValueBinding>();
+
+        public IReadOnlyList<EffectTemplate> Effects =>
+            this.template != null ? this.template.Effects : System.Array.Empty<EffectTemplate>();
 
         public string DescribeRank(int rank)
         {
@@ -66,8 +84,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Content.Boons
         public string RankText(int rank)
         {
             var shown = rank < 1 ? 1 : rank;
-            var format = string.IsNullOrEmpty(this.rankTextFormat) ? "Rank {0}" : this.rankTextFormat;
-            return string.Format(format, shown);
+            if (this.RankBindings.Count > 0)
+            {
+                var context = new CardTextContext { Rank = shown };
+                return CardTextResolver.ResolvePlain(this.RankTextFormat, this.RankBindings, context);
+            }
+
+            return string.Format(this.RankTextFormat, shown);
         }
     }
 }

@@ -14,7 +14,29 @@ MonoBehaviour:
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Content::TravisRFrench.ActionPlatformerRoguelite.Content.Boons.BoonPresentation
   template: {fileID: 11400000, guid: 555b7e12d7f5445ab65151d7a30b951e, type: 2}
   displayName: Leap
-  description: Jump speed +0.5.
+  description: Jump speed +{0}.
   icon: {fileID: 21300000, guid: e5177c0192dbe2d459c989479cdb0a83, type: 3}
   rankDescriptionFormat: ""
+  bindings:
+  - index: 0
+    kind: 0
+    effectIndex: 0
+    slot: 0
+    abilityOutput: 0
+    stat: 0
+    format: 0.##
+    icon: 
+    color: "#F0D27A"
+    absolute: 0
+  rankBindings:
+  - index: 0
+    kind: 7
+    effectIndex: 0
+    slot: 0
+    abilityOutput: 0
+    stat: 0
+    format: integer
+    icon: 
+    color: 
+    absolute: 0
   rankTextFormat: Rank {0}

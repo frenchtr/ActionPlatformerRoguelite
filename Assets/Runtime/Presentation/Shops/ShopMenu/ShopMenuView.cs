@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using TMPro;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Runs;
+using TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.CardTooltips;
 using TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.Framework;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -28,6 +29,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Shops.ShopMenu
 
         private InputActionAsset runtimeActions;
         private InputAction cancelAction;
+        private ShopPresentation[] shown = Array.Empty<ShopPresentation>();
+        private CardTooltipPanel tooltipPanel;
+        private CardSelectionTooltips selectionTooltips;
 
         public event Action<int> ItemChosen;
 
@@ -69,15 +73,23 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Shops.ShopMenu
         private void LateUpdate()
         {
             // After PauseInput.Update, so Escape still counts as an open overlay.
-            if (!this.IsVisible || this.cancelAction == null)
+            if (!this.IsVisible)
             {
                 return;
             }
 
-            if (this.cancelAction.WasPressedThisFrame())
+            if (this.cancelAction != null && this.cancelAction.WasPressedThisFrame())
             {
+                if (this.selectionTooltips != null && this.selectionTooltips.TryHandleCancel())
+                {
+                    return;
+                }
+
                 this.LeaveChosen?.Invoke();
+                return;
             }
+
+            this.selectionTooltips?.Refresh();
         }
 
         public void Show(IReadOnlyList<ShopPresentation> stock, int goldBalance)
@@ -99,6 +111,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Shops.ShopMenu
 
         public void Hide()
         {
+            this.tooltipPanel?.Hide();
             this.UnbindCancel();
 
             // Never deactivate this GameObject — it hosts ShopScreen / UIScreen.
@@ -125,6 +138,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Shops.ShopMenu
             {
                 throw new ArgumentNullException(nameof(stock));
             }
+
+            this.shown = new ShopPresentation[stock.Count];
+            for (var i = 0; i < stock.Count; i++)
+            {
+                this.shown[i] = stock[i];
+            }
+
+            this.EnsureTooltips();
 
             if (this.goldLabel != null)
             {
@@ -231,6 +252,51 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Shops.ShopMenu
             var map = this.runtimeActions.FindActionMap("UI", throwIfNotFound: false);
             this.cancelAction = map?.FindAction("Cancel", throwIfNotFound: false);
             this.cancelAction?.Enable();
+        }
+
+        private void EnsureTooltips()
+        {
+            var parent = this.root != null ? this.root.transform : this.transform;
+            this.tooltipPanel = CardTooltipPanel.Ensure(parent);
+            this.selectionTooltips = this.GetComponent<CardSelectionTooltips>()
+                ?? this.gameObject.AddComponent<CardSelectionTooltips>();
+            this.selectionTooltips.Bind(
+                this.tooltipPanel,
+                this.FindFocusedCardIndex,
+                this.DescribeTooltip);
+        }
+
+        private int FindFocusedCardIndex()
+        {
+            var eventSystem = UnityEngine.EventSystems.EventSystem.current;
+            var selected = eventSystem != null ? eventSystem.currentSelectedGameObject : null;
+            if (selected == null)
+            {
+                return -1;
+            }
+
+            for (var i = 0; i < this.cards.Length; i++)
+            {
+                if (this.cards[i]?.Button != null && selected == this.cards[i].Button.gameObject)
+                {
+                    return i;
+                }
+            }
+
+            return -1;
+        }
+
+        private string DescribeTooltip(int index)
+        {
+            if (index < 0 || index >= this.shown.Length)
+            {
+                return string.Empty;
+            }
+
+            var presentation = this.shown[index];
+            return string.IsNullOrEmpty(presentation.Tooltip)
+                ? presentation.Title + "\n" + presentation.Description
+                : presentation.Tooltip;
         }
 
         private void UnbindCancel()

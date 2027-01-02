@@ -33,6 +33,18 @@ MonoBehaviour:
   - 0.5
   - 1
   rankDescriptionFormat: "While you have mana, {0}% of each hit is paid from mana."
+  bindings: []
+  rankBindings:
+  - index: 0
+    kind: 3
+    effectIndex: 0
+    slot: 0
+    abilityOutput: 0
+    stat: 0
+    format: percent
+    icon: 
+    color: "#F0D27A"
+    absolute: 0
 
 --- !u!114 &2000000001
 MonoBehaviour:

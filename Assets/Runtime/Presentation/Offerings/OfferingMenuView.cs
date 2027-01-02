@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using PrimeTween;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Runs;
+using TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.CardTooltips;
 using TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.Framework;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -35,7 +36,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Offerings
 
         private InputActionAsset runtimeActions;
         private InputAction secondaryAction;
+        private InputAction cancelAction;
         private bool clicksHooked;
+        private OfferingPresentation[] shown = Array.Empty<OfferingPresentation>();
+        private CardTooltipPanel tooltipPanel;
+        private CardSelectionTooltips selectionTooltips;
 
         public event Action<int> OfferingChosen;
 
@@ -134,6 +139,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Offerings
             this.StopEntrance();
             this.choicesInteractable = false;
             this.rerollAvailable = Array.Empty<bool>();
+            this.shown = new OfferingPresentation[offerings.Count];
+            for (var i = 0; i < offerings.Count; i++)
+            {
+                this.shown[i] = offerings[i];
+            }
+
+            this.EnsureTooltips();
             this.BindOfferings(offerings, interactable: false);
             this.ApplyRerollButtons();
             this.root.SetActive(true);
@@ -172,6 +184,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Offerings
 
             var card = this.cards[index];
             card?.Bind(presentation);
+            if (index >= 0 && index < this.shown.Length)
+            {
+                this.shown[index] = presentation;
+            }
             if (index < this.rerollAvailable.Length)
             {
                 this.rerollAvailable[index] = rerollAvailable;
@@ -184,6 +200,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Offerings
         {
             this.StopEntrance();
             this.DisableMenuInput();
+            this.tooltipPanel?.Hide();
             this.choicesInteractable = false;
             this.rerollAvailable = Array.Empty<bool>();
             this.SetChoicesInteractable(false);
@@ -414,6 +431,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Offerings
             this.runtimeActions.name = this.actions.name + " (Offering Menu)";
             var map = this.runtimeActions.FindActionMap("UI", throwIfNotFound: false);
             this.secondaryAction = map?.FindAction("Secondary", throwIfNotFound: false);
+            this.cancelAction = map?.FindAction("Cancel", throwIfNotFound: false);
             if (this.secondaryAction == null)
             {
                 Debug.LogWarning(
@@ -425,6 +443,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Offerings
         private void EnableMenuInput()
         {
             this.secondaryAction?.Enable();
+            this.cancelAction?.Enable();
         }
 
         private void DisableMenuInput()
@@ -432,6 +451,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Offerings
             if (this.secondaryAction != null)
             {
                 this.secondaryAction.Disable();
+            }
+
+            if (this.cancelAction != null)
+            {
+                this.cancelAction.Disable();
             }
         }
 
@@ -441,6 +465,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Offerings
             {
                 this.secondaryAction.Disable();
                 this.secondaryAction = null;
+            }
+
+            if (this.cancelAction != null)
+            {
+                this.cancelAction.Disable();
+                this.cancelAction = null;
             }
 
             if (this.runtimeActions != null)
@@ -485,6 +515,49 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Offerings
         private void StopEntrance()
         {
             this.entrance.Stop();
+        }
+
+        private void LateUpdate()
+        {
+            if (!this.IsVisible)
+            {
+                return;
+            }
+
+            if (this.cancelAction != null
+                && this.cancelAction.WasPressedThisFrame()
+                && this.selectionTooltips != null
+                && this.selectionTooltips.TryHandleCancel())
+            {
+                return;
+            }
+
+            this.selectionTooltips?.Refresh();
+        }
+
+        private void EnsureTooltips()
+        {
+            var parent = this.root != null ? this.root.transform : this.transform;
+            this.tooltipPanel = CardTooltipPanel.Ensure(parent);
+            this.selectionTooltips = this.GetComponent<CardSelectionTooltips>()
+                ?? this.gameObject.AddComponent<CardSelectionTooltips>();
+            this.selectionTooltips.Bind(
+                this.tooltipPanel,
+                this.FindFocusedCardIndex,
+                this.DescribeTooltip);
+        }
+
+        private string DescribeTooltip(int index)
+        {
+            if (index < 0 || index >= this.shown.Length)
+            {
+                return string.Empty;
+            }
+
+            var presentation = this.shown[index];
+            return string.IsNullOrEmpty(presentation.Tooltip)
+                ? presentation.Title + "\n" + presentation.Description
+                : presentation.Tooltip;
         }
     }
 }
