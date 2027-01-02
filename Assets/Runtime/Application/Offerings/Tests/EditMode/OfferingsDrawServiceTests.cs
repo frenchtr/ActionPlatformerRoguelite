@@ -90,6 +90,69 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
         }
 
         [Test]
+        public void Draw_EliteHand_DealsAFirstRankUniqueUncommon()
+        {
+            var unique = this.Boon("unique-uncommon", BoonRarity.Uncommon, 1, BuildTag.Health);
+            var pool = this.PoolOf(unique);
+            var host = new MemoryHost();
+            var service = new OfferingsDrawService();
+
+            var result = service.Draw(new OfferingDrawRequest
+            {
+                Pool = pool,
+                Host = host,
+                Encounter = OfferingEncounter.Elite,
+                Count = 3,
+                Random = new System.Random(7),
+            });
+
+            Assert.That(Contains(result.Choices, unique), Is.True);
+            Assert.That(OfferRankOf(result.Choices, unique), Is.EqualTo(1));
+        }
+
+        [Test]
+        public void Draw_EliteHand_DealsALaterRankOfAStackableUncommon()
+        {
+            var stackable = this.Boon("stackable-uncommon", BoonRarity.Uncommon, 3, BuildTag.Health);
+            var pool = this.PoolOf(stackable);
+            var host = new MemoryHost { Stacks = new SingleStack(stackable) };
+            var service = new OfferingsDrawService();
+
+            var result = service.Draw(new OfferingDrawRequest
+            {
+                Pool = pool,
+                Host = host,
+                Encounter = OfferingEncounter.Elite,
+                Count = 3,
+                Random = new System.Random(8),
+            });
+
+            Assert.That(Contains(result.Choices, stackable), Is.True);
+            Assert.That(OfferRankOf(result.Choices, stackable), Is.EqualTo(2));
+        }
+
+        [Test]
+        public void Draw_EliteHand_OmitsAnUncommonAtRankCap()
+        {
+            var unique = this.Boon("capped-uncommon", BoonRarity.Uncommon, 1, BuildTag.Health);
+            var pool = this.PoolOf(unique);
+            var host = new MemoryHost();
+            Assert.That(host.Inventory.TryAdd(unique), Is.True);
+            var service = new OfferingsDrawService();
+
+            var result = service.Draw(new OfferingDrawRequest
+            {
+                Pool = pool,
+                Host = host,
+                Encounter = OfferingEncounter.Elite,
+                Count = 3,
+                Random = new System.Random(9),
+            });
+
+            Assert.That(Contains(result.Choices, unique), Is.False);
+        }
+
+        [Test]
         public void Draw_EliteHand_StampsTheNextRank()
         {
             var rare = this.Boon("rare", BoonRarity.Rare, 4, BuildTag.Health);
@@ -215,6 +278,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
             }
 
             return false;
+        }
+
+        private static int OfferRankOf(IReadOnlyList<OfferingChoice> choices, IBoon boon)
+        {
+            for (var i = 0; i < choices.Count; i++)
+            {
+                if (ReferenceEquals(choices[i].Boon, boon))
+                {
+                    return choices[i].OfferRank;
+                }
+            }
+
+            return 0;
         }
 
         private static void SetField(object target, string fieldName, object value)

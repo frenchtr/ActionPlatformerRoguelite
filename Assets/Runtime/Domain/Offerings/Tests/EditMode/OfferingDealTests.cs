@@ -187,6 +187,38 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
         }
 
         [Test]
+        public void EliteHand_DealsAFirstRankUniqueUncommon()
+        {
+            var unique = new RankedBoon("unique-uncommon", BoonRarity.Uncommon, 1, BuildTag.Health);
+            var dealt = OfferingDeal.Draw(
+                new List<OfferingChoice> { OfferingChoice.FromBoon(unique, 1) },
+                OfferingEncounter.Elite,
+                null,
+                null,
+                3,
+                new System.Random(3)).Choices;
+
+            Assert.That(Contains(dealt, unique), Is.True);
+            Assert.That(dealt[0].OfferRank, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void EliteHand_DealsALaterRankOfAStackableUncommon()
+        {
+            var stackable = new RankedBoon("stackable-uncommon", BoonRarity.Uncommon, 3, BuildTag.Health);
+            var dealt = OfferingDeal.Draw(
+                new List<OfferingChoice> { OfferingChoice.FromBoon(stackable, 2) },
+                OfferingEncounter.Elite,
+                null,
+                null,
+                3,
+                new System.Random(6)).Choices;
+
+            Assert.That(Contains(dealt, stackable), Is.True);
+            Assert.That(dealt[0].OfferRank, Is.EqualTo(2));
+        }
+
+        [Test]
         public void Draw_ReportsPityChanges_WithoutMutatingPity()
         {
             var pity = new RecordingPity();
