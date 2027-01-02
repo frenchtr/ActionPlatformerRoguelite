@@ -48,7 +48,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Offerings
     }
 
     /// <summary>
-    /// Which next rank may fill a recipe slot. Build tags are not consulted here.
+    /// Which Boon may fill a recipe slot. Recipe slots follow Rarity. Rank is take count.
+    /// The Elite Uncommon slot accepts a first-rank Uncommon. Build tags are not consulted here.
     /// </summary>
     public static class OfferingSlotRules
     {
@@ -71,7 +72,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Offerings
                 case BoonRarity.Common:
                     return slot == OfferingSlot.Common;
                 case BoonRarity.Uncommon:
-                    return AllowsUncommon(nextRank, slot, encounter);
+                    return AllowsUncommon(slot, encounter);
                 case BoonRarity.Rare:
                     return AllowsRare(nextRank, isLast, slot, encounter);
                 case BoonRarity.Epic:
@@ -83,15 +84,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Offerings
             }
         }
 
-        private static bool AllowsUncommon(int nextRank, OfferingSlot slot, OfferingEncounter encounter)
+        private static bool AllowsUncommon(OfferingSlot slot, OfferingEncounter encounter)
         {
             if (encounter == OfferingEncounter.Horde && slot == OfferingSlot.Featured)
             {
                 return true;
             }
 
-            return nextRank >= 2
-                && encounter == OfferingEncounter.Elite
+            return encounter == OfferingEncounter.Elite
                 && slot == OfferingSlot.Uncommon;
         }
 
