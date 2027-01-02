@@ -153,6 +153,78 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
         }
 
         [Test]
+        public void Draw_EliteHand_AlwaysContainsARareOrBetterCard()
+        {
+            var uncommon = this.Boon("uncommon", BoonRarity.Uncommon, 1, BuildTag.Health);
+            var rare = this.Boon("rare", BoonRarity.Rare, 1, BuildTag.Health);
+            var firstHeal = this.Heal("Mending");
+            var secondHeal = this.Heal("Second Wind");
+            var pool = this.PoolOf(uncommon, rare, firstHeal, secondHeal);
+            var host = new MemoryHost();
+            var service = new OfferingsDrawService();
+
+            var result = service.Draw(new OfferingDrawRequest
+            {
+                Pool = pool,
+                Host = host,
+                Encounter = OfferingEncounter.Elite,
+                Count = 3,
+                Random = new System.Random(14),
+            });
+
+            Assert.That(ContainsRareOrBetter(result.Choices), Is.True);
+            Assert.That(Contains(result.Choices, rare), Is.True);
+        }
+
+        [Test]
+        public void Draw_EliteHand_DealsFirstRankAegis()
+        {
+            var aegis = this.Boon("mana-barrier", BoonRarity.Rare, 4, BuildTag.Mana);
+            var pool = this.PoolOf(aegis);
+            var host = new MemoryHost();
+            var service = new OfferingsDrawService();
+
+            var result = service.Draw(new OfferingDrawRequest
+            {
+                Pool = pool,
+                Host = host,
+                Encounter = OfferingEncounter.Elite,
+                Count = 3,
+                Random = new System.Random(15),
+            });
+
+            Assert.That(Contains(result.Choices, aegis), Is.True);
+            Assert.That(OfferRankOf(result.Choices, aegis), Is.EqualTo(1));
+        }
+
+        [Test]
+        public void Draw_EliteHealFallback_DoesNotEraseTheLastRareOrBetterCard()
+        {
+            var uncommon = this.Boon("only-uncommon", BoonRarity.Uncommon, 1, BuildTag.Health);
+            var rare = this.Boon("only-rare", BoonRarity.Rare, 4, BuildTag.Mana);
+            var firstHeal = this.Heal("Mending");
+            var secondHeal = this.Heal("Second Wind");
+            var thirdHeal = this.Heal("Healing Draught");
+            var pool = this.PoolOf(uncommon, rare, firstHeal, secondHeal, thirdHeal);
+            var host = new MemoryHost();
+            var service = new OfferingsDrawService();
+
+            for (var seed = 0; seed < 16; seed++)
+            {
+                var result = service.Draw(new OfferingDrawRequest
+                {
+                    Pool = pool,
+                    Host = host,
+                    Encounter = OfferingEncounter.Elite,
+                    Count = 3,
+                    Random = new System.Random(seed),
+                });
+
+                Assert.That(ContainsRareOrBetter(result.Choices), Is.True, "seed " + seed);
+            }
+        }
+
+        [Test]
         public void Draw_EliteHand_StampsTheNextRank()
         {
             var rare = this.Boon("rare", BoonRarity.Rare, 4, BuildTag.Health);
@@ -272,6 +344,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
             for (var i = 0; i < choices.Count; i++)
             {
                 if (ReferenceEquals(choices[i].Boon, boon))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private static bool ContainsRareOrBetter(IReadOnlyList<OfferingChoice> choices)
+        {
+            for (var i = 0; i < choices.Count; i++)
+            {
+                if (choices[i] != null && choices[i].IsBoon && choices[i].Boon.Rarity >= BoonRarity.Rare)
                 {
                     return true;
                 }
