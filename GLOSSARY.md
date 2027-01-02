@@ -118,7 +118,23 @@ The overlay that presents a Hand of Offerings to choose from.
 
 ## Hand
 
-The set of Offerings dealt for one choice. Also called an Offering Hand.
+The set of Offerings dealt for one choice. Also called an Offering Hand. The target Hand is a Goal Slot, an Owned Slot, and an Unowned Slot. See `Docs/offering-hands.md`.
+
+## Encounter Pool
+
+The Offerings and weights for one Encounter context. Horde, Elite, and Boss each have a pool. Build Tags are not pool membership.
+
+## Goal Slot
+
+The Hand card that answers an armed run need. It is dealt only when a Goal is armed.
+
+## Owned Slot
+
+The Hand card drawn from legal Offerings the player already has.
+
+## Unowned Slot
+
+The Hand card drawn from legal Offerings the player does not have.
 
 ## Pending Offering
 
