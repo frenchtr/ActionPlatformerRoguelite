@@ -29,24 +29,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
         [SerializeField]
         private float cooldownDuration = 3.5f;
 
-        [Header("Pulse defaults (used when bootstrapping SignaturePulse)")]
+        [Header("AbilityPower and Ability Radius bases")]
         [SerializeField]
         private float damage = 22f;
 
         [SerializeField]
         private float radius = 2.2f;
-
-        [SerializeField]
-        private float heightOffset = 1f;
-
-        [SerializeField]
-        private LayerMask hitMask = ~0;
-
-        [SerializeField]
-        private Color pulseColor = new(0.35f, 0.85f, 1f, 0.55f);
-
-        [SerializeField]
-        private float pulseFeedbackDuration = 0.35f;
 
         [Header("Dependencies")]
         [SerializeField]
@@ -269,28 +257,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
             });
         }
 
-        /// <summary>
-        /// Builds the signature pulse when the catalog has no prefab for it, or the caster has something else equipped.
-        /// </summary>
-        public void EnsureSignaturePulse()
-        {
-            if (this.ability != null
-                && string.Equals(this.EquippedAbilityId, SignatureAbilityIds.Pulse, System.StringComparison.Ordinal))
-            {
-                return;
-            }
-
-            var previous = this.ability;
-            this.ability = null;
-            if (previous != null)
-            {
-                DestroyObject(previous.gameObject);
-            }
-
-            this.ability = this.BootstrapSignaturePulse();
-            this.ability.BindCaster(this);
-        }
-
         /// <summary>Attempts to activate the equipped ability pipeline.</summary>
         public bool TryCast()
         {
@@ -355,11 +321,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
                 this.ability = this.GetComponentInChildren<Ability>(true);
             }
 
-            if (this.ability == null)
-            {
-                this.ability = this.BootstrapSignaturePulse();
-            }
-
             this.ability?.BindCaster(this);
         }
 
@@ -392,77 +353,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
             }
         }
 
-        private Ability BootstrapSignaturePulse()
-        {
-            this.EnsureAbilitiesRoot();
-
-            var pulseTransform = this.abilitiesRoot.Find("SignaturePulse");
-            GameObject pulseGo;
-            if (pulseTransform == null)
-            {
-                pulseGo = new GameObject("SignaturePulse");
-                pulseGo.transform.SetParent(this.abilitiesRoot, false);
-            }
-            else
-            {
-                pulseGo = pulseTransform.gameObject;
-            }
-
-            var ability = pulseGo.GetComponent<Ability>() ?? pulseGo.AddComponent<Ability>();
-            if (pulseGo.GetComponent<PressTrigger>() == null)
-            {
-                pulseGo.AddComponent<PressTrigger>();
-            }
-
-            var cooldown = pulseGo.GetComponent<CooldownCost>() ?? pulseGo.AddComponent<CooldownCost>();
-            cooldown.SetDuration(this.cooldownDuration);
-
-            if (pulseGo.GetComponent<ManaCost>() == null)
-            {
-                pulseGo.AddComponent<ManaCost>();
-            }
-
-            var aim = pulseGo.GetComponent<SelfAim>() ?? pulseGo.AddComponent<SelfAim>();
-            aim.HeightOffset = this.heightOffset;
-            aim.Radius = this.radius;
-
-            var resolver = pulseGo.GetComponent<SphereAoEResolver>() ?? pulseGo.AddComponent<SphereAoEResolver>();
-            resolver.HitMask = this.hitMask;
-            resolver.SkipSelf = true;
-
-            if (pulseGo.GetComponent<InstantDelivery>() == null)
-            {
-                pulseGo.AddComponent<InstantDelivery>();
-            }
-
-            var damageEffect = pulseGo.GetComponent<DamageEffect>() ?? pulseGo.AddComponent<DamageEffect>();
-            damageEffect.Damage = this.damage;
-            var scaling = pulseGo.GetComponent<AbilityScaling>() ?? pulseGo.AddComponent<AbilityScaling>();
-            scaling.AttackPowerRatio = 0f;
-            scaling.AbilityPowerRatio = 1f;
-            scaling.Flat = 0f;
-            scaling.AbilityRadiusRatio = 1f;
-            scaling.AbilityPowerRadiusRatio = 0f;
-            scaling.AbilityPowerCountRatio = 0f;
-
-            var feedback = pulseGo.GetComponent<PulseFeedbackEffect>() ?? pulseGo.AddComponent<PulseFeedbackEffect>();
-            feedback.PulseColor = this.pulseColor;
-            feedback.PulseFeedbackDuration = this.pulseFeedbackDuration;
-
-            ability.AutoBindFromSiblings();
-            var identity = pulseGo.GetComponent<SignatureAbilityIdentity>()
-                ?? pulseGo.AddComponent<SignatureAbilityIdentity>();
-            identity.Assign(SignatureAbilityIds.Pulse);
-            return ability;
-        }
-
 #if UNITY_EDITOR
         private void OnValidate()
         {
             this.cooldownDuration = Mathf.Max(0f, this.cooldownDuration);
             this.damage = Mathf.Max(0f, this.damage);
             this.radius = Mathf.Max(0f, this.radius);
-            this.pulseFeedbackDuration = Mathf.Max(0.05f, this.pulseFeedbackDuration);
         }
 #endif
     }
