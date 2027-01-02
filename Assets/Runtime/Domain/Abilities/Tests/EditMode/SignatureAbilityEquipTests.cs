@@ -108,11 +108,65 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
         }
 
         [Test]
+        public void PlayerCharacterPrefab_NestsSkyfallInsteadOfPulse()
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(
+                "Assets/Runtime/Content/Players/PlayerCharacter.prefab");
+            Assert.That(prefab, Is.Not.Null);
+            var caster = prefab.GetComponent<AbilityCasterModule>();
+            Assert.That(caster, Is.Not.Null);
+            var identities = prefab.GetComponentsInChildren<SignatureAbilityIdentity>(true);
+            Assert.That(identities, Has.Length.EqualTo(1));
+            Assert.That(identities[0].Id, Is.EqualTo(SignatureAbilityIds.Skyfall));
+            Assert.That(identities[0].Id, Is.Not.EqualTo(SignatureAbilityIds.Pulse));
+        }
+
+        [Test]
+        public void BareCaster_DoesNotSpawnPulseWhenNoCatalogPrefabIsAvailable()
+        {
+            var caster = CreateCaster();
+            caster.Initialize();
+
+            Assert.That(caster.ActiveAbility, Is.Null);
+            Assert.That(caster.EquippedAbilityId, Is.Empty);
+            Assert.That(CountAbilities(caster), Is.EqualTo(0));
+            Assert.That(
+                SignatureAbilityEquipper.Equip(caster, null, SignatureAbilityIds.Pulse),
+                Is.False);
+            Assert.That(caster.ActiveAbility, Is.Null);
+            Assert.That(caster.EquippedAbilityId, Is.Not.EqualTo(SignatureAbilityIds.Pulse));
+            Assert.That(CountAbilities(caster), Is.EqualTo(0));
+
+            Object.DestroyImmediate(caster.gameObject);
+        }
+
+        [Test]
+        public void Equip_RetiredOrMissingId_EquipsSkyfallWithoutSpawningPulse()
+        {
+            var caster = CreateCaster();
+            caster.Initialize();
+            var catalog = CreateCatalog(out var skyfallPrefab, out var slashPrefab);
+
+            Assert.That(SignatureAbilityEquipper.Equip(caster, catalog, SignatureAbilityIds.Pulse), Is.True);
+            Assert.That(caster.EquippedAbilityId, Is.EqualTo(SignatureAbilityIds.Skyfall));
+            Assert.That(CountAbilities(caster), Is.EqualTo(1));
+
+            Assert.That(SignatureAbilityEquipper.Equip(caster, catalog, "missing-ability"), Is.False);
+            Assert.That(caster.EquippedAbilityId, Is.EqualTo(SignatureAbilityIds.Skyfall));
+            Assert.That(CountAbilities(caster), Is.EqualTo(1));
+
+            Object.DestroyImmediate(caster.gameObject);
+            Object.DestroyImmediate(skyfallPrefab);
+            Object.DestroyImmediate(slashPrefab);
+            Object.DestroyImmediate(catalog);
+        }
+
+        [Test]
         public void Equip_ReplacesTheActiveAbility_AndSameIdDoesNotSpawnAnother()
         {
             var caster = CreateCaster();
-            var catalog = CreateCatalog(out var pulsePrefab, out var slashPrefab);
-            Assert.That(caster.EquippedAbilityId, Is.EqualTo(SignatureAbilityIds.Pulse));
+            var catalog = CreateCatalog(out var skyfallPrefab, out var slashPrefab);
+            Assert.That(caster.EquippedAbilityId, Is.Empty);
 
             Assert.That(
                 SignatureAbilityEquipper.Equip(caster, catalog, "test-slash"),
@@ -127,10 +181,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             Assert.That(SignatureAbilityEquipper.Equip(caster, catalog, SignatureAbilityIds.Default), Is.True);
             Assert.That(caster.EquippedAbilityId, Is.EqualTo(SignatureAbilityIds.Default));
             Assert.That(CountAbilities(caster), Is.EqualTo(1));
-            Assert.That(caster.ActiveAbility.gameObject, Is.Not.SameAs(pulsePrefab));
+            Assert.That(caster.ActiveAbility.gameObject, Is.Not.SameAs(skyfallPrefab));
 
             Object.DestroyImmediate(caster.gameObject);
-            Object.DestroyImmediate(pulsePrefab);
+            Object.DestroyImmediate(skyfallPrefab);
             Object.DestroyImmediate(slashPrefab);
             Object.DestroyImmediate(catalog);
         }
@@ -194,7 +248,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
                 caster = player.AddComponent<AbilityCasterModule>();
             }
 
-            var catalog = CreateCatalog(out var pulsePrefab, out var slashPrefab);
+            var catalog = CreateCatalog(out var skyfallPrefab, out var slashPrefab);
             var service = CreateService();
             service.Initialize(new MetaProgressFileStore(this.tempPath));
             service.EquipSignatureAbility("test-slash");
@@ -217,7 +271,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
 
             Object.DestroyImmediate(player);
             Object.DestroyImmediate(bootstrapGo);
-            Object.DestroyImmediate(pulsePrefab);
+            Object.DestroyImmediate(skyfallPrefab);
             Object.DestroyImmediate(slashPrefab);
             Object.DestroyImmediate(catalog);
             service.Dispose();
@@ -235,14 +289,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             return caster.AbilitiesRoot.GetComponentsInChildren<Ability>(true).Length;
         }
 
-        private static SignatureAbilityCatalog CreateCatalog(out GameObject pulsePrefab, out GameObject slashPrefab)
+        private static SignatureAbilityCatalog CreateCatalog(out GameObject skyfallPrefab, out GameObject slashPrefab)
         {
-            pulsePrefab = CreateAbilityPrefab("SkyfallTemplate", SignatureAbilityIds.Default);
+            skyfallPrefab = CreateAbilityPrefab("SkyfallTemplate", SignatureAbilityIds.Default);
             slashPrefab = CreateAbilityPrefab("SlashTemplate", "test-slash");
             var catalog = ScriptableObject.CreateInstance<SignatureAbilityCatalog>();
             SetField(catalog, "entries", new[]
             {
-                CreateEntry(SignatureAbilityIds.Default, "Skyfall", "Leave the floor, pick a landing, plunge, and hold a superhero landing that blasts foes away.", pulsePrefab),
+                CreateEntry(SignatureAbilityIds.Default, "Skyfall", "Leave the floor, pick a landing, plunge, and hold a superhero landing that blasts foes away.", skyfallPrefab),
                 CreateEntry("test-slash", "Test Slash", "A test ability.", slashPrefab),
             });
             return catalog;
