@@ -18,6 +18,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             SignatureAbilityIds.Shadowstep,
             SignatureAbilityIds.FlickeringWaltz,
             SignatureAbilityIds.RollingThunder,
+            SignatureAbilityIds.Smite,
         };
 
         [Test]
