@@ -129,7 +129,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Encounters
                 }
 
                 var exitDoor = RoomPassages.ExitLock(room);
-                if (!ReferenceEquals(exitDoor, signal.Target))
+                var roomExit = RoomPassages.RoomExitLock(room);
+                if (!ReferenceEquals(exitDoor, signal.Target)
+                    && !ReferenceEquals(roomExit, signal.Target))
                 {
                     continue;
                 }
@@ -253,6 +255,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Encounters
             }
 
             RoomPassages.ExitLock(room)?.Unlock();
+            RoomPassages.RoomExitLock(room)?.Unlock();
         }
 
         private void SyncSeal(IRoomIdentity room, bool animate)
@@ -264,7 +267,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Encounters
                 return;
             }
 
-            var exitDoor = RoomPassages.ExitLock(room);
+            LockIfOpen(RoomPassages.ExitLock(room), animate);
+            LockIfOpen(RoomPassages.RoomExitLock(room), animate);
+        }
+
+        private static void LockIfOpen(ILockable exitDoor, bool animate)
+        {
             if (exitDoor != null && !exitDoor.IsLocked)
             {
                 exitDoor.Lock(animate);

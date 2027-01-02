@@ -111,16 +111,50 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms
 
             this.activeRooms.Add(room);
             this.enteredRooms.Add(room);
+            this.TrySealEntrance(room, animate);
+        }
+
+        /// <summary>
+        /// Seals entered rooms once the player has cleared the entrance door threshold.
+        /// </summary>
+        public void Tick()
+        {
+            if (this.enteredRooms.Count == 0)
+            {
+                return;
+            }
+
+            var rooms = new Room[this.enteredRooms.Count];
+            this.enteredRooms.CopyTo(rooms);
+            for (var i = 0; i < rooms.Length; i++)
+            {
+                this.TrySealEntrance(rooms[i], animate: true);
+            }
+        }
+
+        private void TrySealEntrance(Room room, bool animate)
+        {
+            if (room == null || !RoomPassages.HasClearedEntranceThreshold(room))
+            {
+                return;
+            }
+
             this.SealEntranceIfLinked(room, animate);
         }
 
         private void SealEntranceIfLinked(Room room, bool animate)
         {
             var westGate = room.GetWestGate();
-            var entranceDoor = westGate?.EastLockable;
+            var entranceDoor = westGate?.EastLockable ?? RoomPassages.EntranceLock(room);
             if (entranceDoor != null && !entranceDoor.IsLocked)
             {
                 entranceDoor.Lock(animate);
+            }
+
+            var roomEntrance = RoomPassages.RoomEntranceLock(room);
+            if (roomEntrance != null && !roomEntrance.IsLocked)
+            {
+                roomEntrance.Lock(animate);
             }
         }
     }

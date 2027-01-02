@@ -22,8 +22,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms.Environments.Door
 
         public bool IsLocked => this.isLocked;
 
+        public bool HasOccupants => this.occupantCount > 0;
+
         /// <summary>
         /// A locked door stays shut and blocks the doorway. Unlocking restores proximity open/close.
+        /// If the player is already in the trigger, unlock opens the door; occupancy will not fire again.
         /// </summary>
         public void SetLocked(bool locked)
         {
@@ -33,6 +36,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms.Environments.Door
             if (locked)
             {
                 this.openable?.Close().Forget();
+                return;
+            }
+
+            if (this.occupantCount > 0)
+            {
+                this.openable?.Open().Forget();
             }
         }
 
@@ -83,6 +92,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms.Environments.Door
 
             var wasEmpty = this.occupantCount == 0;
             this.occupantCount++;
+            if (wasEmpty)
+            {
+                this.PublishOccupancy(true);
+            }
+
             if (!wasEmpty || this.isLocked)
             {
                 return;
@@ -104,7 +118,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms.Environments.Door
                 return;
             }
 
+            this.PublishOccupancy(false);
             this.openable.Close().Forget();
+        }
+
+        private void PublishOccupancy(bool occupied)
+        {
+            var bus = TravisRFrench.ActionPlatformerRoguelite.Core.Signals.SignalBusAccess.Current;
+            bus?.Publish(new TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms.Doors.DoorOccupancySignal
+            {
+                Target = this,
+                Occupied = occupied,
+            });
         }
 
         private bool IsPlayer(Collider other)

@@ -33,6 +33,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms
             this.seal = new RoomEntranceSeal(bus);
         }
 
+        private void Update()
+        {
+            this.seal?.Tick();
+        }
+
         private void OnDisable()
         {
             this.seal?.Dispose();
