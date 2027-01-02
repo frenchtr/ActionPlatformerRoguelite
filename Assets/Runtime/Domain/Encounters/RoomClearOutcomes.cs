@@ -19,7 +19,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Encounters
                     return new RoomClearOutcome
                     {
                         Kind = RoomClearKind.CombatRoom,
-                        OfferingBeat = RoomClearOfferingBeat.None,
+                        OfferingBeat = RoomClearOfferingBeat.HordeHand,
                     };
 
                 case RoomClearKind.Elite:

@@ -81,6 +81,81 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
         }
 
         [Test]
+        public void EarnHand_Horde_WhenIdle_OpensImmediately()
+        {
+            var window = new FakeOfferingWindow();
+            var offerings = Create(window);
+
+            Assert.IsTrue(offerings.EarnHand(OfferingHandKind.Horde));
+            Assert.IsTrue(offerings.IsHandOpen);
+            Assert.AreEqual(0, offerings.PendingLevelUpCount);
+            Assert.AreEqual(1, window.ShowCount);
+            Assert.AreEqual(OfferingHandKind.Horde, window.LastShownKind);
+        }
+
+        [Test]
+        public void EarnHand_Horde_AfterLevelUp_OpensHordeAndLeavesLevelUpPending()
+        {
+            var window = new FakeOfferingWindow();
+            var offerings = Create(window);
+            offerings.EarnHand(OfferingHandKind.LevelUp);
+
+            Assert.IsTrue(offerings.EarnHand(OfferingHandKind.Horde));
+            Assert.IsTrue(offerings.IsHandOpen);
+            Assert.AreEqual(OfferingHandKind.Horde, window.LastShownKind);
+            Assert.AreEqual(1, offerings.PendingLevelUpCount);
+        }
+
+        [Test]
+        public void EarnHand_Horde_WhileLevelUpOpen_WaitsThenOpensOnClose()
+        {
+            var window = new FakeOfferingWindow();
+            var offerings = Create(window);
+            offerings.EarnHand(OfferingHandKind.LevelUp);
+            Assert.IsTrue(offerings.OpenNextLevelUp());
+
+            Assert.IsFalse(offerings.EarnHand(OfferingHandKind.Horde));
+            Assert.IsTrue(offerings.IsHandOpen);
+
+            window.CloseShownHand();
+            offerings.NotifyHandClosed();
+
+            Assert.IsTrue(offerings.IsHandOpen);
+            Assert.AreEqual(OfferingHandKind.Horde, window.LastShownKind);
+            Assert.AreEqual(0, offerings.PendingLevelUpCount);
+        }
+
+        [Test]
+        public void NotifyHandClosed_PrefersHordeOverLeftoverLevelUp()
+        {
+            var window = new FakeOfferingWindow();
+            var offerings = Create(window);
+            offerings.EarnHand(OfferingHandKind.LevelUp);
+            offerings.EarnHand(OfferingHandKind.LevelUp);
+            Assert.IsTrue(offerings.OpenNextLevelUp());
+            Assert.AreEqual(2, offerings.PendingLevelUpCount);
+            Assert.IsFalse(offerings.EarnHand(OfferingHandKind.Horde));
+
+            window.CloseShownHand();
+            offerings.NotifyHandClosed();
+
+            Assert.IsTrue(offerings.IsHandOpen);
+            Assert.AreEqual(OfferingHandKind.Horde, window.LastShownKind);
+            Assert.AreEqual(1, offerings.PendingLevelUpCount);
+        }
+
+        [Test]
+        public void EarnHand_Horde_WhenDrawFails_DropsTheHand()
+        {
+            var window = new FakeOfferingWindow { NextShowSucceeds = false };
+            var offerings = Create(window);
+
+            Assert.IsFalse(offerings.EarnHand(OfferingHandKind.Horde));
+            Assert.IsFalse(offerings.IsHandOpen);
+            Assert.AreEqual(0, offerings.PendingLevelUpCount);
+        }
+
+        [Test]
         public void EarnHand_Boss_WhileLevelUpOpen_WaitsThenOpensOnClose()
         {
             var window = new FakeOfferingWindow();

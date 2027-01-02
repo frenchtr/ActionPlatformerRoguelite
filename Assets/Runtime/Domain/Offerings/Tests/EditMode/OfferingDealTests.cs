@@ -17,6 +17,39 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
     public class OfferingDealTests
     {
         [Test]
+        public void HordeRecipe_DealsTwoCommonsAndAFeaturedCard()
+        {
+            var slots = OfferingRecipes.For(OfferingEncounter.Horde);
+            Assert.That(slots, Is.EqualTo(new[]
+            {
+                OfferingSlot.Common,
+                OfferingSlot.Common,
+                OfferingSlot.Featured,
+            }));
+
+            var firstCommon = new RankedBoon("common-a", BoonRarity.Common, 0, BuildTag.Health);
+            var secondCommon = new RankedBoon("common-b", BoonRarity.Common, 0, BuildTag.Mana);
+            var featured = new RankedBoon("featured", BoonRarity.Uncommon, 1, BuildTag.Health);
+            var dealt = OfferingDeal.Draw(
+                new List<OfferingChoice>
+                {
+                    OfferingChoice.FromBoon(firstCommon, 1),
+                    OfferingChoice.FromBoon(secondCommon, 1),
+                    OfferingChoice.FromBoon(featured, 1),
+                },
+                OfferingEncounter.Horde,
+                null,
+                null,
+                3,
+                new System.Random(4)).Choices;
+
+            Assert.That(dealt, Has.Count.EqualTo(3));
+            Assert.That(Contains(dealt, firstCommon), Is.True);
+            Assert.That(Contains(dealt, secondCommon), Is.True);
+            Assert.That(Contains(dealt, featured), Is.True);
+        }
+
+        [Test]
         public void FeaturedSlot_PrefersTheLeaningTag()
         {
             var mana = new RankedBoon("mana", BoonRarity.Rare, 4, BuildTag.Mana);
@@ -43,6 +76,74 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
                     new System.Random(seed)).Choices;
                 Assert.That(Contains(dealt, mana), Is.True, "seed " + seed);
                 Assert.That(Contains(dealt, health), Is.False, "seed " + seed);
+            }
+
+            Object.DestroyImmediate(firstHeal);
+            Object.DestroyImmediate(secondHeal);
+        }
+
+        [Test]
+        public void FeaturedSlot_PrefersANamedAbilityLean()
+        {
+            var skyfall = new RankedBoon("skyfall", BoonRarity.Rare, 4, BuildTag.Skyfall);
+            var weapon = new RankedBoon("weapon", BoonRarity.Rare, 4, BuildTag.Weapon);
+            var firstHeal = Heal("Mending");
+            var secondHeal = Heal("Second Wind");
+            var sympathy = new Sympathy(BuildTag.Skyfall);
+            var candidates = new List<OfferingChoice>
+            {
+                OfferingChoice.FromBoon(weapon, 1),
+                OfferingChoice.FromBoon(skyfall, 1),
+                OfferingChoice.FromHeal(firstHeal),
+                OfferingChoice.FromHeal(secondHeal),
+            };
+
+            for (var seed = 0; seed < 12; seed++)
+            {
+                var dealt = OfferingDeal.Draw(
+                    candidates,
+                    OfferingEncounter.Horde,
+                    sympathy,
+                    null,
+                    3,
+                    new System.Random(seed)).Choices;
+                Assert.That(Contains(dealt, skyfall), Is.True, "seed " + seed);
+                Assert.That(Contains(dealt, weapon), Is.False, "seed " + seed);
+            }
+
+            Object.DestroyImmediate(firstHeal);
+            Object.DestroyImmediate(secondHeal);
+        }
+
+        [Test]
+        public void FeaturedSlot_SkipsADroppedStatusTag()
+        {
+            var bleed = new RankedBoon("bleed", BoonRarity.Rare, 4, BuildTag.Bleed);
+            var weapon = new RankedBoon("weapon", BoonRarity.Rare, 4, BuildTag.Weapon);
+            var firstHeal = Heal("Mending");
+            var secondHeal = Heal("Second Wind");
+            var sympathy = new Sympathy(new[] { BuildTag.Bleed }, new[] { BuildTag.Weapon });
+            var mixed = new RankedBoon("mixed", BoonRarity.Rare, 4, BuildTag.Bleed, BuildTag.Weapon);
+            var candidates = new List<OfferingChoice>
+            {
+                OfferingChoice.FromBoon(mixed, 1),
+                OfferingChoice.FromBoon(bleed, 1),
+                OfferingChoice.FromBoon(weapon, 1),
+                OfferingChoice.FromHeal(firstHeal),
+                OfferingChoice.FromHeal(secondHeal),
+            };
+
+            for (var seed = 0; seed < 12; seed++)
+            {
+                var dealt = OfferingDeal.Draw(
+                    candidates,
+                    OfferingEncounter.Horde,
+                    sympathy,
+                    null,
+                    3,
+                    new System.Random(seed)).Choices;
+                Assert.That(Contains(dealt, bleed), Is.True, "seed " + seed);
+                Assert.That(Contains(dealt, mixed), Is.False, "seed " + seed);
             }
 
             Object.DestroyImmediate(firstHeal);
@@ -206,9 +307,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
         private sealed class Sympathy : IDraftSympathy
         {
             public Sympathy(params BuildTag[] lean)
+                : this(lean, System.Array.Empty<BuildTag>())
+            {
+            }
+
+            public Sympathy(BuildTag[] lean, BuildTag[] drop)
             {
                 this.LeanToward = lean;
-                this.Drop = System.Array.Empty<BuildTag>();
+                this.Drop = drop ?? System.Array.Empty<BuildTag>();
             }
 
             public bool IsArmed => true;

@@ -8,5 +8,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Encounters
         None = 0,
         EliteDraft = 1,
         BossReward = 2,
+        HordeHand = 3,
     }
 }

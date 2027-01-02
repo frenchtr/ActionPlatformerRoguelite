@@ -18,6 +18,7 @@ MonoBehaviour:
   isUnique: 0
   tags:
   - 3
+  - 1
   prerequisites: []
   maxStacks: 3
   rarity: 0

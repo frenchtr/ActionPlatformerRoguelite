@@ -13,24 +13,6 @@ MonoBehaviour:
   m_Name: Signature Ability Catalog
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Domain::TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities.SignatureAbilityCatalog
   entries:
-  - id: signature-pulse
-    displayName: Pulse
-    description: Blast nearby foes.
-    abilityPrefab: {fileID: 3557725944520020281, guid: 73c3ba105f609e3168c1b0ef5b738f49, type: 3}
-    icon: {fileID: 21300000, guid: a2921c0a00000001b2c3d4e5f6780101, type: 3}
-    stageTwoIcon: {fileID: 0}
-  - id: arc
-    displayName: Arc
-    description: Cut foes in front of you.
-    abilityPrefab: {fileID: 3557725944520020281, guid: a170000000000018a1b2c3d4e5f67818, type: 3}
-    icon: {fileID: 21300000, guid: a2921c0a00000002b2c3d4e5f6780102, type: 3}
-    stageTwoIcon: {fileID: 0}
-  - id: rolling-thunder
-    displayName: Rolling Thunder
-    description: Roll a line of strikes forward until it hits a wall.
-    abilityPrefab: {fileID: 8100000000000000001, guid: a17000000000001da1b2c3d4e5f6781d, type: 3}
-    icon: {fileID: 21300000, guid: a2921c0a00000003b2c3d4e5f6780103, type: 3}
-    stageTwoIcon: {fileID: 0}
   - id: skyfall
     displayName: Skyfall
     description: Leave the floor, pick a landing, plunge, and hold a superhero landing that blasts foes away.
@@ -43,15 +25,27 @@ MonoBehaviour:
     abilityPrefab: {fileID: 8200000000000000001, guid: b291000000000006a1b2c3d4e5f67806, type: 3}
     icon: {fileID: 21300000, guid: a2921c0a00000005b2c3d4e5f6780105, type: 3}
     stageTwoIcon: {fileID: 0}
-  - id: flickering-waltz
-    displayName: Flickering Waltz
-    description: Blink-strike a chain of on-screen foes, then return.
-    abilityPrefab: {fileID: 8200000000000000001, guid: 59520769de5eadd45b8166c2ab501995, type: 3}
-    icon: {fileID: 21300000, guid: a2921c0a00000006b2c3d4e5f6780106, type: 3}
-    stageTwoIcon: {fileID: 0}
   - id: shadowstep
     displayName: Shadowstep
     description: Cloak, then blink behind a marked foe and weapon-attack.
     abilityPrefab: {fileID: 5292000000000000001, guid: 5292a00000000008a1b2c3d4e5f67808, type: 3}
     icon: {fileID: 21300000, guid: 66824370b629b2049b468026b559dade, type: 3}
     stageTwoIcon: {fileID: 21300000, guid: a2921c0a00000008b2c3d4e5f6780108, type: 3}
+  - id: flickering-waltz
+    displayName: Flickering Waltz
+    description: Blink-strike a chain of on-screen foes, then return.
+    abilityPrefab: {fileID: 8200000000000000001, guid: 59520769de5eadd45b8166c2ab501995, type: 3}
+    icon: {fileID: 21300000, guid: a2921c0a00000006b2c3d4e5f6780106, type: 3}
+    stageTwoIcon: {fileID: 0}
+  - id: rolling-thunder
+    displayName: Rolling Thunder
+    description: Roll a line of strikes forward until it hits a wall.
+    abilityPrefab: {fileID: 8100000000000000001, guid: a17000000000001da1b2c3d4e5f6781d, type: 3}
+    icon: {fileID: 21300000, guid: a2921c0a00000003b2c3d4e5f6780103, type: 3}
+    stageTwoIcon: {fileID: 0}
+  - id: smite
+    displayName: Smite
+    description: Hold to infuse. Each tick reserves 1 mana. 25 reserved mana becomes 1 Stack. The next connecting Weapon hit dumps every Stack for 42 burst damage, plus 30 per extra Stack.
+    abilityPrefab: {fileID: 8329000000000000001, guid: a329000000000008a1b2c3d4e5f67808, type: 3}
+    icon: {fileID: 21300000, guid: 176ffa8e173413f439ab6bd9d2039dd6, type: 3}
+    stageTwoIcon: {fileID: 0}

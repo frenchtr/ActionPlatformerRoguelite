@@ -46,7 +46,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
     }
 
     /// <summary>
-    /// Every signature ability the Hub can list. Adding a prefab here is what makes it equippable.
+    /// Every Ability Home can list. Adding a prefab here is what makes it equippable.
     /// </summary>
     [CreateAssetMenu(
         fileName = "Signature Ability Catalog",
@@ -83,7 +83,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
         }
 
         /// <summary>
-        /// Known catalog ids pass through. Empty and unknown ids resolve to the signature pulse.
+        /// Known catalog ids pass through. Empty, unknown, and retired ids resolve to the default Loadout Ability.
         /// </summary>
         public string ResolveId(string abilityId)
         {
@@ -92,7 +92,22 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
                 return abilityId;
             }
 
-            return SignatureAbilityIds.Pulse;
+            if (this.TryGet(SignatureAbilityIds.Default, out _))
+            {
+                return SignatureAbilityIds.Default;
+            }
+
+            var entries = this.Entries;
+            for (var i = 0; i < entries.Count; i++)
+            {
+                var entry = entries[i];
+                if (entry != null && !string.IsNullOrEmpty(entry.Id))
+                {
+                    return entry.Id;
+                }
+            }
+
+            return SignatureAbilityIds.Default;
         }
     }
 }

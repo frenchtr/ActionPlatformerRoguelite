@@ -196,7 +196,7 @@ A rule that puts an Epic Boon the player passed twice into the Featured card of 
 
 ## Build Tag
 
-A tag on a Boon or Heal that marks its build direction, such as Bow or Dash. A Build Tag is not a Keyword.
+A tag on a Boon or Heal that marks its build direction, such as Bow, Dash, Skyfall, or Bleed. A Build Tag is not a Keyword.
 
 ## Draft Sympathy
 

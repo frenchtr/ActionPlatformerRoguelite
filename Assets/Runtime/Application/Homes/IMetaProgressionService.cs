@@ -33,12 +33,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Application.Homes
         void ClearOwnedUpgrades();
 
         /// <summary>
-        /// Equipped signature ability. Empty saves read back as <see cref="SignatureAbilityIds.Pulse"/>.
+        /// Equipped Ability. Empty, unknown, and retired saves read back as <see cref="SignatureAbilityIds.Default"/>.
         /// </summary>
         string EquippedSignatureAbilityId { get; }
 
         /// <summary>
-        /// Persists the equipped signature ability. An empty id is stored as the signature pulse.
+        /// Persists the equipped Ability. An empty or retired id is stored as the default Loadout Ability.
         /// Does not clear owned upgrades.
         /// </summary>
         void EquipSignatureAbility(string abilityId);

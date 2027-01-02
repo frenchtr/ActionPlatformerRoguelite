@@ -22,6 +22,10 @@ MonoBehaviour:
   - {fileID: 2000000003}
   - {fileID: 2000000004}
   requiresMetaUnlock: 0
+  tags:
+  - 5
+  leanToward: []
+  drop: []
   rule: 35
   rulePrimary: 25
   ruleSecondary: 1.5

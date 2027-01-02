@@ -218,7 +218,7 @@ Rules:
 
 - A Condition is named with a noun form that differs from its keyword. The Condition is **Bleeding**. The keyword is **Bleed**.
 - Bleeding deals Physical damage. Fire has a damage type. Bleed does not: it is a keyword the player can build along, and its damage is Physical.
-- **Keywords are not Build Tags.** `BuildTag` is an offering-side tag for Draft Sympathy (Health, Mana, Weapon, Bow, Ability, Guard, Dash, MovementSpeed). A keyword says what an effect carries. Use a separate field.
+- **Keywords are not Build Tags.** `BuildTag` is an offering-side tag for Draft Sympathy (Health, Mana, Weapon, Bow, Ability, Dash, Jump, Parry, Block, Skyfall, Bleed, and the other live build directions). A keyword says what an effect carries. Use a separate field. Bleed as a Build Tag still is not the Bleed Keyword.
 - The player can scale a damage type (Fire, Physical) and a keyword (Bleed) separately. One source can carry more than one.
 
 ### Keyword scaling lives on the effect

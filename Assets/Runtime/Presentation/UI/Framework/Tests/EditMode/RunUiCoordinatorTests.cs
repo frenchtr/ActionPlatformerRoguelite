@@ -109,6 +109,35 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Framework
         }
 
         [Test]
+        public void EarnHand_Horde_WhenIdle_OpensImmediately()
+        {
+            var harness = Harness.Create();
+            IOfferings offerings = harness.Coordinator;
+
+            Assert.IsTrue(offerings.EarnHand(OfferingHandKind.Horde));
+            Assert.IsTrue(offerings.IsHandOpen);
+            Assert.AreEqual(0, offerings.PendingLevelUpCount);
+            Assert.AreEqual(1, harness.Root.Controller.OverlayCount);
+
+            harness.Destroy();
+        }
+
+        [Test]
+        public void EarnHand_Horde_AfterLevelUp_LeavesTheLevelUpPending()
+        {
+            var harness = Harness.Create();
+            IOfferings offerings = harness.Coordinator;
+            offerings.EarnHand(OfferingHandKind.LevelUp);
+
+            Assert.IsTrue(offerings.EarnHand(OfferingHandKind.Horde));
+            Assert.IsTrue(offerings.IsHandOpen);
+            Assert.AreEqual(1, offerings.PendingLevelUpCount);
+            Assert.AreEqual(1, harness.Root.Controller.OverlayCount);
+
+            harness.Destroy();
+        }
+
+        [Test]
         public void EarnHand_Boss_WhileLevelUpOpen_WaitsThenOpensOnClose()
         {
             var harness = Harness.Create(withBossPool: true);

@@ -70,15 +70,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Boons
         }
 
         [Test]
-        public void Smite_BlessesTheNextWeaponHitOnlyWhenManaIsPaid()
+        public void Smite_NoLongerChangesAbilityOrWeaponHits()
         {
             var state = new BoonRuleState();
             state.Grant(BoonRuleId.Smite, 20f, 0f);
             state.BeginAbility(1f, new RecordingActions { Pay = true });
-            Assert.That(state.ModifyAbilityHit(30f, 1, 1f, 1f, null, false, new BoonActions()), Is.EqualTo(0f));
-            Assert.That(state.ModifyWeaponHit(Hit(10f), new RecordingActions { Pay = false }), Is.EqualTo(5f).Within(0.001f));
-            state.BeginAbility(1f, new BoonActions());
-            Assert.That(state.ModifyWeaponHit(Hit(10f), new RecordingActions { Pay = true }), Is.EqualTo(30f).Within(0.001f));
+            Assert.That(state.ModifyAbilityHit(30f, 1, 1f, 1f, null, false, new BoonActions()), Is.EqualTo(30f));
+            Assert.That(state.ModifyWeaponHit(Hit(10f), new RecordingActions { Pay = true }), Is.EqualTo(10f).Within(0.001f));
         }
 
         [Test]
@@ -455,6 +453,75 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Boons
         }
 
         [Test]
+        public void CrimsonBrand_LeavesTheWeaponHitUnscaled_ThenDetonates()
+        {
+            var state = new BoonRuleState();
+            state.Grant(BoonRuleId.CrimsonBrand, BoonRuleState.CrimsonBrandDelay, 1f);
+            var target = new FakeTarget(100f);
+            var query = Hit(10f);
+            query.Target = target;
+            var actions = new RecordingActions();
+
+            Assert.That(state.ModifyWeaponHit(query, actions), Is.EqualTo(10f).Within(0.001f));
+            Assert.That(actions.Damaged, Is.EqualTo(0f).Within(0.001f));
+
+            state.Tick(BoonRuleState.CrimsonBrandDelay - 0.05f, actions);
+            Assert.That(actions.Damaged, Is.EqualTo(0f).Within(0.001f));
+
+            state.Tick(0.06f, actions);
+            Assert.That(actions.Damaged, Is.EqualTo(10f).Within(0.001f));
+            Assert.That(actions.LastDamaged, Is.SameAs(target));
+        }
+
+        [Test]
+        public void SpellEcho_LeavesTheAbilityHitUnscaled_ThenEchoes()
+        {
+            var state = new BoonRuleState();
+            state.Grant(BoonRuleId.SpellEcho, BoonRuleState.SpellEchoDelay, 1f);
+            Assert.That(state.AffectsAbilities, Is.True);
+            var target = new FakeTarget(100f);
+            var actions = new RecordingActions();
+
+            Assert.That(
+                state.ModifyAbilityHit(12f, 1, 1f, 1f, target, false, actions),
+                Is.EqualTo(12f).Within(0.001f));
+            Assert.That(actions.Damaged, Is.EqualTo(0f).Within(0.001f));
+
+            state.Tick(BoonRuleState.SpellEchoDelay, actions);
+            Assert.That(actions.Damaged, Is.EqualTo(12f).Within(0.001f));
+            Assert.That(actions.LastDamaged, Is.SameAs(target));
+        }
+
+        [Test]
+        public void SpellEcho_EchoesAbilityWeaponStrikes_AndIgnoresPlainWeaponHits()
+        {
+            var state = new BoonRuleState();
+            state.Grant(BoonRuleId.SpellEcho, BoonRuleState.SpellEchoDelay, 1f);
+            var target = new FakeTarget(100f);
+            var actions = new RecordingActions();
+
+            var plain = Hit(10f);
+            plain.Target = target;
+            state.ModifyWeaponHit(plain, actions);
+            state.Tick(BoonRuleState.SpellEchoDelay, actions);
+            Assert.That(actions.Damaged, Is.EqualTo(0f).Within(0.001f));
+
+            var grapple = Hit(10f);
+            grapple.Target = target;
+            grapple.FromGrappleStrike = true;
+            state.ModifyWeaponHit(grapple, actions);
+            state.Tick(BoonRuleState.SpellEchoDelay, actions);
+            Assert.That(actions.Damaged, Is.EqualTo(10f).Within(0.001f));
+
+            var shadowstep = Hit(8f);
+            shadowstep.Target = target;
+            shadowstep.FromShadowstepStrike = true;
+            state.ModifyWeaponHit(shadowstep, actions);
+            state.Tick(BoonRuleState.SpellEchoDelay, actions);
+            Assert.That(actions.Damaged, Is.EqualTo(18f).Within(0.001f));
+        }
+
+        [Test]
         public void FullDraw_StopsBelowAFreeFullDamageTap()
         {
             var shot = new GameObject("shot").AddComponent<BowShot>();
@@ -533,6 +600,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Boons
         {
             public bool Pay = true;
             public float Healed;
+            public float Damaged;
+            public IHasHealth LastDamaged;
             public bool Sealed;
             public IHasHealth NextEnemy;
             public int Readied;
@@ -545,6 +614,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Boons
             public override void Heal(float amount)
             {
                 this.Healed += amount;
+            }
+
+            public override void Damage(IHasHealth target, float amount)
+            {
+                this.Damaged += amount;
+                this.LastDamaged = target;
             }
 
             public override void SealAbility()

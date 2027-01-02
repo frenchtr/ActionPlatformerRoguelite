@@ -101,5 +101,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
         DistantThunder = 93,
         Cloudburst = 94,
         Afterclap = 95,
+        CrimsonBrand = 96,
+        SpellEcho = 97,
     }
 }

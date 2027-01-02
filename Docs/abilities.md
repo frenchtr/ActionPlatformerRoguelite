@@ -7,7 +7,7 @@ Working rules for the player's equipped Ability. Use with [`core-gameplay-loop.m
 **Aim:** facing. Left or right chooses the side.  
 **Camera:** side-view. Ability movement stays on the XY play plane.
 
-These four verbs replace Pulse and Arc. Rolling Thunder stays in the catalog. Pulse and Arc leave the Loadout once the replacements are playable.
+These four verbs replace Pulse and Arc. Rolling Thunder stays in the catalog. Pulse and Arc have left the Loadout.
 
 Prototype source: throwaway branch `prototype/ability-verbs`. Production work starts from `main` and this page. Do not merge the prototype branch.
 
@@ -45,8 +45,11 @@ Shadowstep uses two icons: Stage 1 cloak, and Stage 2 strike. The HUD swaps them
 | Shadowstep | Cloak, then blink behind a marked foe and weapon-attack | Stage 1 charges; Stage 2 mana while cloaked |
 | Flickering Waltz | Blink-strike a chain of on-screen foes, then return | Charges |
 | Rolling Thunder | Roll a line of strikes forward until it hits a wall | Cooldown |
+| Smite | Hold to infuse the Weapon, then dump every Stack on the next connecting Weapon hit | Cooldown |
 
-Pulse and Arc are retired once Skyfall, Grapple, Shadowstep, and Flickering Waltz are in the catalog.
+Pulse and Arc are retired. The Loadout lists Skyfall, Grapple, Shadowstep, Flickering Waltz, Rolling Thunder, and Smite. A missing or unknown save id equips Skyfall.
+
+Smite is a hold-to-channel Ability. Design, starting values, and look-and-feel assets live in [`smite-ability.md`](./smite-ability.md).
 
 ---
 
