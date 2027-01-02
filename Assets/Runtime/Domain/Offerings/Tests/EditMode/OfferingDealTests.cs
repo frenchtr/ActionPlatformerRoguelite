@@ -17,6 +17,39 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
     public class OfferingDealTests
     {
         [Test]
+        public void HordeRecipe_DealsTwoCommonsAndAFeaturedCard()
+        {
+            var slots = OfferingRecipes.For(OfferingEncounter.Horde);
+            Assert.That(slots, Is.EqualTo(new[]
+            {
+                OfferingSlot.Common,
+                OfferingSlot.Common,
+                OfferingSlot.Featured,
+            }));
+
+            var firstCommon = new RankedBoon("common-a", BoonRarity.Common, 0, BuildTag.Health);
+            var secondCommon = new RankedBoon("common-b", BoonRarity.Common, 0, BuildTag.Mana);
+            var featured = new RankedBoon("featured", BoonRarity.Uncommon, 1, BuildTag.Health);
+            var dealt = OfferingDeal.Draw(
+                new List<OfferingChoice>
+                {
+                    OfferingChoice.FromBoon(firstCommon, 1),
+                    OfferingChoice.FromBoon(secondCommon, 1),
+                    OfferingChoice.FromBoon(featured, 1),
+                },
+                OfferingEncounter.Horde,
+                null,
+                null,
+                3,
+                new System.Random(4)).Choices;
+
+            Assert.That(dealt, Has.Count.EqualTo(3));
+            Assert.That(Contains(dealt, firstCommon), Is.True);
+            Assert.That(Contains(dealt, secondCommon), Is.True);
+            Assert.That(Contains(dealt, featured), Is.True);
+        }
+
+        [Test]
         public void FeaturedSlot_PrefersTheLeaningTag()
         {
             var mana = new RankedBoon("mana", BoonRarity.Rare, 4, BuildTag.Mana);

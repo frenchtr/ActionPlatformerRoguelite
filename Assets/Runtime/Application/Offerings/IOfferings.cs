@@ -11,15 +11,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Application.Offerings
         event Action PendingLevelUpCountChanged;
 
         /// <summary>
-        /// Unopened level-up Hands. Elite and Boss Hands are not counted.
+        /// Unopened level-up Hands. Horde, Elite, and Boss Hands are not counted.
         /// </summary>
         int PendingLevelUpCount { get; }
 
         bool IsHandOpen { get; }
 
         /// <summary>
-        /// Earns a Hand. Level-up Hands stay pending. Elite and Boss Hands open when idle.
-        /// Returns true when an Elite or Boss Hand opened immediately.
+        /// Earns a Hand. Level-up Hands stay pending. Horde, Elite, and Boss Hands open when idle.
+        /// Returns true when a Horde, Elite, or Boss Hand opened immediately.
         /// </summary>
         bool EarnHand(OfferingHandKind kind);
 
@@ -40,7 +40,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Application.Offerings
 
         /// <summary>
         /// UI reports that the Offering Window closed. Spends an open level-up Hand and
-        /// drains waiting Elite or Boss Hands.
+        /// drains waiting Horde, Elite, or Boss Hands.
         /// </summary>
         void NotifyHandClosed();
 

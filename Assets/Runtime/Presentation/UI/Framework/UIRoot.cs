@@ -224,6 +224,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.Framework
 
                         offering.PrepareEliteReward();
                         break;
+                    case OfferingHandKind.Horde:
+                    case OfferingHandKind.LevelUp:
+                        break;
                 }
             }
 
