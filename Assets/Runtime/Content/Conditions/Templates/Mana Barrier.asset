@@ -12,7 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7e200f9a3b8f41fea5a7bb7417d0da45, type: 3}
   m_Name: Mana Barrier
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Domain::TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions.ConditionTemplate
-  id: mana-barrier
   displayName: Mana Barrier
   description: Mana soaks incoming damage.
   polarity: 0
@@ -21,10 +20,14 @@ MonoBehaviour:
   duration: 0
   maxStacks: 1
   stackRefreshMode: 0
-  onAppliedEffects: []
-  onTickedEffects: []
-  onExpiredEffects: []
-  onDispelledEffects: []
-  onRemovedEffects: []
+  onAppliedEntries:
+  - effect: {fileID: 11400000, guid: a325d00131774a01b1eed1e9c0a32506, type: 2}
+    ratio: 1
+  onTickedEntries: []
+  onExpiredEntries: []
+  onDispelledEntries: []
+  onRemovedEntries:
+  - effect: {fileID: 11400000, guid: a325d00131774a01b1eed1e9c0a32507, type: 2}
+    ratio: 0
   persistsUntilRemoved: 1
-  incomingMitigation: 1
+  tickInterval: 1

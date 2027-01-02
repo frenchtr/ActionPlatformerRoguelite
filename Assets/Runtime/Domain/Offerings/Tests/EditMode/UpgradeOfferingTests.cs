@@ -26,11 +26,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
         [Test]
         public void WeaponDamageUpgrade_AddsToDamageBase()
         {
-            var offering = ScriptableObject.CreateInstance<WeaponDamageBoon>();
+            var offering = ScriptableObject.CreateInstance<BoonTemplate>();
             var modify = ScriptableObject.CreateInstance<ModifyStatEffectTemplate>();
-            SetField(modify, "statTarget", EffectStatTarget.WeaponDamage);
+            SetField(modify, "statTarget", EffectStatTarget.AttackPower);
             SetField(modify, "mode", ModifierStackingMode.Additive);
             SetField(modify, "value", 10f);
+            SetField(offering, "kind", BoonKind.WeaponUpgrade);
             SetField(offering, "effects", new EffectTemplate[] { modify });
             var damage = new Stat { Base = 20f };
             var host = new MultiHost().With<IWeaponLoadout>(new FakeWeaponLoadout(damage));
@@ -51,8 +52,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
         [Test]
         public void AbilityCooldownUpgrade_ReducesDuration_WithFloor()
         {
-            var offering = ScriptableObject.CreateInstance<AbilityCooldownBoon>();
-            SetField(offering, "amount", 0.5f);
+            var offering = ScriptableObject.CreateInstance<BoonTemplate>();
+            var cooldown = ScriptableObject.CreateInstance<ReduceAbilityCooldownEffectTemplate>();
+            SetField(offering, "kind", BoonKind.AbilityUpgrade);
+            SetField(cooldown, "amount", 0.5f);
+            SetField(offering, "effects", new EffectTemplate[] { cooldown });
             var loadout = new FakeAbilityLoadout(4f);
             var host = new MultiHost().With<IAbilityLoadout>(loadout);
 
@@ -60,10 +64,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
             offering.Apply(host);
             Assert.That(loadout.CooldownDuration, Is.EqualTo(3.5f));
 
-            SetField(offering, "amount", 10f);
+            SetField(cooldown, "amount", 10f);
             offering.Apply(host);
             Assert.That(loadout.CooldownDuration, Is.EqualTo(AbilityCasterModule.MinimumCooldownDuration));
             Assert.That(offering.Kind, Is.EqualTo(BoonKind.AbilityUpgrade));
+
+            Object.DestroyImmediate(cooldown);
         }
 
         [Test]

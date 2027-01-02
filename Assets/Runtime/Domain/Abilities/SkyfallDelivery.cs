@@ -184,6 +184,30 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
             set => this.impactRadius = Mathf.Max(0.05f, value);
         }
 
+        /// <summary>
+        /// Live impact radius. Authored <see cref="ImpactRadius"/> plus Ability Radius.
+        /// Ability Power does not change this value. Height stays authored.
+        /// </summary>
+        public float ResolvedImpactRadius
+        {
+            get
+            {
+                var scaling = AbilityScaling.Find(this);
+                if (scaling == null)
+                {
+                    return this.impactRadius;
+                }
+
+                var owner = this.context?.Owner ?? this.owner;
+                if (owner == null)
+                {
+                    owner = this.transform.root != null ? this.transform.root.gameObject : this.gameObject;
+                }
+
+                return scaling.ResolveRadius(owner, this.impactRadius);
+            }
+        }
+
         public float ImpactHeightOffset
         {
             get => this.impactHeightOffset;
@@ -406,7 +430,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
                 var aim = this.context.AimData;
                 aim.Origin = this.ImpactPosition;
                 aim.Direction = Vector3.right * this.facingSign;
-                aim.Radius = this.impactRadius;
+                aim.Radius = this.ResolvedImpactRadius;
                 this.context.AimData = aim;
                 this.context.Ability.ResolveTargets(this.context);
             }

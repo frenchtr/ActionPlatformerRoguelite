@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Effects;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Offerings;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Runs;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Runs.StartingWeapons;
@@ -6,7 +7,7 @@ using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
 {
-    public interface IBoon
+    public interface IBoon : IEffectSource
     {
         string Id { get; }
 

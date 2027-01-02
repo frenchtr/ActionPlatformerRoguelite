@@ -7,11 +7,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
     /// ScriptableObject factory for <see cref="IEffect"/> invocations.
     /// Each <see cref="Create"/> returns a new effect; the asset is never invoked itself.
     /// </summary>
-    public abstract class EffectTemplate : ScriptableObject, IEffectTemplate
+    public abstract class EffectTemplate : ScriptableObject, IEffectTemplate, IEffectSource
     {
-        public abstract IEffect Create(EffectSituation situation);
+        public abstract IEffect Create(EffectContext context);
 
-        public static void InvokeAll(IReadOnlyList<EffectTemplate> templates, EffectSituation situation)
+        public static void InvokeAll(IReadOnlyList<EffectTemplate> templates, EffectContext context)
         {
             if (templates == null || templates.Count == 0)
             {
@@ -26,7 +26,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
                     continue;
                 }
 
-                template.Create(situation)?.Invoke();
+                template.Create(context)?.Invoke();
             }
         }
     }

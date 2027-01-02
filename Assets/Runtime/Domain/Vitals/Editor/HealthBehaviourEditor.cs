@@ -142,7 +142,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Editor.Vitals
 
         private void OnTakeDamageClicked()
         {
-            this.boundHealth?.TakeDamage(null, this.amountField.value, null);
+            this.boundHealth?.TakeDamage(null, this.amountField.value, DamageType.None);
         }
 
         private void OnHealClicked()

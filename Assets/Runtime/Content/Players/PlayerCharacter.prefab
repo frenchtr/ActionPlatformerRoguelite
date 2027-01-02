@@ -773,6 +773,7 @@ GameObject:
   - component: {fileID: 9100000001}
   - component: {fileID: 9100000002}
   - component: {fileID: 9100000003}
+  - component: {fileID: 9100000006}
   - component: {fileID: 9100000004}
   - component: {fileID: 9100000005}
   - component: {fileID: 2187456390123456789}
@@ -788,6 +789,8 @@ GameObject:
   - component: {fileID: 1534102675829274459}
   - component: {fileID: 7818057738846741269}
   - component: {fileID: 3542230404236411865}
+  - component: {fileID: 3130000000000000313}
+  - component: {fileID: 9100000007}
   m_Layer: 0
   m_Name: PlayerCharacter
   m_TagString: Player
@@ -1397,6 +1400,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   drawHitboxGizmo: 1
+  damageType: {fileID: 0}
 --- !u!114 &7418293056184729301
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1606,6 +1610,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Domain::TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions.ConditionBank
   signalBus: {fileID: 11400000, guid: c96a6d90602823a428fda4f52769b95d, type: 2}
+  tickCadence: 1
 --- !u!114 &8844221100112233446
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1732,6 +1737,18 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Domain::TravisRFrench.ActionPlatformerRoguelite.Domain.Vitals.Sustain.SustainOnWeaponHitRelay
   signalBus: {fileID: 11400000, guid: c96a6d90602823a428fda4f52769b95d, type: 2}
+--- !u!114 &9100000006
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9203573358294875747}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 07639a1ce73c4982885e726bf779b5cc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Domain::TravisRFrench.ActionPlatformerRoguelite.Domain.Boons.ManaStrikeHitRelay
 --- !u!114 &9100000004
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2006,6 +2023,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5292a00000000012a1b2c3d4e5f67812, type: 3}
   m_Name: 
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Domain::TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions.InvisibilityHiding
+  invisibilityTemplate: {fileID: 11400000, guid: c2921a0b00000001c2d3e4f5a6b7c8d9, type: 2}
 --- !u!114 &1534102675829274459
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2019,10 +2037,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Domain::TravisRFrench.ActionPlatformerRoguelite.Domain.Boons.BoonRulesBehaviour
   signalBus: {fileID: 11400000, guid: c96a6d90602823a428fda4f52769b95d, type: 2}
-  bleed: {fileID: 0}
-  poison: {fileID: 0}
-  burn: {fileID: 0}
-  chill: {fileID: 0}
+  bleed: {fileID: 11400000, guid: 7a1c0e3173174a01b1eed1e9c0a1b007, type: 2}
+  poison: {fileID: 11400000, guid: 315a0e3173174a01b1eed1e9c0a10003, type: 2}
+  burn: {fileID: 11400000, guid: 315a0e3173174a01b1eed1e9c0a10004, type: 2}
+  chill: {fileID: 11400000, guid: 321a0e3173174a01b1eed1e9c0a10007, type: 2}
   deathMark: {fileID: 11400000, guid: 497c6de2d58fbb4c792cfab7e1fc569d, type: 2}
 --- !u!114 &7818057738846741269
 MonoBehaviour:
@@ -2048,6 +2066,35 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c0ffee00b00b0000000000000000b003, type: 3}
   m_Name: 
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Domain::TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities.AbilityRoomSeal
+--- !u!114 &3130000000000000313
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9203573358294875747}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 741363e5ed7b47c4af480a759a897d3c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Domain::TravisRFrench.ActionPlatformerRoguelite.Domain.Players.PlayerStatGraphBehaviour
+  abilityPowerBase: 55
+  abilityRadiusBase: 2.2
+  attackWeight: 1
+  abilityWeight: 0.5
+--- !u!114 &9100000007
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9203573358294875747}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5ddf592d2f9441e5a7159f0b55d8eb4a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Domain::TravisRFrench.ActionPlatformerRoguelite.Domain.Boons.FixedDamageRelicRelay
+  signalBus: {fileID: 11400000, guid: c96a6d90602823a428fda4f52769b95d, type: 2}
 --- !u!1001 &493609050635292676
 PrefabInstance:
   m_ObjectHideFlags: 0

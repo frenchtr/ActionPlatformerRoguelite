@@ -6,16 +6,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Content.Effects
     [CreateAssetMenu(
         fileName = "AddWeaponHitboxSizeEffect",
         menuName = "Action Platformer/Effects/Add Weapon Hitbox Size")]
-    public sealed class AddWeaponHitboxSizeEffectTemplate : EffectTemplate
+    public sealed class AddWeaponHitboxSizeEffectTemplate : ContentEffectTemplate
     {
         [SerializeField]
         private float amount = 0.1f;
 
         public float Amount => this.amount;
 
-        public override IEffect Create(EffectSituation situation)
+        public override IEffect Create(EffectContext context)
         {
-            return new AddWeaponHitboxSizeEffect(situation, this.amount);
+            return new AddWeaponHitboxSizeEffect(context, this.amount);
         }
     }
 }

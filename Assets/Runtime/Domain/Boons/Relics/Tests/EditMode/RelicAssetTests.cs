@@ -75,10 +75,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Boons.Relics
             var register = relic.Effects[0] as RegisterConditionOnKillEffectTemplate;
             Assert.That(register, Is.Not.Null);
             Assert.That(register.ConditionTemplate, Is.Not.Null);
-            Assert.That(register.ConditionTemplate.Id, Is.EqualTo("kill-momentum"));
+            Assert.That(register.ConditionTemplate.DisplayName, Is.EqualTo("Rampaging"));
             Assert.That(
                 AssetDatabase.GetAssetPath(register.ConditionTemplate),
-                Is.EqualTo("Assets/Runtime/Content/Conditions/Templates/Kill Momentum.asset"));
+                Is.EqualTo("Assets/Runtime/Content/Conditions/Templates/Rampaging.asset"));
         }
 
         [Test]
@@ -91,7 +91,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Boons.Relics
             Assert.That(relic.Effects[0], Is.InstanceOf<ConvertAbilityCostToHealthEffectTemplate>());
             var damage = relic.Effects[1] as ModifyStatEffectTemplate;
             Assert.That(damage, Is.Not.Null);
-            Assert.That(damage.StatTarget, Is.EqualTo(EffectStatTarget.AbilityDamage));
+            Assert.That(damage.StatTarget, Is.EqualTo(EffectStatTarget.AbilityPower));
             Assert.That(damage.Mode, Is.EqualTo(ModifierStackingMode.PercentAdditive));
             Assert.That(damage.Value, Is.EqualTo(1f).Within(0.001f));
             Assert.That(relic.Rule, Is.EqualTo(BoonRuleId.BloodPact));
@@ -103,9 +103,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Boons.Relics
             var relic = Load("Phantom Dash.asset");
             AssertIdentity(relic, "phantom-edge", false);
             Assert.That(relic.Effects.Count, Is.EqualTo(1));
-            var dash = relic.Effects[0] as EnableDashContactDamageEffectTemplate;
-            Assert.That(dash, Is.Not.Null);
-            Assert.That(dash.Damage, Is.EqualTo(25f).Within(0.001f));
+            var trigger = relic.Effects[0] as RegisterFixedDamageTriggerEffectTemplate;
+            Assert.That(trigger, Is.Not.Null);
+            Assert.That(trigger.Trigger, Is.EqualTo(FixedDamageTrigger.DashContact));
+            Assert.That(trigger.Magnitude, Is.EqualTo(25f).Within(0.001f));
+            Assert.That(trigger.CardValue, Is.EqualTo(25f).Within(0.001f));
         }
 
         [Test]
@@ -161,10 +163,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Boons.Relics
             var barrier = relic.Effects[0] as EnableManaBarrierEffectTemplate;
             Assert.That(barrier, Is.Not.Null);
             Assert.That(barrier.ConditionTemplate, Is.Not.Null);
-            Assert.That(barrier.ConditionTemplate.Id, Is.EqualTo("mana-barrier"));
+            Assert.That(barrier.ConditionTemplate.DisplayName, Is.EqualTo("Mana Barrier"));
             Assert.That(
                 AssetDatabase.GetAssetPath(barrier.ConditionTemplate),
                 Is.EqualTo("Assets/Runtime/Content/Conditions/Templates/Mana Barrier.asset"));
+            Assert.That(barrier.ConditionTemplate.OnAppliedEntries.Length, Is.EqualTo(1));
+            Assert.That(
+                barrier.ConditionTemplate.OnAppliedEntries[0].Effect,
+                Is.InstanceOf<DamageMitigatorEffectTemplate>());
         }
 
         private static void AssertPoolContains(RelicBoonProvider provider, string displayName)
@@ -212,7 +218,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Boons.Relics
             Assert.That(relic.Effects.Count, Is.EqualTo(1));
             var modify = relic.Effects[0] as ModifyStatEffectTemplate;
             Assert.That(modify, Is.Not.Null);
-            Assert.That(modify.StatTarget, Is.EqualTo(EffectStatTarget.WeaponDamage));
+            Assert.That(modify.StatTarget, Is.EqualTo(EffectStatTarget.AttackPower));
             Assert.That(modify.Mode, Is.EqualTo(ModifierStackingMode.Additive));
             Assert.That(modify.Value, Is.EqualTo(amount).Within(0.001f));
         }

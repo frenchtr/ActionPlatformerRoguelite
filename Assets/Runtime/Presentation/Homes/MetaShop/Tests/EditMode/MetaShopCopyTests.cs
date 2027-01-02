@@ -103,7 +103,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Homes.MetaShop
             Assert.That(
                 MetaShopCopy.Describe(upgrade),
                 Is.EqualTo(
-                    upgrade.Description.Trim() + "\n" + relic.Description.Trim()));
+                    upgrade.Description.Trim() + "\nAbility cooldown is 0.2 seconds shorter."));
             Assert.That(MetaShopCopy.Describe(upgrade), Does.Contain("Ability cooldown is 0.2 seconds shorter."));
         }
 

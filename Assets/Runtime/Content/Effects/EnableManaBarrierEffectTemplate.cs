@@ -7,40 +7,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Content.Effects
     [CreateAssetMenu(
         fileName = "EnableManaBarrierEffect",
         menuName = "Action Platformer/Effects/Enable Mana Barrier")]
-    public sealed class EnableManaBarrierEffectTemplate : EffectTemplate
+    public sealed class EnableManaBarrierEffectTemplate : ContentEffectTemplate
     {
         [SerializeField]
         private ConditionTemplate conditionTemplate;
 
-        private ConditionTemplate runtimeTemplate;
-
         public ConditionTemplate ConditionTemplate => this.conditionTemplate;
 
-        public override IEffect Create(EffectSituation situation)
+        public override IEffect Create(EffectContext context)
         {
-            return new EnableManaBarrierEffect(situation, this.ResolveCondition());
-        }
-
-        private ConditionTemplate ResolveCondition()
-        {
-            if (this.conditionTemplate != null)
-            {
-                return this.conditionTemplate;
-            }
-
-            if (this.runtimeTemplate == null)
-            {
-                this.runtimeTemplate = ConditionTemplate.CreateRuntime(
-                    "mana-barrier",
-                    "Mana Barrier",
-                    0f,
-                    1,
-                    true,
-                    ConditionIncomingMitigation.SpendManaBeforeHealth,
-                    description: "Mana soaks incoming damage.");
-            }
-
-            return this.runtimeTemplate;
+            return new EnableManaBarrierEffect(context, this.conditionTemplate);
         }
     }
 }

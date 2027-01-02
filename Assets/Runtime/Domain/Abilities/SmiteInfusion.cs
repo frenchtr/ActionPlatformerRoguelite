@@ -77,7 +77,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
             }
 
             this.reservedMana = 0f;
-            bank.Apply(this.stackTemplate, owner);
+            bank.Apply(this.stackTemplate, owner, owner);
             var stacks = SmiteRules.CountStacks(owner);
             this.FindFeedback(owner)?.PlayStackLock(stacks);
             this.NotifyCharging(owner, refunded: false, interrupted: false);

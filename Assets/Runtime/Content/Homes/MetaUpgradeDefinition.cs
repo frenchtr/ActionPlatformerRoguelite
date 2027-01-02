@@ -11,7 +11,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Content.Homes
     [CreateAssetMenu(
         fileName = "MetaUpgrade",
         menuName = "Action Platformer/Meta Progression/Upgrade")]
-    public sealed class MetaUpgradeDefinition : ScriptableObject
+    public sealed class MetaUpgradeDefinition : ScriptableObject, IEffectSource
     {
         [SerializeField]
         private string id;

@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Core.Signals;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Effects;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Vitals;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Vitals.Mana;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Weapons;
@@ -8,7 +9,7 @@ using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Vitals.Sustain
 {
-    public sealed class SustainOnWeaponHitRelay : MonoBehaviour, ISustainOnWeaponHitRelay, IHealingSource, IManaRestoreSource
+    public sealed class SustainOnWeaponHitRelay : MonoBehaviour, ISustainOnWeaponHitRelay, IHealingSource, IManaRestoreSource, IEffectSource
     {
         [SerializeField]
         private ScriptableSignalBus signalBus;

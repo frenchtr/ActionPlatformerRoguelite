@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities;
 using TravisRFrench.ActionPlatformerRoguelite.Presentation.Abilities;
+using TravisRFrench.ActionPlatformerRoguelite.Presentation.Boons;
 using TravisRFrench.ActionPlatformerRoguelite.Application.Homes;
 using TravisRFrench.ActionPlatformerRoguelite.Content.Homes;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Homes;
@@ -58,13 +59,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Homes.SignatureAb
                     continue;
                 }
 
+                var context = Content.Boons.CardTextContext.FromHost(null, 1);
                 rows.Add(new SignatureAbilityRowPresentation
                 {
                     Id = entry.Id,
                     Title = entry.DisplayName,
-                    Description = entry.Description,
+                    Description = CardTooltipBuilder.ForAbility(entry, this.catalog, context),
                     Icon = entry.Icon,
                     IsEquipped = string.Equals(entry.Id, equippedId, StringComparison.Ordinal),
+                    Tooltip = CardTooltipBuilder.AbilityBreakdown(entry, this.catalog, context),
                 });
             }
 

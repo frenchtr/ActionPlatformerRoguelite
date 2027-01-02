@@ -6,16 +6,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Content.Effects
     [CreateAssetMenu(
         fileName = "ReduceAttackRecoveryEffect",
         menuName = "Action Platformer/Effects/Reduce Attack Recovery")]
-    public sealed class ReduceAttackRecoveryEffectTemplate : EffectTemplate
+    public sealed class ReduceAttackRecoveryEffectTemplate : ContentEffectTemplate
     {
         [SerializeField]
         private float amount = 0.05f;
 
         public float Amount => this.amount;
 
-        public override IEffect Create(EffectSituation situation)
+        public override IEffect Create(EffectContext context)
         {
-            return new ReduceAttackRecoveryEffect(situation, this.amount);
+            return new ReduceAttackRecoveryEffect(context, this.amount);
         }
     }
 }

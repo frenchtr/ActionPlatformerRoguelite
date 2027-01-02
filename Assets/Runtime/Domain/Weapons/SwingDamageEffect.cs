@@ -2,6 +2,7 @@ using TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Boons;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Combat;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Effects;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Vitals;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Combat.MeleeDefense;
 using UnityEngine;
@@ -20,6 +21,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Weapons
         [SerializeField]
         private float riposteDamageMultiplier = RiposteDamage.DefaultMultiplier;
 
+        [SerializeField]
+        [Tooltip("Damage type asset. Empty uses DamageType.None.")]
+        private DamageType damageType;
+
         public float Damage
         {
             get => this.damage;
@@ -32,6 +37,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Weapons
             set => this.riposteDamageMultiplier = Mathf.Max(0f, value);
         }
 
+        public IDamageType Type
+        {
+            get => this.damageType != null ? this.damageType : DamageType.None;
+            set => this.damageType = value as DamageType;
+        }
+
         /// <summary>
         /// Added on top of <see cref="Damage"/> for one heavy cast. Zero on a light swing.
         /// </summary>
@@ -42,21 +53,27 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Weapons
 
         private float grappleDamageMultiplier = 1f;
         private float grappleStunDuration;
+        private ConditionTemplate grappleStunned;
 
         /// <summary>
         /// Doubles the next connecting swing damage and stuns each target it hits.
         /// The bonus is spent when the swing applies.
         /// </summary>
-        public void ArmGrappleStrike(float damageMultiplier, float stunDuration)
+        public void ArmGrappleStrike(
+            float damageMultiplier,
+            float stunDuration,
+            ConditionTemplate stunned)
         {
             this.grappleDamageMultiplier = Mathf.Max(1f, damageMultiplier);
             this.grappleStunDuration = Mathf.Max(0f, stunDuration);
+            this.grappleStunned = stunned;
         }
 
         public void ClearGrappleStrike()
         {
             this.grappleDamageMultiplier = 1f;
             this.grappleStunDuration = 0f;
+            this.grappleStunned = null;
         }
 
         public void Apply(AbilityContext context)
@@ -76,6 +93,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Weapons
             var feedback = this.GetComponent<SwingFeedback>();
             var grappleMultiplier = this.grappleDamageMultiplier;
             var grappleStun = this.grappleStunDuration;
+            var grappleStunnedTemplate = this.grappleStunned;
             for (var i = 0; i < context.Targets.Count; i++)
             {
                 var target = context.Targets[i];
@@ -106,10 +124,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Weapons
                 }
 
                 amount *= grappleMultiplier;
-                target.Health.TakeDamage(source, amount, null);
+                target.Health.TakeDamage(source, amount, this.Type);
                 if (grappleStun > 0f && target is Component targetComponent)
                 {
-                    StunMark.Arm(targetComponent.gameObject, grappleStun);
+                    StunEffect.Apply(
+                        targetComponent.gameObject,
+                        grappleStunnedTemplate,
+                        source,
+                        context.Owner,
+                        grappleStun);
                 }
 
                 feedback?.OnHit(wasRiposte);

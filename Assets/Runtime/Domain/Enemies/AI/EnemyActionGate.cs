@@ -23,8 +23,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Enemies.AI
                 return true;
             }
 
-            var stun = enemy.GetComponentInParent<StunMark>();
-            return stun != null && stun.IsStunned;
+            return ConditionAilments.IsStunned(enemy);
         }
     }
 }

@@ -4,14 +4,18 @@ using UnityEngine;
 namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
 {
     /// <summary>
-    /// Applies the persistent mana-barrier condition and arms it to spend mana until removed.
+    /// Applies the Mana Barrier Condition asset. Rank reaches the mitigator as Condition Magnitude.
+    /// A missing template does nothing and logs one editor error.
     /// </summary>
     public sealed class EnableManaBarrierEffect : Effect
     {
+        public const string MissingTemplateError =
+            "Enable Mana Barrier requires a Mana Barrier Condition template asset.";
+
         private readonly ConditionTemplate conditionTemplate;
 
-        public EnableManaBarrierEffect(EffectSituation situation, ConditionTemplate conditionTemplate)
-            : base(situation)
+        public EnableManaBarrierEffect(EffectContext context, ConditionTemplate conditionTemplate)
+            : base(context)
         {
             this.conditionTemplate = conditionTemplate;
         }
@@ -20,42 +24,35 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
         {
             if (this.conditionTemplate == null)
             {
+                Debug.LogError(MissingTemplateError);
                 return;
             }
 
-            var bank = this.Situation.Host.ConditionBank;
+            var bank = this.Host.ConditionBank;
             if (bank == null)
             {
                 return;
             }
 
-            var ratio = this.Situation.HasRankValue ? this.Situation.RankValue : 0.5f;
-            var templateId = this.conditionTemplate.Id;
+            var magnitude = this.Context.Magnitude;
             var conditions = bank.Conditions;
             for (var i = 0; i < conditions.Count; i++)
             {
                 if (conditions[i] is Condition existing
-                    && existing.TemplateId == templateId)
+                    && ReferenceEquals(existing.Template, this.conditionTemplate))
                 {
-                    existing.ArmSpendManaUntilRemoved();
-                    existing.SetAbsorptionRatio(ratio);
+                    existing.Magnitude = magnitude;
+                    existing.Apply(new ConditionContext(bank));
                     return;
                 }
             }
 
-            var source = bank is Component component ? component.gameObject : null;
-            var before = bank.Conditions.Count;
-            bank.Apply(this.conditionTemplate, source);
-
-            conditions = bank.Conditions;
-            for (var i = before; i < conditions.Count; i++)
-            {
-                if (conditions[i] is Condition condition)
-                {
-                    condition.ArmSpendManaUntilRemoved();
-                    condition.SetAbsorptionRatio(ratio);
-                }
-            }
+            var originator = bank is Component component ? component.gameObject : null;
+            bank.Apply(
+                this.conditionTemplate,
+                this.Source,
+                originator,
+                magnitude);
         }
     }
 }

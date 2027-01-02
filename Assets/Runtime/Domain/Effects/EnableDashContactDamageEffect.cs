@@ -6,15 +6,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
     {
         private readonly float damage;
 
-        public EnableDashContactDamageEffect(EffectSituation situation, float damage)
-            : base(situation)
+        public EnableDashContactDamageEffect(EffectContext context, float damage)
+            : base(context)
         {
             this.damage = damage;
         }
 
         protected override void InvokeEffect()
         {
-            var dashContact = this.Situation.Host.DashContactDamage;
+            var dashContact = this.Host.DashContactDamage;
             dashContact?.Enable(this.damage);
         }
     }

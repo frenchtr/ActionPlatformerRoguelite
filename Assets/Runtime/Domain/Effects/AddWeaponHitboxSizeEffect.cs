@@ -6,15 +6,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
     {
         private readonly float amount;
 
-        public AddWeaponHitboxSizeEffect(EffectSituation situation, float amount)
-            : base(situation)
+        public AddWeaponHitboxSizeEffect(EffectContext context, float amount)
+            : base(context)
         {
             this.amount = amount;
         }
 
         protected override void InvokeEffect()
         {
-            var loadout = this.Situation.Host.WeaponLoadout;
+            var loadout = this.Host.WeaponLoadout;
             loadout?.AddHitboxSize(this.amount);
         }
     }

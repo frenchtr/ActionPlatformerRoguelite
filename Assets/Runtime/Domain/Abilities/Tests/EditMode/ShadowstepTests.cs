@@ -75,7 +75,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
 
             Assert.That(rig.Cost.IsCloaked, Is.True);
             Assert.That(rig.Delivery.IsCloaked, Is.True);
-            Assert.That(rig.Bank.CountByTemplateId(InvisibilityIds.TemplateId), Is.EqualTo(1));
+            Assert.That(rig.Bank.Count(rig.Cost.InvisibilityTemplate), Is.EqualTo(1));
             Assert.That(rig.Hiding.IsHiddenFromEnemies, Is.True);
             Assert.That(rig.Cost.StageIndex, Is.EqualTo(ShadowstepStages.Strike));
             Assert.That(rig.Charges.Charges, Is.EqualTo(MaxCharges - 1));
@@ -113,7 +113,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             Assert.That(rig.Cost.IsCloaked, Is.True);
             Assert.That(rig.Cost.StageIndex, Is.EqualTo(ShadowstepStages.Strike));
             Assert.That(rig.Charges.Charges, Is.EqualTo(MaxCharges - 1));
-            Assert.That(rig.Bank.CountByTemplateId(InvisibilityIds.TemplateId), Is.EqualTo(1));
+            Assert.That(rig.Bank.Count(rig.Cost.InvisibilityTemplate), Is.EqualTo(1));
             Assert.That(rig.Hiding.IsHiddenFromEnemies, Is.True);
         }
 
@@ -310,14 +310,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             Assert.That(rig.Ability.TryCast(), Is.True);
             Assert.That(enemy.Health.IsDead, Is.False);
             Assert.That(rig.Charges.Charges, Is.EqualTo(MaxCharges - 1));
-            Assert.That(rig.Bank.CountByTemplateId(KillCreditIds.TemplateId), Is.EqualTo(1));
+            Assert.That(CountNamed(rig.Bank, "Kill Credit"), Is.EqualTo(1));
 
             enemy.Health.TakeDamage(null, 100f, null);
             rig.Ability.Tick(0.01f);
 
             Assert.That(enemy.Health.IsDead, Is.True);
             Assert.That(rig.Charges.Charges, Is.EqualTo(MaxCharges));
-            Assert.That(rig.Bank.CountByTemplateId(KillCreditIds.TemplateId), Is.EqualTo(0));
+            Assert.That(CountNamed(rig.Bank, "Kill Credit"), Is.EqualTo(0));
         }
 
         [Test]
@@ -346,7 +346,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             var template = AssetDatabase.LoadAssetAtPath<ConditionTemplate>(
                 "Assets/Runtime/Content/Conditions/Templates/Kill Credit.asset");
             Assert.That(template, Is.Not.Null);
-            Assert.That(template.Id, Is.EqualTo(KillCreditIds.TemplateId));
+            Assert.That(template.DisplayName, Is.EqualTo("Kill Credit"));
             Assert.That(template.DisplayName, Is.EqualTo("Kill Credit"));
             Assert.That(template.Hidden, Is.True);
             Assert.That(template.Duration, Is.EqualTo(KillCreditWindow.DefaultDuration).Within(0.001f));
@@ -367,7 +367,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
 
             Assert.That(enemy.Health.IsDead, Is.True);
             Assert.That(rig.Cost.IsCloaked, Is.False);
-            Assert.That(rig.Bank.CountByTemplateId(InvisibilityIds.TemplateId), Is.EqualTo(0));
+            Assert.That(rig.Bank.Count(rig.Cost.InvisibilityTemplate), Is.EqualTo(0));
             Assert.That(rig.Cost.StageIndex, Is.EqualTo(ShadowstepStages.Cloak));
             Assert.That(rig.Charges.Charges, Is.EqualTo(MaxCharges));
             Assert.That(rig.Ability.TryCast(), Is.True);
@@ -432,7 +432,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             Assert.That(rig.Ability.TryCast(), Is.True);
 
             Assert.That(rig.Cost.IsCloaked, Is.False);
-            Assert.That(rig.Bank.CountByTemplateId(InvisibilityIds.TemplateId), Is.EqualTo(0));
+            Assert.That(rig.Bank.Count(rig.Cost.InvisibilityTemplate), Is.EqualTo(0));
             Assert.That(rig.Cost.StageIndex, Is.EqualTo(ShadowstepStages.Cloak));
             Assert.That(rig.Charges.Charges, Is.EqualTo(MaxCharges - 1));
             Assert.That(rig.Ability.TryCast(), Is.True);
@@ -489,7 +489,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
 
             Assert.That(rig.Cost.IsCloaked, Is.True);
             Assert.That(rig.Cost.StageIndex, Is.EqualTo(ShadowstepStages.Strike));
-            Assert.That(rig.Bank.CountByTemplateId(InvisibilityIds.TemplateId), Is.EqualTo(1));
+            Assert.That(rig.Bank.Count(rig.Cost.InvisibilityTemplate), Is.EqualTo(1));
             Assert.That(rig.Hiding.IsHiddenFromEnemies, Is.True);
         }
 
@@ -582,8 +582,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
                 entry.AbilityPrefab.GetComponent<ShadowstepStageCost>().InvisibilityTemplate,
                 Is.Not.Null);
             Assert.That(
-                entry.AbilityPrefab.GetComponent<ShadowstepStageCost>().InvisibilityTemplate.Id,
-                Is.EqualTo(InvisibilityIds.TemplateId));
+                entry.AbilityPrefab.GetComponent<ShadowstepStageCost>().InvisibilityTemplate.DisplayName,
+                Is.EqualTo("Invisibility"));
         }
 
         [Test]
@@ -591,14 +591,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
         {
             var rig = this.CreateRig(1);
 
-            Assert.That(rig.Bank.CountByTemplateId(InvisibilityIds.TemplateId), Is.EqualTo(0));
+            Assert.That(rig.Bank.Count(rig.Cost.InvisibilityTemplate), Is.EqualTo(0));
             Assert.That(rig.Ability.TryCast(), Is.True);
-            Assert.That(rig.Bank.CountByTemplateId(InvisibilityIds.TemplateId), Is.EqualTo(1));
+            Assert.That(rig.Bank.Count(rig.Cost.InvisibilityTemplate), Is.EqualTo(1));
             Assert.That(rig.Hiding.IsHiddenFromEnemies, Is.True);
 
             rig.Cost.BreakCloak();
 
-            Assert.That(rig.Bank.CountByTemplateId(InvisibilityIds.TemplateId), Is.EqualTo(0));
+            Assert.That(rig.Bank.Count(rig.Cost.InvisibilityTemplate), Is.EqualTo(0));
             Assert.That(rig.Hiding.IsHiddenFromEnemies, Is.False);
         }
 
@@ -608,7 +608,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             var template = AssetDatabase.LoadAssetAtPath<ConditionTemplate>(
                 "Assets/Runtime/Content/Conditions/Templates/Invisibility.asset");
             Assert.That(template, Is.Not.Null);
-            Assert.That(template.Id, Is.EqualTo(InvisibilityIds.TemplateId));
+            Assert.That(template.DisplayName, Is.EqualTo("Invisibility"));
             Assert.That(template.DisplayName, Is.EqualTo("Invisibility"));
             Assert.That(template.PersistsUntilRemoved, Is.True);
             Assert.That(template.Hidden, Is.False);
@@ -655,12 +655,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             SetField(bank, "signalBus", this.bus);
             var hiding = owner.AddComponent<InvisibilityHiding>();
             var invisibility = ConditionTemplate.CreateRuntime(
-                InvisibilityIds.TemplateId,
                 "Invisibility",
                 0f,
                 1,
-                true,
-                ConditionIncomingMitigation.None);
+                true);
+            SetField(hiding, "invisibilityTemplate", invisibility);
             this.templates.Add(invisibility);
 
             var manaBehaviour = owner.AddComponent<ManaBehaviour>();
@@ -758,6 +757,22 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             target.GetType()
                 .GetMethod(methodName, BindingFlags.Instance | BindingFlags.NonPublic)
                 ?.Invoke(target, null);
+        }
+
+        private static int CountNamed(ConditionBank bank, string displayName)
+        {
+            var count = 0;
+            var conditions = bank.Conditions;
+            for (var i = 0; i < conditions.Count; i++)
+            {
+                var template = conditions[i]?.Template;
+                if (template != null && template.DisplayName == displayName)
+                {
+                    count++;
+                }
+            }
+
+            return count;
         }
 
         private sealed class Rig

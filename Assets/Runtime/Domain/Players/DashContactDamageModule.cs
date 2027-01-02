@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Boons;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Combat;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Effects;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Vitals;
 using UnityEngine;
 
@@ -10,7 +11,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Players
     /// When enabled by a relic, deals contact damage once per target per dash.
     /// Pass-through and exit clearance are baseline <see cref="DashModule"/> behavior.
     /// </summary>
-    public class DashContactDamageModule : CharacterModule, IDashContactDamage, IDamageSource
+    public class DashContactDamageModule : CharacterModule, IDashContactDamage, IDamageSource, IEffectSource
     {
         private static readonly Collider[] HitBuffer = new Collider[16];
 
@@ -25,6 +26,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Players
 
         [SerializeField]
         private bool drawHitboxGizmo = true;
+
+        [SerializeField]
+        [Tooltip("Damage type asset. Empty uses DamageType.None.")]
+        private DamageType damageType;
 
         private DashModule dash;
         private IHasHealth selfHealth;
@@ -41,6 +46,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Players
         public bool IsEnabled => this.isEnabled;
 
         public float Damage => this.damage;
+
+        public IDamageType Type
+        {
+            get => this.damageType != null ? this.damageType : DamageType.None;
+            set => this.damageType = value as DamageType;
+        }
 
         private void Awake()
         {
@@ -94,8 +105,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Players
 
             var rules = this.GetComponent<BoonRulesBehaviour>();
             var bonus = rules != null ? rules.DashContactBonus : 0f;
+            var relay = this.GetComponent<IFixedDamageRelicRelay>();
             if (!isDashing || (rules != null && rules.SuppressDashDamage))
             {
+                return;
+            }
+
+            if (relay != null && relay.HasDashDamage)
+            {
+                this.ApplyHits(0f, relay);
                 return;
             }
 
@@ -104,10 +122,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Players
                 return;
             }
 
-            this.ApplyHits(bonus);
+            this.ApplyHits(bonus, null);
         }
 
-        private void ApplyHits(float bonus)
+        private void ApplyHits(float bonus, IFixedDamageRelicRelay relay)
         {
             var center = this.transform.TransformPoint(this.hitboxOffset);
             var halfExtents = this.hitboxSize * 0.5f;
@@ -137,8 +155,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Players
                     continue;
                 }
 
+                if (relay != null && relay.TryApplyDashHit(target, this))
+                {
+                    continue;
+                }
+
                 var amount = BackstabDamage.Resolve(this, target, (this.isEnabled ? this.damage : 0f) + bonus);
-                target.Health.TakeDamage(this, amount, null);
+                target.Health.TakeDamage(this, amount, this.Type);
             }
         }
 

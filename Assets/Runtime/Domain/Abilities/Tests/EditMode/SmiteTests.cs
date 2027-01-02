@@ -355,12 +355,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
         private ConditionTemplate CreateStackTemplate()
         {
             var template = ConditionTemplate.CreateRuntime(
-                SmiteIds.ConditionId,
                 SmiteIds.ConditionName,
                 duration: 0f,
                 maxStacks: 9999,
-                persistsUntilRemoved: true,
-                incomingMitigation: ConditionIncomingMitigation.None);
+                persistsUntilRemoved: true);
             this.templates.Add(template);
             return template;
         }

@@ -15,5 +15,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Shops.ShopMenu
         public bool IsSold { get; init; }
 
         public bool CanAfford { get; init; }
+
+        public string Tooltip { get; init; }
     }
 }

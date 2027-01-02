@@ -36,11 +36,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
             }
 
             var origin = context.Owner.transform.position + (Vector3.up * this.heightOffset);
+            var radius = this.radius;
+            var scaling = AbilityScaling.Find(this);
+            if (scaling != null)
+            {
+                radius = scaling.ResolveRadius(context.Owner, this.radius);
+            }
+
             context.AimData = new AimData
             {
                 Origin = origin,
                 Direction = context.Owner.transform.forward,
-                Radius = this.radius,
+                Radius = radius,
                 LockedTarget = null,
             };
         }

@@ -77,15 +77,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Boons
             return heal;
         }
 
-        private StatUpgradeBoon Stat(string assetName, float amount)
+        private BoonTemplate Stat(string assetName, float amount)
         {
             var effect = this.Track(ScriptableObject.CreateInstance<ModifyStatEffectTemplate>());
             Set(effect, "statTarget", EffectStatTarget.MaximumHealth);
             Set(effect, "mode", ModifierStackingMode.Additive);
             Set(effect, "value", amount);
-            var boon = this.Track(ScriptableObject.CreateInstance<StatUpgradeBoon>());
+            var boon = this.Track(ScriptableObject.CreateInstance<BoonTemplate>());
             boon.name = assetName;
-            Set(boon, "displayName", assetName);
             Set(boon, "effects", new EffectTemplate[] { effect });
             return boon;
         }

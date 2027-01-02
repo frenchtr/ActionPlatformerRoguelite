@@ -25,6 +25,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
             parts.Relics?.Clear();
             parts.Rules?.Clear();
             parts.Stacks?.Clear();
+            parts.Instances?.Clear();
             parts.TakenBoons?.Clear();
             parts.TakenHeals?.Clear();
             parts.Conditions?.Clear();
@@ -32,6 +33,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
             parts.ConditionOnKill?.Clear();
             parts.SustainOnKill?.Clear();
             parts.SustainOnHit?.Clear();
+            parts.ManaStrikeHit?.Clear();
+            parts.FixedDamage?.Clear();
             parts.RewardScalars?.Reset();
             parts.VitalRegen?.ResetTuning();
             parts.DamageReduction?.ResetTuning();

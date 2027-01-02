@@ -27,7 +27,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Effects
             SetField(heal, "amount", 25f);
             var effects = new EffectTemplate[] { modify, heal };
 
-            new EffectsGrants().Apply(effects, EffectHosts.ForRunHost(host), source);
+            new EffectsGrants().Apply(
+                effects,
+                EffectContexts.From(EffectHosts.ForRunHost(host), source));
 
             Assert.That(health.Maximum.Base, Is.EqualTo(100f).Within(0.001f));
             Assert.That(health.Maximum.Value, Is.EqualTo(125f).Within(0.001f));
@@ -48,7 +50,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Effects
             var modify = CreateMaxHealthModifier(20f);
             var effects = new EffectTemplate[] { modify };
 
-            new EffectsGrants().Apply(effects, EffectHosts.ForHealth(health), upgrade);
+            new EffectsGrants().Apply(effects, EffectContexts.From(EffectHosts.ForHealth(health), upgrade));
 
             Assert.That(health.Maximum.Base, Is.EqualTo(100f).Within(0.001f));
             Assert.That(health.Maximum.Value, Is.EqualTo(120f).Within(0.001f));
@@ -60,27 +62,28 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Effects
         }
 
         [Test]
-        public void Apply_PassesTypedHostSourceAndRank_ToEachTemplate()
+        public void Apply_PassesContextSubjectSourceAndMagnitude_ToEachTemplate()
         {
             var host = new Host();
-            var source = new object();
+            IEffectSource source = new FakeEffectSource();
             var template = ScriptableObject.CreateInstance<CaptureEffectTemplate>();
             var effects = new EffectTemplate[] { template };
 
             new EffectsGrants().Apply(
                 effects,
-                EffectHosts.ForRunHost(host),
-                source,
-                new EffectRank(2.5f));
+                EffectContexts.From(EffectHosts.ForRunHost(host), source, 2.5f));
 
-            Assert.That(template.Captured.Host, Is.Not.Null);
+            Assert.That(template.Captured.Subject, Is.Not.Null);
             Assert.That(template.Captured.Source, Is.SameAs(source));
-            Assert.That(template.Captured.Rank.HasValue, Is.True);
-            Assert.That(template.Captured.Rank.Value, Is.EqualTo(2.5f).Within(0.001f));
+            Assert.That(template.Captured.HasMagnitude, Is.True);
+            Assert.That(template.Captured.Magnitude, Is.EqualTo(2.5f).Within(0.001f));
 
-            new EffectsGrants().Apply(effects, EffectHosts.ForRunHost(host), source);
+            new EffectsGrants().Apply(
+                effects,
+                EffectContexts.From(EffectHosts.ForRunHost(host), source));
 
-            Assert.That(template.Captured.Rank.HasValue, Is.False);
+            Assert.That(template.Captured.HasMagnitude, Is.False);
+            Assert.That(template.Captured.Magnitude, Is.EqualTo(1f).Within(0.001f));
 
             Object.DestroyImmediate(template);
         }
@@ -91,13 +94,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Effects
             var template = ScriptableObject.CreateInstance<CaptureEffectTemplate>();
             var effects = new EffectTemplate[] { template };
 
-            Assert.DoesNotThrow(() => new EffectsGrants().Apply(effects, null, null));
+            Assert.DoesNotThrow(() => new EffectsGrants().Apply(effects, default));
             Assert.DoesNotThrow(() =>
                 new EffectsGrants().Apply(
                     System.Array.Empty<EffectTemplate>(),
-                    EffectHosts.ForRunHost(new Host()),
-                    null));
-            Assert.That(template.Captured.Host, Is.Null);
+                    EffectContexts.From(EffectHosts.ForRunHost(new Host()), null)));
+            Assert.That(template.Captured.Subject, Is.Null);
 
             Object.DestroyImmediate(template);
         }
@@ -162,13 +164,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Effects
             }
         }
 
+        private sealed class FakeEffectSource : IEffectSource
+        {
+        }
+
         private sealed class CaptureEffectTemplate : EffectTemplate
         {
-            public EffectSituation Captured { get; private set; }
+            public EffectContext Captured { get; private set; }
 
-            public override IEffect Create(EffectSituation situation)
+            public override IEffect Create(EffectContext context)
             {
-                this.Captured = situation;
+                this.Captured = context;
                 return new NoOpEffect();
             }
         }

@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7e200f9a3b8f41fea5a7bb7417d0da45, type: 3}
+  m_Name: Rampaging
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Domain::TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions.ConditionTemplate
+  displayName: Rampaging
+  description: Move faster after a kill.
+  polarity: 0
+  icon: {fileID: 21300000, guid: 4b45abd66f3f4b79abeca5a4f919f49f, type: 3}
+  duration: 3
+  maxStacks: 3
+  stackRefreshMode: 1
+  onAppliedEntries:
+  - effect: {fileID: 11400000, guid: 373fa14ea33f4a28bf5ab2fcf9fe4b15, type: 2}
+    ratio: 0
+  onTickedEntries: []
+  onExpiredEntries: []
+  onDispelledEntries: []
+  onRemovedEntries:
+  - effect: {fileID: 11400000, guid: 6fe261ad1ec8423cb7b966cae36df52d, type: 2}
+    ratio: 0
+  persistsUntilRemoved: 0
+  tickInterval: 1

@@ -9,9 +9,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions
     public sealed class ConditionTemplate : ScriptableObject, IConditionTemplate
     {
         [SerializeField]
-        private string id;
-
-        [SerializeField]
         private string displayName;
 
         [SerializeField]
@@ -36,39 +33,33 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions
         private ConditionStackRefreshMode stackRefreshMode = ConditionStackRefreshMode.RefreshAll;
 
         [SerializeField]
-        private EffectTemplate[] onAppliedEffects;
+        private ConditionDispelStackMode dispelStackMode = ConditionDispelStackMode.One;
 
         [SerializeField]
-        private EffectTemplate[] onTickedEffects;
+        private EffectEntry[] onAppliedEntries;
 
         [SerializeField]
-        private EffectTemplate[] onExpiredEffects;
+        private EffectEntry[] onTickedEntries;
 
         [SerializeField]
-        private EffectTemplate[] onDispelledEffects;
+        private EffectEntry[] onExpiredEntries;
 
         [SerializeField]
-        private EffectTemplate[] onRemovedEffects;
+        private EffectEntry[] onDispelledEntries;
+
+        [SerializeField]
+        private EffectEntry[] onRemovedEntries;
 
         [SerializeField]
         private bool persistsUntilRemoved;
 
         [SerializeField]
-        private ConditionIncomingMitigation incomingMitigation = ConditionIncomingMitigation.None;
-
-        [SerializeField]
-        private float tickDamagePerSecond;
-
-        [SerializeField]
         private float tickInterval = 1f;
 
-        [SerializeField]
-        private bool appliesChill;
-
-        [SerializeField]
-        private float chillScale = 1.4f;
-
-        public string Id => string.IsNullOrEmpty(this.id) ? this.name : this.id;
+        /// <summary>
+        /// Asset name. Condition identity is this template asset.
+        /// </summary>
+        public string Id => this.name;
 
         public string DisplayName =>
             string.IsNullOrEmpty(this.displayName) ? this.name : this.displayName;
@@ -91,15 +82,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions
 
         public ConditionStackRefreshMode StackRefreshMode => this.stackRefreshMode;
 
-        public EffectTemplate[] OnAppliedEffects => this.onAppliedEffects;
+        public ConditionDispelStackMode DispelStackMode => this.dispelStackMode;
 
-        public EffectTemplate[] OnTickedEffects => this.onTickedEffects;
+        public EffectEntry[] OnAppliedEntries => this.onAppliedEntries;
 
-        public EffectTemplate[] OnExpiredEffects => this.onExpiredEffects;
+        public EffectEntry[] OnTickedEntries => this.onTickedEntries;
 
-        public EffectTemplate[] OnDispelledEffects => this.onDispelledEffects;
+        public EffectEntry[] OnExpiredEntries => this.onExpiredEntries;
 
-        public EffectTemplate[] OnRemovedEffects => this.onRemovedEffects;
+        public EffectEntry[] OnDispelledEntries => this.onDispelledEntries;
+
+        public EffectEntry[] OnRemovedEntries => this.onRemovedEntries;
 
         /// <summary>
         /// When true, <see cref="ConditionBank.Tick"/> does not expire this condition.
@@ -108,19 +101,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions
         /// </summary>
         public bool PersistsUntilRemoved => this.persistsUntilRemoved;
 
-        public ConditionIncomingMitigation IncomingMitigation => this.incomingMitigation;
-
-        public float TickDamagePerSecond => this.tickDamagePerSecond;
-
         public float TickInterval => this.tickInterval > 0f ? this.tickInterval : 1f;
 
-        public bool AppliesChill => this.appliesChill;
-
-        public float ChillScale => this.chillScale > 1f ? this.chillScale : 1.4f;
-
-        public ICondition Create(GameObject source, IConditionBank bank)
+        public ICondition Create(
+            object source,
+            GameObject originator,
+            IConditionBank bank,
+            float magnitude)
         {
-            return new Condition(this, source, bank);
+            return new Condition(this, source, originator, bank, magnitude);
         }
 
         /// <summary>
@@ -128,34 +117,43 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions
         /// Not saved with the project.
         /// </summary>
         public static ConditionTemplate CreateRuntime(
-            string id,
             string displayName,
             float duration,
             int maxStacks,
             bool persistsUntilRemoved,
-            ConditionIncomingMitigation incomingMitigation,
-            float tickDamagePerSecond = 0f,
             float tickInterval = 1f,
-            bool appliesChill = false,
-            float chillScale = 1.4f,
             bool hidden = false,
+            EffectEntry[] onTickedEntries = null,
+            ConditionDispelStackMode dispelStackMode = ConditionDispelStackMode.One,
             string description = null)
         {
             var template = CreateInstance<ConditionTemplate>();
             template.hideFlags = HideFlags.HideAndDontSave;
-            template.id = id;
+            template.name = displayName;
             template.displayName = displayName;
             template.description = description;
             template.duration = duration;
             template.maxStacks = maxStacks;
             template.persistsUntilRemoved = persistsUntilRemoved;
-            template.incomingMitigation = incomingMitigation;
-            template.tickDamagePerSecond = tickDamagePerSecond;
             template.tickInterval = tickInterval;
-            template.appliesChill = appliesChill;
-            template.chillScale = chillScale;
             template.hidden = hidden;
+            template.onTickedEntries = onTickedEntries;
+            template.dispelStackMode = dispelStackMode;
             return template;
+        }
+
+        internal void SetEntries(
+            EffectEntry[] onApplied,
+            EffectEntry[] onTicked,
+            EffectEntry[] onExpired,
+            EffectEntry[] onDispelled,
+            EffectEntry[] onRemoved)
+        {
+            this.onAppliedEntries = onApplied;
+            this.onTickedEntries = onTicked;
+            this.onExpiredEntries = onExpired;
+            this.onDispelledEntries = onDispelled;
+            this.onRemovedEntries = onRemoved;
         }
     }
 }

@@ -32,7 +32,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Effects
             var template = ScriptableObject.CreateInstance<RestoreManaEffectTemplate>();
             SetField(template, "amount", 15f);
             var host = new Host().With<IHasMana>(entity);
-            template.Create(new EffectSituation(host, template)).Invoke();
+            template.Create(EffectContexts.From(host, template)).Invoke();
 
             Assert.That(mana.Current.Value, Is.EqualTo(75f).Within(0.001f));
 
@@ -47,7 +47,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Effects
             var template = ScriptableObject.CreateInstance<ReduceAbilityCostEffectTemplate>();
             SetField(template, "amount", 25f);
             var host = new Host().With<IAbilityLoadout>(loadout);
-            template.Create(new EffectSituation(host, template)).Invoke();
+            template.Create(EffectContexts.From(host, template)).Invoke();
 
             Assert.That(loadout.CostAmount, Is.EqualTo(0f).Within(0.001f));
 
@@ -61,7 +61,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Effects
             var template = ScriptableObject.CreateInstance<ReduceAttackRecoveryEffectTemplate>();
             SetField(template, "amount", 0.2f);
             var host = new Host().With<IWeaponLoadout>(weapon);
-            template.Create(new EffectSituation(host, template)).Invoke();
+            template.Create(EffectContexts.From(host, template)).Invoke();
 
             Assert.That(weapon.RecoveryDuration, Is.EqualTo(WeaponModule.MinimumRecoveryDuration).Within(0.001f));
 
@@ -75,7 +75,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Effects
             var template = ScriptableObject.CreateInstance<ReduceAttackWindupEffectTemplate>();
             SetField(template, "amount", 0.2f);
             var host = new Host().With<IWeaponLoadout>(weapon);
-            template.Create(new EffectSituation(host, template)).Invoke();
+            template.Create(EffectContexts.From(host, template)).Invoke();
 
             Assert.That(weapon.WindupDuration, Is.EqualTo(WeaponModule.MinimumWindupDuration).Within(0.001f));
 
@@ -89,7 +89,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Effects
             var template = ScriptableObject.CreateInstance<ReduceBlockChipEffectTemplate>();
             SetField(template, "amount", 0.5f);
             var host = new Host().With<IBlockTuning>(block);
-            template.Create(new EffectSituation(host, template)).Invoke();
+            template.Create(EffectContexts.From(host, template)).Invoke();
 
             Assert.That(block.ChipDamageFraction, Is.EqualTo(0f).Within(0.001f));
 
@@ -104,7 +104,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Effects
             SetField(template, "field", DashTuningField.Cooldown);
             SetField(template, "amount", 1f);
             var host = new Host().With<IDashTuning>(dash);
-            template.Create(new EffectSituation(host, template)).Invoke();
+            template.Create(EffectContexts.From(host, template)).Invoke();
 
             Assert.That(dash.Cooldown, Is.EqualTo(0f).Within(0.001f));
 
@@ -118,10 +118,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Effects
             var template = ScriptableObject.CreateInstance<AddDashContactDamageEffectTemplate>();
             SetField(template, "amount", 5f);
             var host = new Host().With<IDashContactDamage>(contact);
-            var situation = new EffectSituation(host, template);
+            var context = EffectContexts.From(host, template);
 
-            template.Create(situation).Invoke();
-            template.Create(situation).Invoke();
+            template.Create(context).Invoke();
+            template.Create(context).Invoke();
 
             Assert.That(contact.IsEnabled, Is.True);
             Assert.That(contact.Damage, Is.EqualTo(10f).Within(0.001f));

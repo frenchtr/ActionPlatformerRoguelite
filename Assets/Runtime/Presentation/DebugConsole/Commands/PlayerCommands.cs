@@ -78,7 +78,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.DebugConsole.Comm
                 return "Player is invulnerable. Damage ignored.";
             }
 
-            health.TakeDamage(null, amount, null);
+            health.TakeDamage(null, amount, DamageType.None);
             return $"Dealt {amount:0}. HP {health.Current.Value:0}/{health.Maximum.Value:0} dead={health.IsDead}.";
         }
 
@@ -108,7 +108,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.DebugConsole.Comm
                 health.IsInvulnerable = false;
             }
 
-            health.TakeDamage(null, health.Current.Value + 1f, null);
+            health.TakeDamage(null, health.Current.Value + 1f, DamageType.None);
             return $"Player damaged to death. dead={health.IsDead}.";
         }
 

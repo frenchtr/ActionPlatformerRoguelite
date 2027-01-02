@@ -8,7 +8,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Content.Effects
     [CreateAssetMenu(
         fileName = "ModifyStatEffect",
         menuName = "Action Platformer/Effects/Modify Stat")]
-    public sealed class ModifyStatEffectTemplate : EffectTemplate
+    public sealed class ModifyStatEffectTemplate : ContentEffectTemplate
     {
         [SerializeField]
         private EffectStatTarget statTarget = EffectStatTarget.MoveSpeed;
@@ -31,13 +31,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Content.Effects
 
         public float Value => this.value;
 
-        public override IEffect Create(EffectSituation situation)
+        public override IEffect Create(EffectContext context)
         {
             IModifierGroup group = this.modifierGroup != null
                 ? this.modifierGroup
                 : new PriorityModifierGroup(this.fallbackGroupPriority);
 
-            return new ModifyStatEffect(situation, this.statTarget, this.mode, this.value, group);
+            return new ModifyStatEffect(context, this.statTarget, this.mode, this.value, group);
         }
     }
 }

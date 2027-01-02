@@ -56,14 +56,23 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
         private bool isEvolved;
         private bool initialized;
         private float baselineCooldownDuration = -1f;
-        private Stat damageStat;
-        private Stat radiusStat;
+        private PlayerStatGraphBehaviour playerStats;
+        private IStat damageStat;
+        private IStat radiusStat;
 
         public override int Priority => 35;
 
         public ISignalBus SignalBus => this.signalBus;
 
-        public Ability ActiveAbility => this.ability;
+        public Ability ActiveAbility
+        {
+            get
+            {
+                this.Initialize();
+                this.ResolveAbility();
+                return this.ability;
+            }
+        }
 
         public Transform AbilitiesRoot
         {
@@ -78,6 +87,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
         {
             get
             {
+                this.Initialize();
+                this.ResolveAbility();
                 if (this.ability == null)
                 {
                     return string.Empty;
@@ -112,9 +123,23 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
 
         public bool IsEvolved => this.isEvolved;
 
-        public IStat Damage => this.damageStat;
+        public IStat Damage
+        {
+            get
+            {
+                this.Initialize();
+                return this.damageStat;
+            }
+        }
 
-        public IStat Radius => this.radiusStat;
+        public IStat Radius
+        {
+            get
+            {
+                this.Initialize();
+                return this.radiusStat;
+            }
+        }
 
         private void Awake()
         {
@@ -132,27 +157,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
             }
 
             this.initialized = true;
-            this.damageStat = new Stat { Base = this.damage };
-            this.radiusStat = new Stat { Base = this.radius };
-            this.damageStat.Changed += this.OnAbilityTuningStatChanged;
-            this.radiusStat.Changed += this.OnAbilityTuningStatChanged;
+            var existingGraph = this.GetComponent<PlayerStatGraphBehaviour>();
+            this.playerStats = PlayerStatGraphBehaviour.ResolveOrAdd(this.gameObject);
+            if (existingGraph == null && this.playerStats != null)
+            {
+                this.playerStats.ApplyCharacterBases(this.damage, this.radius);
+            }
+
+            this.damageStat = this.playerStats != null ? this.playerStats.AbilityPowerView : null;
+            this.radiusStat = this.playerStats != null ? this.playerStats.AbilityRadiusView : null;
             this.ResolveAbility();
             this.CaptureBaselineCooldown();
             this.ability?.BindCaster(this);
-            this.PushAbilityTuningToAbility();
-        }
-
-        private void OnDestroy()
-        {
-            if (this.damageStat != null)
-            {
-                this.damageStat.Changed -= this.OnAbilityTuningStatChanged;
-            }
-
-            if (this.radiusStat != null)
-            {
-                this.radiusStat.Changed -= this.OnAbilityTuningStatChanged;
-            }
         }
 
         public const float MinimumCost = 1f;
@@ -193,19 +209,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
             this.isEvolved = false;
             this.cooldownDuration = Mathf.Max(0f, this.baselineCooldownDuration);
             this.ability?.ResetCosts();
-            if (this.damageStat != null)
+            if (this.playerStats != null)
             {
-                this.damageStat.ClearModifiers();
-                this.damageStat.Base = this.damage;
+                this.playerStats.Graph.AbilityPowerStat.ClearModifiers();
+                this.playerStats.Graph.SetAbilityPowerBase(this.damage);
+                this.playerStats.Graph.AbilityRadiusStat.ClearModifiers();
+                this.playerStats.Graph.SetAbilityRadiusBase(this.radius);
             }
-
-            if (this.radiusStat != null)
-            {
-                this.radiusStat.ClearModifiers();
-                this.radiusStat.Base = this.radius;
-            }
-
-            this.PushAbilityTuningToAbility();
         }
 
         public void ConvertManaCostToHealthCost()
@@ -230,48 +240,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
             this.baselineCooldownDuration = this.cooldownDuration;
         }
 
-        private void OnAbilityTuningStatChanged()
-        {
-            this.PushAbilityTuningToAbility();
-        }
-
-        private void PushAbilityTuningToAbility()
-        {
-            this.ResolveAbility();
-            if (this.ability == null)
-            {
-                return;
-            }
-
-            var abilityRoot = this.ability.gameObject;
-            var damageEffect = abilityRoot.GetComponent<DamageEffect>()
-                ?? abilityRoot.GetComponentInChildren<DamageEffect>(true);
-            if (damageEffect != null && this.damageStat != null && damageEffect.UseCasterDamage)
-            {
-                damageEffect.Damage = this.damageStat.Value;
-            }
-
-            if (this.radiusStat != null)
-            {
-                var selfAim = abilityRoot.GetComponent<SelfAim>()
-                    ?? abilityRoot.GetComponentInChildren<SelfAim>(true);
-                if (selfAim != null)
-                {
-                    selfAim.Radius = this.radiusStat.Value;
-                }
-
-                var forwardBox = abilityRoot.GetComponent<ForwardBoxResolver>()
-                    ?? abilityRoot.GetComponentInChildren<ForwardBoxResolver>(true);
-                if (forwardBox != null)
-                {
-                    forwardBox.ForwardOffset = this.radiusStat.Value;
-                }
-            }
-        }
-
         /// <summary>
         /// Makes <paramref name="next"/> the ability the Ability button casts, and drops the previous pipeline.
-        /// Keeps the adopted Ability's authored cooldown or charges, then pushes damage and radius.
+        /// Keeps the adopted Ability's authored cooldown or charges. Damage, radius, and counts
+        /// read live stats when the Ability acts.
         /// </summary>
         public void AdoptAbility(Ability next)
         {
@@ -288,7 +260,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
                 DestroyObject(previous.gameObject);
             }
 
-            this.PushAbilityTuningToAbility();
             this.SignalBus?.Publish(new AbilityCooldownChangedSignal
             {
                 Target = this,
@@ -318,7 +289,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
 
             this.ability = this.BootstrapSignaturePulse();
             this.ability.BindCaster(this);
-            this.PushAbilityTuningToAbility();
         }
 
         /// <summary>Attempts to activate the equipped ability pipeline.</summary>
@@ -466,7 +436,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
             }
 
             var damageEffect = pulseGo.GetComponent<DamageEffect>() ?? pulseGo.AddComponent<DamageEffect>();
-            damageEffect.Damage = this.damageStat != null ? this.damageStat.Value : this.damage;
+            damageEffect.Damage = this.damage;
+            var scaling = pulseGo.GetComponent<AbilityScaling>() ?? pulseGo.AddComponent<AbilityScaling>();
+            scaling.AttackPowerRatio = 0f;
+            scaling.AbilityPowerRatio = 1f;
+            scaling.Flat = 0f;
+            scaling.AbilityRadiusRatio = 1f;
+            scaling.AbilityPowerRadiusRatio = 0f;
+            scaling.AbilityPowerCountRatio = 0f;
 
             var feedback = pulseGo.GetComponent<PulseFeedbackEffect>() ?? pulseGo.AddComponent<PulseFeedbackEffect>();
             feedback.PulseColor = this.pulseColor;

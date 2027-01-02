@@ -133,7 +133,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
                 return;
             }
 
-            bank.Apply(conditionTemplate, owner != null ? owner : this.gameObject);
+            var originator = owner != null ? owner : this.gameObject;
+            bank.Apply(conditionTemplate, this, originator);
         }
 
         private void ResolveWatches(float deltaTime)
@@ -254,12 +255,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
             if (this.runtimeTemplate == null)
             {
                 this.runtimeTemplate = ConditionTemplate.CreateRuntime(
-                    KillCreditIds.TemplateId,
                     "Kill Credit",
                     this.duration,
                     8,
                     false,
-                    ConditionIncomingMitigation.None,
                     hidden: true,
                     description: "A kill in this window refunds a charge.");
             }
@@ -275,11 +274,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
                 return;
             }
 
-            var templateId = this.template != null ? this.template.Id : KillCreditIds.TemplateId;
+            var conditionTemplate = this.ResolveTemplate();
             for (var i = bank.Conditions.Count - 1; i >= 0; i--)
             {
                 var condition = bank.Conditions[i];
-                if (condition != null && condition.TemplateId == templateId)
+                if (condition != null && ReferenceEquals(condition.Template, conditionTemplate))
                 {
                     bank.Remove(condition);
                 }

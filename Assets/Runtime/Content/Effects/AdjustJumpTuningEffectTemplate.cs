@@ -6,7 +6,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Content.Effects
     [CreateAssetMenu(
         fileName = "AdjustJumpTuningEffect",
         menuName = "Action Platformer/Effects/Adjust Jump Tuning")]
-    public sealed class AdjustJumpTuningEffectTemplate : EffectTemplate
+    public sealed class AdjustJumpTuningEffectTemplate : ContentEffectTemplate
     {
         [SerializeField]
         private JumpTuningField field = JumpTuningField.JumpSpeed;
@@ -18,9 +18,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Content.Effects
 
         public float Amount => this.amount;
 
-        public override IEffect Create(EffectSituation situation)
+        public override IEffect Create(EffectContext context)
         {
-            return new AdjustJumpTuningEffect(situation, this.field, this.amount);
+            return new AdjustJumpTuningEffect(context, this.field, this.amount);
         }
     }
 }

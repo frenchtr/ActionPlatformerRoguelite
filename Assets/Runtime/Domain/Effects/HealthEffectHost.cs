@@ -36,6 +36,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
 
         public IAbilityLoadout AbilityLoadout => null;
 
+        public IPlayerStats PlayerStats => null;
+
         public IRunRewardScalars RewardScalars => null;
 
         public IVitalRegen VitalRegen => null;
@@ -67,6 +69,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
         public ISustainOnKillRelay SustainOnKillRelay => null;
 
         public ISustainOnWeaponHitRelay SustainOnWeaponHitRelay => null;
+
+        public IManaStrikeHitRelay ManaStrikeHitRelay => null;
+
+        public IFixedDamageRelicRelay FixedDamageRelicRelay => null;
 
         public Component HostComponent => this.health as Component;
     }

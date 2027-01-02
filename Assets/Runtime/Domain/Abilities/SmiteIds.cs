@@ -5,7 +5,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
     {
         public const string AbilityId = "smite";
 
-        public const string ConditionId = "smite";
+        public const string ConditionId = "Smite";
 
         public const string ConditionName = "Smite";
     }

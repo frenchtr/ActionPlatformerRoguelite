@@ -115,7 +115,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Application.Offerings
 
         private static int NextRank(IRunHost host, IBoon boon)
         {
-            var count = BoonOfferRules.StackCount(host, boon);
+            var count = boon is IBoonTemplate template
+                ? BoonTemplateRules.CurrentRank(template, host)
+                : BoonOfferRules.StackCount(host, boon);
             if (count < 1
                 && boon is RelicDefinition relic
                 && host != null

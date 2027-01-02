@@ -53,7 +53,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
         public static int CountStacks(GameObject owner)
         {
             var bank = FindBank(owner);
-            return bank != null ? bank.CountByTemplateId(SmiteIds.ConditionId) : 0;
+            if (bank == null)
+            {
+                return 0;
+            }
+
+            var count = 0;
+            for (var i = 0; i < bank.Conditions.Count; i++)
+            {
+                if (IsSmiteStack(bank.Conditions[i]))
+                {
+                    count++;
+                }
+            }
+
+            return count;
         }
 
         public static int ConsumeAll(GameObject owner)
@@ -68,7 +82,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
             for (var i = bank.Conditions.Count - 1; i >= 0; i--)
             {
                 var condition = bank.Conditions[i];
-                if (condition == null || condition.TemplateId != SmiteIds.ConditionId)
+                if (!IsSmiteStack(condition))
                 {
                     continue;
                 }
@@ -92,6 +106,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
             return owner.GetComponent<SmiteInfusion>()
                 ?? owner.GetComponentInParent<SmiteInfusion>()
                 ?? owner.GetComponentInChildren<SmiteInfusion>(true);
+        }
+
+        public static bool IsSmiteStack(ICondition condition)
+        {
+            var template = condition?.Template;
+            return template != null
+                && (template.Id == SmiteIds.ConditionId
+                    || template.DisplayName == SmiteIds.ConditionName);
         }
 
         public static bool ShouldSlamShake(GameObject owner)

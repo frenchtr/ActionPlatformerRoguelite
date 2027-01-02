@@ -1,5 +1,6 @@
 using System.Text;
 using TravisRFrench.ActionPlatformerRoguelite.Application.Shops;
+using TravisRFrench.ActionPlatformerRoguelite.Presentation.Boons;
 using TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.Framework;
 using UnityEngine;
 
@@ -225,14 +226,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Shops.ShopMenu
                 var item = stock[i];
                 var offering = item.Choice;
                 var price = shops.GetPrice(i);
+                var view = BoonViews.ForChoice(offering);
                 presentations[i] = new ShopPresentation
                 {
-                    Title = offering?.DisplayName,
-                    Description = offering?.Description,
-                    Icon = offering?.Icon,
+                    Title = view.DisplayName,
+                    Description = view.Description,
+                    Icon = view.Icon,
                     Price = price,
                     IsSold = item.IsSold,
                     CanAfford = !item.IsSold && gold >= price,
+                    Tooltip = BoonViews.Breakdown(offering, null),
                 };
             }
 

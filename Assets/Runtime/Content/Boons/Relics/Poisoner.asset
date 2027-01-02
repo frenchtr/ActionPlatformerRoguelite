@@ -16,10 +16,12 @@ MonoBehaviour:
   displayName: Poisoner
   description: "The ability deals half damage and poisons the target for 4 damage per second for 4 seconds. When a poisoned enemy dies, nearby enemies take 10 damage."
   icon: {fileID: 21300000, guid: 5def64097d12f0d4d8fadf383464b3fc, type: 3}
-  effects: []
+  effects:
+  - {fileID: 2000000001}
+  - {fileID: 2000000002}
   requiresMetaUnlock: 0
   rule: 12
-  rulePrimary: 10
+  rulePrimary: 0
   ruleSecondary: 0
   weaponFilter: 0
   requiresVerb: 0
@@ -29,3 +31,39 @@ MonoBehaviour:
   rankMode: 0
   rankValues: []
   rankDescriptionFormat: ""
+
+--- !u!114 &2000000001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 84bf5ea2fe6540caa81fc30d84193e56, type: 3}
+  m_Name: Poisoner Ability Power
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Content::TravisRFrench.ActionPlatformerRoguelite.Content.Effects.ModifyStatEffectTemplate
+  statTarget: 4
+  mode: 2
+  value: 0.5
+  modifierGroup: {fileID: 0}
+  fallbackGroupPriority: 0
+
+--- !u!114 &2000000002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fa1be7e9c8f542089f70c3ee834242d2, type: 3}
+  m_Name: Poisoner Burst Trigger
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Domain::TravisRFrench.ActionPlatformerRoguelite.Domain.Effects.RegisterFixedDamageTriggerEffectTemplate
+  trigger: 4
+  damageEffect: {fileID: 11400000, guid: 04384531c9f34889b6432f9b4fc33997, type: 2}
+  radius: 3.5
+  quietSeconds: 0
+  scaleByDeltaTime: 0

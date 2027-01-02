@@ -4,21 +4,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
     {
         private readonly EffectStatTarget statTarget;
 
-        public RemoveStatModifiersEffect(EffectSituation situation, EffectStatTarget statTarget)
-            : base(situation)
+        public RemoveStatModifiersEffect(EffectContext context, EffectStatTarget statTarget)
+            : base(context)
         {
             this.statTarget = statTarget;
         }
 
         protected override void InvokeEffect()
         {
-            if (this.Situation.Source == null)
+            if (this.Source == null)
             {
                 return;
             }
 
-            var stat = EffectStatResolver.ResolveStat(this.Situation.Host, this.statTarget);
-            stat?.RemoveModifiersFromSource(this.Situation.Source);
+            var stat = EffectStatResolver.ResolveStat(this.Host, this.statTarget);
+            stat?.RemoveModifiersFromSource(this.Source);
         }
     }
 }

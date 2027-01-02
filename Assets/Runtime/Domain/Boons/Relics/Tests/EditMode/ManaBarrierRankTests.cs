@@ -42,10 +42,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Boons.Relics
             player.SetActive(true);
 
             var template = ScriptableObject.CreateInstance<ConditionTemplate>();
-            Set(template, "id", "mana-barrier");
             Set(template, "duration", 0f);
             Set(template, "maxStacks", 1);
             Set(template, "persistsUntilRemoved", true);
+            var mitigate = ScriptableObject.CreateInstance<DamageMitigatorEffectTemplate>();
+            var clear = ScriptableObject.CreateInstance<RemoveDamageMitigatorEffectTemplate>();
+            Set(template, "onAppliedEntries", new[] { new EffectEntry(mitigate, 1f) });
+            Set(template, "onRemovedEntries", new[] { new EffectEntry(clear, 0f) });
             var effect = ScriptableObject.CreateInstance<EnableManaBarrierEffectTemplate>();
             Set(effect, "conditionTemplate", template);
             var relic = ScriptableObject.CreateInstance<RelicDefinition>();
@@ -80,6 +83,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Boons.Relics
 
             Object.DestroyImmediate(player);
             Object.DestroyImmediate(template);
+            Object.DestroyImmediate(mitigate);
+            Object.DestroyImmediate(clear);
             Object.DestroyImmediate(effect);
             Object.DestroyImmediate(relic);
             Object.DestroyImmediate(signalBus);

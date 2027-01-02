@@ -18,7 +18,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
 
         private readonly Dictionary<BoonRuleId, Vector2> tuning = new();
         private readonly HashSet<VerbLock> locks = new();
-        private readonly Dictionary<string, float> magnitudes = new();
         private readonly Dictionary<IHasHealth, int> hitsOnTarget = new();
         private readonly Dictionary<IHasHealth, int> abilityHitsOnTarget = new();
         private readonly HashSet<IHasHealth> branded = new();
@@ -97,15 +96,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
 
         public bool AffectsAbilities =>
             this.Has(BoonRuleId.Turned)
-            || this.Has(BoonRuleId.Overload)
             || this.Has(BoonRuleId.Gravity)
             || this.Has(BoonRuleId.OneInTheSight)
             || this.Has(BoonRuleId.DeepDraw)
             || this.Has(BoonRuleId.Kindling)
             || this.Has(BoonRuleId.Rime)
             || this.Has(BoonRuleId.Venom)
-            || this.Has(BoonRuleId.LeavingImage)
-            || this.Has(BoonRuleId.ProvenEdge)
             || this.Has(BoonRuleId.TheMarkedSoul)
             || this.Has(BoonRuleId.OneGesture)
             || this.Has(BoonRuleId.MarkedForDeath)
@@ -136,27 +132,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
         public bool IsLocked(VerbLock verb)
         {
             return verb != VerbLock.None && this.locks.Contains(verb);
-        }
-
-        public void AddMagnitude(string key, float amount)
-        {
-            if (string.IsNullOrEmpty(key) || amount == 0f)
-            {
-                return;
-            }
-
-            this.magnitudes.TryGetValue(key, out var current);
-            this.magnitudes[key] = current + amount;
-        }
-
-        public float Magnitude(string key)
-        {
-            if (string.IsNullOrEmpty(key))
-            {
-                return 0f;
-            }
-
-            return this.magnitudes.TryGetValue(key, out var value) ? value : 0f;
         }
 
         public void Grant(BoonRuleId rule, float primary, float secondary)
@@ -192,10 +167,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
 
             switch (rule)
             {
-                case BoonRuleId.Overload:
-                    actions.ShrinkMaxHealth(this.Primary(rule));
-                    actions.AddAbilityCooldown(this.Secondary(rule));
-                    break;
                 case BoonRuleId.BloodUp:
                     actions.ShrinkMaxHealth(this.Primary(rule));
                     break;
@@ -259,7 +230,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
         {
             this.tuning.Clear();
             this.locks.Clear();
-            this.magnitudes.Clear();
             this.equippedAbilityId = string.Empty;
             this.BeginRoom();
             this.suppressManaRegen = false;
@@ -322,18 +292,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                 this.buildDipRemaining = Mathf.Max(0f, this.buildDipRemaining - deltaTime);
             }
 
-            if (this.Has(BoonRuleId.TheBite) && this.sinceBite > BiteQuietSeconds && actions != null)
-            {
-                var rate = this.Primary(BoonRuleId.TheBite) > 0f ? this.Primary(BoonRuleId.TheBite) : 2f;
-                actions.Damage(null, rate * deltaTime);
-            }
-
-            if (this.Has(BoonRuleId.ThisGround))
-            {
-                var rate = this.Secondary(BoonRuleId.ThisGround) > 0f ? this.Secondary(BoonRuleId.ThisGround) : 4f;
-                this.Pulse = rate * deltaTime;
-            }
-
             if (this.Has(BoonRuleId.MarkedForDeath))
             {
                 this.EnsureDeathMark(actions);
@@ -380,8 +338,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                 actions.SpendMana(this.Primary(BoonRuleId.Blink) > 0f ? this.Primary(BoonRuleId.Blink) : 15f);
                 var iframes = this.Secondary(BoonRuleId.Blink);
                 actions.SetDashInvulnerability(iframes);
-                this.dashContactBonus = 12f;
-                actions.DashContactBonus = this.dashContactBonus;
             }
 
             if (this.Has(BoonRuleId.Kept) && actions != null)
@@ -481,11 +437,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
             }
 
             var scale = 1f;
-            if (this.Has(BoonRuleId.Overload))
-            {
-                scale *= 3f;
-            }
-
             if (this.Has(BoonRuleId.Gravity))
             {
                 scale *= 0.35f + (0.45f * Mathf.Min(3, Mathf.Max(0, targetCount)));
@@ -502,16 +453,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                 var full = this.Secondary(BoonRuleId.DeepDraw) > 0f ? this.Secondary(BoonRuleId.DeepDraw) : 1.6f;
                 scale *= Mathf.Lerp(0.35f, full, fraction);
                 scale *= Mathf.Lerp(0.5f, 1f, Mathf.Clamp01(charge));
-            }
-
-            if (this.Has(BoonRuleId.Kindling) || this.Has(BoonRuleId.Rime) || this.Has(BoonRuleId.Venom))
-            {
-                scale *= 0.5f;
-            }
-
-            if (this.Has(BoonRuleId.LeavingImage) || this.Has(BoonRuleId.ProvenEdge))
-            {
-                scale *= 0.7f;
             }
 
             if (this.Has(BoonRuleId.TheMarkedSoul))
@@ -547,12 +488,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
             if (this.Has(BoonRuleId.Venom) && target != null)
             {
                 this.poisoned.Add(target);
-                actions?.ApplyDot(target, "poison", this.Magnitude("poison"));
+                actions?.ApplyDot(target, "poison", 0f);
             }
 
             if (this.Has(BoonRuleId.Kindling))
             {
-                actions?.ApplyDot(target, "burn", this.Magnitude("burn"));
+                actions?.ApplyDot(target, "burn", 0f);
             }
 
             if (this.Has(BoonRuleId.Rime))
@@ -674,18 +615,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                 actions?.Heal(heal);
             }
 
-            if (this.Has(BoonRuleId.TheirWork))
-            {
-                var burst = this.Primary(BoonRuleId.TheirWork) > 0f ? this.Primary(BoonRuleId.TheirWork) : 15f;
-                actions?.Reflect(null, burst);
-            }
-
-            if (this.Has(BoonRuleId.Venom) && target != null && this.poisoned.Contains(target))
-            {
-                var burst = this.Primary(BoonRuleId.Venom) > 0f ? this.Primary(BoonRuleId.Venom) : 10f;
-                actions?.Reflect(null, burst);
-            }
-
             if (this.Has(BoonRuleId.Gone) || this.Has(BoonRuleId.LeaveTheStand))
             {
                 actions?.ReadyDash();
@@ -720,21 +649,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
         private float WeaponScale(WeaponHitQuery query, bool sameTarget, ref float damage, BoonActions actions)
         {
             var scale = 1f;
-            if (this.Has(BoonRuleId.EnchantedEdge))
-            {
-                var spend = (this.Primary(BoonRuleId.EnchantedEdge) > 0f
-                    ? this.Primary(BoonRuleId.EnchantedEdge)
-                    : 4f) + this.Magnitude("enchanted-mana");
-                if (actions == null || actions.SpendMana(spend))
-                {
-                    damage += spend;
-                }
-            }
-
             if (this.Has(BoonRuleId.Nicked))
             {
-                scale *= 0.65f;
-                actions?.ApplyDot(query.Target, "bleed", this.Magnitude("bleed"));
+                actions?.ApplyDot(query.Target, "bleed", 0f);
             }
 
             if (this.Has(BoonRuleId.ProvenEdge))
@@ -870,16 +787,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                 }
             }
 
-            if (this.Has(BoonRuleId.Overload))
-            {
-                scale *= 0.5f;
-            }
-
-            if (this.Has(BoonRuleId.TheirWork))
-            {
-                scale *= 0.75f;
-            }
-
             if (this.Has(BoonRuleId.TheMarkedSoul)
                 && query.Target != null
                 && this.branded.Contains(query.Target))
@@ -903,16 +810,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                 {
                     actions?.LengthenRecovery();
                 }
-            }
-
-            if (this.Has(BoonRuleId.TheFrenzy))
-            {
-                scale *= 2f;
-            }
-
-            if (this.Has(BoonRuleId.AllIn))
-            {
-                scale *= 2f;
             }
 
             if (this.Has(BoonRuleId.StillMine))
@@ -966,7 +863,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
 
             if (this.Has(BoonRuleId.Bear))
             {
-                scale *= 2f;
                 actions?.LengthenRecovery();
             }
             else if (this.Has(BoonRuleId.TheCadence))

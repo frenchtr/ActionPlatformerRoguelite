@@ -6,15 +6,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
     {
         private readonly float amount;
 
-        public ReduceAbilityCostEffect(EffectSituation situation, float amount)
-            : base(situation)
+        public ReduceAbilityCostEffect(EffectContext context, float amount)
+            : base(context)
         {
             this.amount = amount;
         }
 
         protected override void InvokeEffect()
         {
-            var loadout = this.Situation.Host.AbilityLoadout;
+            var loadout = this.Host.AbilityLoadout;
             loadout?.ReduceCost(this.amount);
         }
     }

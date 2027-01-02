@@ -61,11 +61,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
         [Test]
         public void SharpenedEdge_AddsWeaponDamage()
         {
-            var offering = Load<WeaponDamageBoon>("Honed Blade.asset");
+            var offering = Load<BoonTemplate>("Honed Blade.asset");
             Assert.That(offering.Effects.Count, Is.EqualTo(1));
             var modify = offering.Effects[0] as ModifyStatEffectTemplate;
             Assert.That(modify, Is.Not.Null);
-            Assert.That(modify.StatTarget, Is.EqualTo(EffectStatTarget.WeaponDamage));
+            Assert.That(modify.StatTarget, Is.EqualTo(EffectStatTarget.AttackPower));
             Assert.That(modify.Mode, Is.EqualTo(ModifierStackingMode.Additive));
             Assert.That(modify.Value, Is.EqualTo(3f).Within(0.001f));
         }
@@ -73,7 +73,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
         [Test]
         public void QuickenedFocus_ReducesCooldown()
         {
-            var offering = Load<AbilityCooldownBoon>("Quickcast.asset");
+            var offering = Load<BoonTemplate>("Quickcast.asset");
             Assert.That(offering.Effects.Count, Is.EqualTo(1));
             var cooldown = offering.Effects[0] as ReduceAbilityCooldownEffectTemplate;
             Assert.That(cooldown, Is.Not.Null);
@@ -83,7 +83,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
         [Test]
         public void IronReserve_RaisesMaxHealthWithoutHeal()
         {
-            var offering = Load<MaxHealthBoon>("Endurance.asset");
+            var offering = Load<BoonTemplate>("Endurance.asset");
             Assert.That(offering.Effects.Count, Is.EqualTo(1));
             var modify = offering.Effects[0] as ModifyStatEffectTemplate;
             Assert.That(modify, Is.Not.Null);
@@ -94,7 +94,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
         [Test]
         public void DeepReservoir_RaisesMaxManaAndRestores()
         {
-            var offering = Load<StatUpgradeBoon>("Mana Font.asset");
+            var offering = Load<BoonTemplate>("Mana Font.asset");
             Assert.That(offering.Kind, Is.EqualTo(BoonKind.StatUpgrade));
             Assert.That(offering.Effects.Count, Is.EqualTo(2));
             var modify = offering.Effects[0] as ModifyStatEffectTemplate;
@@ -109,7 +109,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
         [Test]
         public void FleetFooting_AddsMoveSpeed()
         {
-            var offering = Load<StatUpgradeBoon>("Scout.asset");
+            var offering = Load<BoonTemplate>("Scout.asset");
             Assert.That(offering.Kind, Is.EqualTo(BoonKind.StatUpgrade));
             var modify = offering.Effects[0] as ModifyStatEffectTemplate;
             Assert.That(modify, Is.Not.Null);
@@ -120,17 +120,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
         [Test]
         public void ArcSurge_AddsAbilityDamage()
         {
-            var offering = Load<AbilityCooldownBoon>("Evoker.asset");
+            var offering = Load<BoonTemplate>("Evoker.asset");
             var modify = offering.Effects[0] as ModifyStatEffectTemplate;
             Assert.That(modify, Is.Not.Null);
-            Assert.That(modify.StatTarget, Is.EqualTo(EffectStatTarget.AbilityDamage));
+            Assert.That(modify.StatTarget, Is.EqualTo(EffectStatTarget.AbilityPower));
             Assert.That(modify.Value, Is.EqualTo(6f).Within(0.001f));
         }
 
         [Test]
         public void ThriftyCast_ReducesAbilityCost()
         {
-            var offering = Load<AbilityCooldownBoon>("Frugal Mage.asset");
+            var offering = Load<BoonTemplate>("Frugal Mage.asset");
             var cost = offering.Effects[0] as ReduceAbilityCostEffectTemplate;
             Assert.That(cost, Is.Not.Null);
             Assert.That(cost.Amount, Is.EqualTo(1f).Within(0.001f));
@@ -139,7 +139,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
         [Test]
         public void QuickHands_ReducesAttackRecovery()
         {
-            var offering = Load<WeaponDamageBoon>("Flurry.asset");
+            var offering = Load<BoonTemplate>("Flurry.asset");
             var recovery = offering.Effects[0] as ReduceAttackRecoveryEffectTemplate;
             Assert.That(recovery, Is.Not.Null);
             Assert.That(recovery.Amount, Is.EqualTo(0.02f).Within(0.001f));
@@ -148,7 +148,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
         [Test]
         public void SwiftDraw_ReducesAttackWindup_AndJoinsTheWeaponPool()
         {
-            var offering = Load<WeaponDamageBoon>("Quick Draw.asset");
+            var offering = Load<BoonTemplate>("Quick Draw.asset");
             Assert.That(offering.Kind, Is.EqualTo(BoonKind.WeaponUpgrade));
             var windup = offering.Effects[0] as ReduceAttackWindupEffectTemplate;
             Assert.That(windup, Is.Not.Null);
@@ -171,7 +171,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
         [Test]
         public void ScholarMark_RaisesXpGain()
         {
-            var offering = Load<StatUpgradeBoon>("Scholar.asset");
+            var offering = Load<BoonTemplate>("Scholar.asset");
             var modify = offering.Effects[0] as ModifyStatEffectTemplate;
             Assert.That(modify, Is.Not.Null);
             Assert.That(modify.StatTarget, Is.EqualTo(EffectStatTarget.XpGainMultiplier));
@@ -181,7 +181,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
         [Test]
         public void MerchantBadge_ReducesShopPrices()
         {
-            var offering = Load<StatUpgradeBoon>("Haggler.asset");
+            var offering = Load<BoonTemplate>("Haggler.asset");
             var modify = offering.Effects[0] as ModifyStatEffectTemplate;
             Assert.That(modify, Is.Not.Null);
             Assert.That(modify.StatTarget, Is.EqualTo(EffectStatTarget.ShopPriceMultiplier));
@@ -191,7 +191,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
         [Test]
         public void BloodSiphon_RegistersWeaponHitSustain()
         {
-            var offering = Load<StatUpgradeBoon>("Leech.asset");
+            var offering = Load<BoonTemplate>("Leech.asset");
             var sustain = offering.Effects[0] as RegisterSustainOnWeaponHitEffectTemplate;
             Assert.That(sustain, Is.Not.Null);
             Assert.That(sustain.HealthAmount, Is.EqualTo(1f).Within(0.001f));
@@ -201,7 +201,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
         [Test]
         public void LivingWell_AddsHealthRegen()
         {
-            var offering = Load<StatUpgradeBoon>("Spring.asset");
+            var offering = Load<BoonTemplate>("Spring.asset");
             var regen = offering.Effects[0] as AddHealthRegenEffectTemplate;
             Assert.That(regen, Is.Not.Null);
             Assert.That(regen.HealthPerSecond, Is.EqualTo(1f).Within(0.001f));
@@ -210,7 +210,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
         [Test]
         public void HardenedHide_AddsDamageReduction()
         {
-            var offering = Load<StatUpgradeBoon>("Stoneskin.asset");
+            var offering = Load<BoonTemplate>("Stoneskin.asset");
             var reduction = offering.Effects[0] as AddIncomingDamageReductionEffectTemplate;
             Assert.That(reduction, Is.Not.Null);
             Assert.That(reduction.ReductionFraction, Is.EqualTo(0.03f).Within(0.001f));
@@ -227,7 +227,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
 
         private static void AssertMaxHealthThenHeal(string fileName, float amount)
         {
-            var offering = Load<MaxHealthBoon>(fileName);
+            var offering = Load<BoonTemplate>(fileName);
             Assert.That(offering.Effects.Count, Is.EqualTo(2));
             var modify = offering.Effects[0] as ModifyStatEffectTemplate;
             var heal = offering.Effects[1] as HealEffectTemplate;

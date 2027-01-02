@@ -20,7 +20,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Boons.Evolution
             Assert.That(evolution.Effects.Count, Is.EqualTo(1));
             var modify = evolution.Effects[0] as ModifyStatEffectTemplate;
             Assert.That(modify, Is.Not.Null);
-            Assert.That(modify.StatTarget, Is.EqualTo(EffectStatTarget.WeaponDamage));
+            Assert.That(modify.StatTarget, Is.EqualTo(EffectStatTarget.AttackPower));
             Assert.That(modify.Mode, Is.EqualTo(ModifierStackingMode.Additive));
             Assert.That(modify.Value, Is.EqualTo(5f).Within(0.001f));
         }

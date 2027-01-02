@@ -7,6 +7,8 @@ using TravisRFrench.ActionPlatformerRoguelite.Domain.Boons;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Vitals;
 using TravisRFrench.ActionPlatformerRoguelite.Content.Offerings;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Offerings;
+using TravisRFrench.ActionPlatformerRoguelite.Content.Effects;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Effects;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Players;
 using TravisRFrench.ActionPlatformerRoguelite.Content.Stats;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Stats;
@@ -72,7 +74,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
 
             offering.Apply(host);
 
-            Assert.That(damage.Base, Is.EqualTo(30f));
+            Assert.That(damage.Value, Is.EqualTo(30f));
             Assert.IsTrue(taken.Contains(offering));
             Assert.IsFalse(offering.CanApply(host));
         }
@@ -119,12 +121,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
             return offering;
         }
 
-        private static WeaponDamageBoon CreateWeaponUpgrade(bool isUnique, float amount)
+        private static BoonTemplate CreateWeaponUpgrade(bool isUnique, float amount)
         {
-            var offering = ScriptableObject.CreateInstance<WeaponDamageBoon>();
+            var modify = ScriptableObject.CreateInstance<ModifyStatEffectTemplate>();
+            SetField(modify, "statTarget", EffectStatTarget.AttackPower);
+            SetField(modify, "mode", ModifierStackingMode.Additive);
+            SetField(modify, "value", amount);
+            var offering = ScriptableObject.CreateInstance<BoonTemplate>();
             offering.name = "Sharpened Edge";
-            SetField(offering, "displayName", "Sharpened Edge");
-            SetField(offering, "amount", amount);
+            SetField(offering, "kind", BoonKind.WeaponUpgrade);
+            SetField(offering, "effects", new EffectTemplate[] { modify });
             SetField(offering, "isUnique", isUnique);
             return offering;
         }

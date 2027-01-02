@@ -7,8 +7,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
         private readonly float healthAmount;
         private readonly float manaAmount;
 
-        public RegisterSustainOnKillEffect(EffectSituation situation, float healthAmount, float manaAmount)
-            : base(situation)
+        public RegisterSustainOnKillEffect(EffectContext context, float healthAmount, float manaAmount)
+            : base(context)
         {
             this.healthAmount = healthAmount;
             this.manaAmount = manaAmount;
@@ -16,7 +16,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
 
         protected override void InvokeEffect()
         {
-            var relay = this.Situation.Host.SustainOnKillRelay;
+            var relay = this.Host.SustainOnKillRelay;
             relay?.Add(this.healthAmount, this.manaAmount);
         }
     }

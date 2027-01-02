@@ -59,7 +59,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
         [Test]
         public void Of_UsesTheAssetNameWhenTheOfferingHasNoId()
         {
-            var offering = ScriptableObject.CreateInstance<StatUpgradeBoon>();
+            var offering = ScriptableObject.CreateInstance<BoonTemplate>();
             offering.name = "MoveSpeed";
 
             try

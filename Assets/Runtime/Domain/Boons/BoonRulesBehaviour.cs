@@ -84,16 +84,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
             this.SyncDeathMarkVisual();
         }
 
-        public void AddMagnitude(string key, float amount)
-        {
-            this.state.AddMagnitude(key, amount);
-        }
-
-        public float Magnitude(string key)
-        {
-            return this.state.Magnitude(key);
-        }
-
         public void Clear()
         {
             this.ClearDeathMarkVisual();
@@ -110,6 +100,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
 
             this.FillBody(query);
             var scale = this.state.ModifyWeaponHit(query, this.Actions);
+            this.GetComponent<IFixedDamageRelicRelay>()?.NoteWeaponHit();
+            var manaStrike = this.GetComponent<IManaStrikeHitRelay>();
+            if (manaStrike != null)
+            {
+                scale = manaStrike.ApplyToWeaponHit(scale);
+            }
+
             this.SyncDeathMarkVisual();
             return scale;
         }
@@ -123,6 +120,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
         {
             this.state.NoteEquippedAbility(this.EquippedAbilityId());
             var scaled = this.state.ModifyAbilityHit(damage, targetCount, charge, manaFraction, target, sameBeat, this.Actions);
+            this.GetComponent<IFixedDamageRelicRelay>()?.NoteAbilityHit(target);
             this.SyncDeathMarkVisual();
             return scaled;
         }
@@ -194,7 +192,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                 var amount = this.state.ModifyAbilityHit(damage, targets, 1f, 0f, health, false, this.Actions);
                 if (amount > 0f)
                 {
-                    health.Health.TakeDamage(this, amount, null);
+                    health.Health.TakeDamage(this, amount, DamageType.None);
                 }
             }
         }
@@ -290,16 +288,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                 return false;
             }
 
-            var stun = component.GetComponent<StunMark>()
-                ?? component.GetComponentInParent<StunMark>();
-            return stun != null && stun.IsStunned;
+            return ConditionAilments.IsStunned(component.gameObject);
         }
 
         private bool IsCloaked()
         {
             var bank = this.GetComponent<IConditionBank>()
                 ?? this.GetComponentInParent<IConditionBank>();
-            if (bank != null && bank.CountByTemplateId(InvisibilityIds.TemplateId) > 0)
+            var hiding = this.GetComponent<InvisibilityHiding>()
+                ?? this.GetComponentInParent<InvisibilityHiding>();
+            if (hiding != null && hiding.IsHiddenFromEnemies)
             {
                 return true;
             }
@@ -381,7 +379,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                     continue;
                 }
 
-                health.Health.TakeDamage(this, amount, null);
+                health.Health.TakeDamage(this, amount, DamageType.None);
             }
         }
 
@@ -477,35 +475,36 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
             switch (id)
             {
                 case "bleed":
-                    return this.bleed != null ? this.bleed : this.bleed = RuntimeDot("bleed", "Bleed", 4f, false);
+                    return this.bleed != null ? this.bleed : this.bleed = RuntimeDot("Bleeding", 4f);
                 case "poison":
-                    return this.poison != null ? this.poison : this.poison = RuntimeDot("poison", "Poison", 4f, false);
+                    return this.poison;
                 case "burn":
-                    return this.burn != null ? this.burn : this.burn = RuntimeDot("burn", "Burn", 5f, false);
+                    return this.burn;
                 case "chill":
-                    return this.chill != null ? this.chill : this.chill = RuntimeDot("chill", "Chill", 0f, true);
+                    return this.chill;
                 default:
                     return null;
             }
         }
 
-        private static ConditionTemplate RuntimeDot(string id, string name, float perSecond, bool chill)
+        private static ConditionTemplate RuntimeDot(string name, float perSecond)
         {
-            var description = chill
-                ? "Moves more slowly."
-                : "Takes damage over time.";
+            EffectEntry[] ticks = null;
+            if (perSecond > 0f)
+            {
+                var damage = ScriptableObject.CreateInstance<DealDamageEffectTemplate>();
+                damage.hideFlags = HideFlags.HideAndDontSave;
+                ticks = new[] { new EffectEntry(damage, 1f) };
+            }
+
             return ConditionTemplate.CreateRuntime(
-                id,
                 name,
                 4f,
                 3,
                 false,
-                ConditionIncomingMitigation.None,
-                perSecond,
                 1f,
-                chill,
-                1.4f,
-                description: description);
+                onTickedEntries: ticks,
+                description: "Takes damage over time.");
         }
 
         private void SyncDeathMarkVisual()
@@ -536,9 +535,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                 return;
             }
 
-            if (bank.CountByTemplateId(DeathMarkIds.TemplateId) == 0)
+            if (bank.Count(template) == 0)
             {
-                bank.Apply(template, this.gameObject);
+                bank.Apply(template, this, this.gameObject);
             }
         }
 
@@ -550,11 +549,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                 return;
             }
 
+            var template = this.DeathMarkTemplate();
             var conditions = bank.Conditions;
             for (var i = conditions.Count - 1; i >= 0; i--)
             {
                 var condition = conditions[i];
-                if (condition != null && condition.TemplateId == DeathMarkIds.TemplateId)
+                if (condition != null && ReferenceEquals(condition.Template, template))
                 {
                     bank.Remove(condition);
                 }
@@ -564,7 +564,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
         private bool HasDeathMarkCondition(IHasHealth target)
         {
             var bank = this.FindBank(target);
-            return bank != null && bank.CountByTemplateId(DeathMarkIds.TemplateId) > 0;
+            var template = this.DeathMarkTemplate();
+            return bank != null && template != null && bank.Count(template) > 0;
         }
 
         private ConditionTemplate DeathMarkTemplate()
@@ -575,12 +576,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
             }
 
             this.deathMark = ConditionTemplate.CreateRuntime(
-                DeathMarkIds.TemplateId,
                 "Marked for Death",
                 0f,
                 1,
-                true,
-                ConditionIncomingMitigation.None);
+                true);
             return this.deathMark;
         }
 
@@ -642,10 +641,29 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                 return;
             }
 
-            bank.Apply(template, this.gameObject);
-            if (bank is ConditionBank concrete)
+            bank.Apply(template, this, this.gameObject, DotMagnitude(id));
+            if (bonus != 0f
+                && bank is ConditionBank concrete
+                && template != this.bleed
+                && template != this.poison
+                && template != this.burn)
             {
-                concrete.ArmLatestTick(template.Id, bonus);
+                concrete.ArmLatestTick(template, bonus);
+            }
+        }
+
+        private static float DotMagnitude(string id)
+        {
+            switch (id)
+            {
+                case "bleed":
+                    return 4f;
+                case "poison":
+                    return 4f;
+                case "burn":
+                    return 5f;
+                default:
+                    return 1f;
             }
         }
 
@@ -703,7 +721,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                     return;
                 }
 
-                target.Health?.TakeDamage(this.owner, amount, null);
+                target.Health?.TakeDamage(this.owner, amount, DamageType.None);
             }
 
             public override void ApplyDot(IHasHealth target, string conditionId, float bonusPerSecond)
@@ -774,7 +792,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                 if (source is Component component)
                 {
                     var health = component.GetComponent<IHasHealth>() ?? component.GetComponentInParent<IHasHealth>();
-                    health?.Health?.TakeDamage(this.owner, amount, null);
+                    health?.Health?.TakeDamage(this.owner, amount, DamageType.None);
                     return;
                 }
 

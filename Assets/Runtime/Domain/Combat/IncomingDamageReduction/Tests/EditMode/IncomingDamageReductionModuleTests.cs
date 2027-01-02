@@ -43,7 +43,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.IncomingDamageR
             var module = go.AddComponent<IncomingDamageReductionModule>();
             var template = ScriptableObject.CreateInstance<AddIncomingDamageReductionEffectTemplate>();
             SetField(template, "reductionFraction", 0.1f);
-            template.Create(new EffectSituation(module, module)).Invoke();
+            template.Create(EffectContexts.From(module, module)).Invoke();
 
             Assert.That(module.ReductionFraction, Is.EqualTo(0.1f).Within(0.001f));
 

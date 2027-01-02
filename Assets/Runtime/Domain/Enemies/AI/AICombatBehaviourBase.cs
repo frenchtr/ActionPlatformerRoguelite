@@ -213,12 +213,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Enemies.AI
             get
             {
                 var tempo = this.phaseProfile != null ? this.phaseProfile.TempoScale : 1f;
-                var chill = this.GetComponent<ChillMark>();
-                if (chill != null && chill.Active)
-                {
-                    tempo *= chill.Scale;
-                }
-
+                tempo *= ConditionAilments.ChillTempoScale(this.gameObject);
                 return tempo;
             }
         }

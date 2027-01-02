@@ -6,16 +6,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Content.Effects
     [CreateAssetMenu(
         fileName = "ReduceAbilityCooldownEffect",
         menuName = "Action Platformer/Effects/Reduce Ability Cooldown")]
-    public sealed class ReduceAbilityCooldownEffectTemplate : EffectTemplate
+    public sealed class ReduceAbilityCooldownEffectTemplate : ContentEffectTemplate
     {
         [SerializeField]
         private float amount = 0.5f;
 
         public float Amount => this.amount;
 
-        public override IEffect Create(EffectSituation situation)
+        public override IEffect Create(EffectContext context)
         {
-            return new ReduceAbilityCooldownEffect(situation, this.amount);
+            return new ReduceAbilityCooldownEffect(context, this.amount);
         }
     }
 }

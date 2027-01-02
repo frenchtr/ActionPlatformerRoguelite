@@ -40,8 +40,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Weapons
         private bool despawned;
         private bool pierces;
         private float hitLead;
+        private IDamageType damageType;
 
         public float Damage => this.damage;
+
+        public IDamageType Type => this.damageType ?? DamageType.None;
 
         public bool Pierces => this.pierces;
 
@@ -92,6 +95,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Weapons
             arrow.impactCue = launch.ImpactCue;
             arrow.surfaceCue = launch.SurfaceCue;
             arrow.pierces = launch.Pierces;
+            arrow.damageType = launch.DamageType;
             arrow.hitLead = nocked ? ShaftLength * 0.5f : 0f;
             return arrow;
         }
@@ -229,7 +233,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Weapons
                 }
             }
 
-            target.Health.TakeDamage(this.source, damage, null);
+            target.Health.TakeDamage(this.source, damage, this.Type);
             this.PublishShake(target);
             this.PlayCue(this.impactCue);
         }
@@ -479,6 +483,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Weapons
         public LayerMask HitMask;
         public Transform Owner;
         public IDamageSource Source;
+        public IDamageType DamageType;
         public float ShakeForce;
         public ISignalBus Bus;
         public IAudioService Audio;

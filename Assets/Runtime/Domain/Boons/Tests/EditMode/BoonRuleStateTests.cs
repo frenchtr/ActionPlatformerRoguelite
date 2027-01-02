@@ -22,11 +22,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Boons
         }
 
         [Test]
-        public void Nicked_HitsLighter()
+        public void Nicked_LeavesTheWeaponHitUnscaled()
         {
             var state = new BoonRuleState();
             state.Grant(BoonRuleId.Nicked, 0f, 0f);
-            Assert.That(state.ModifyWeaponHit(Hit(10f), new BoonActions()), Is.EqualTo(6.5f).Within(0.001f));
+            Assert.That(state.ModifyWeaponHit(Hit(10f), new BoonActions()), Is.EqualTo(10f).Within(0.001f));
         }
 
         [Test]
@@ -59,14 +59,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Boons
         }
 
         [Test]
-        public void EnchantedEdge_AddsDamageOnlyWhenPaid()
+        public void EnchantedEdge_LeavesTheWeaponHitUnscaled()
         {
             var state = new BoonRuleState();
             state.Grant(BoonRuleId.EnchantedEdge, 4f, 0f);
             var unpaid = new RecordingActions { Pay = false };
             Assert.That(state.ModifyWeaponHit(Hit(10f), unpaid), Is.EqualTo(10f).Within(0.001f));
             var paid = new RecordingActions { Pay = true };
-            Assert.That(state.ModifyWeaponHit(Hit(10f), paid), Is.EqualTo(14f).Within(0.001f));
+            Assert.That(state.ModifyWeaponHit(Hit(10f), paid), Is.EqualTo(10f).Within(0.001f));
         }
 
         [Test]
@@ -88,21 +88,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Boons
         }
 
         [Test]
-        public void AllIn_LocksParryAndBackstepAndDoublesWeaponHits()
+        public void AllIn_LocksParryAndBackstepWithoutScalingWeaponHits()
         {
             var state = new BoonRuleState();
             state.Grant(BoonRuleId.AllIn, 0f, 0f);
             Assert.That(state.IsLocked(VerbLock.Parry), Is.True);
             Assert.That(state.IsLocked(VerbLock.Backstep), Is.True);
-            Assert.That(state.ModifyWeaponHit(Hit(10f), new BoonActions()), Is.EqualTo(20f).Within(0.001f));
+            Assert.That(state.ModifyWeaponHit(Hit(10f), new BoonActions()), Is.EqualTo(10f).Within(0.001f));
         }
 
         [Test]
-        public void TheFrenzy_DoublesDamageAndIncoming()
+        public void TheFrenzy_RaisesIncomingWithoutScalingWeaponHits()
         {
             var state = new BoonRuleState();
             state.Grant(BoonRuleId.TheFrenzy, 0f, 0f);
-            Assert.That(state.ModifyWeaponHit(Hit(10f), new BoonActions()), Is.EqualTo(20f).Within(0.001f));
+            Assert.That(state.ModifyWeaponHit(Hit(10f), new BoonActions()), Is.EqualTo(10f).Within(0.001f));
             Assert.That(state.MitigateIncoming(10f, false, null, new BoonActions()), Is.EqualTo(15f).Within(0.001f));
         }
 
@@ -130,12 +130,24 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Boons
         }
 
         [Test]
-        public void Overload_TriplesAbilityAndHalvesWeapon()
+        public void Overload_LeavesAbilityAndWeaponHitsUnscaled()
         {
             var state = new BoonRuleState();
             state.Grant(BoonRuleId.Overload, 25f, 1.5f);
-            Assert.That(state.ModifyAbilityHit(10f, 1, 1f, 1f, null, false, new BoonActions()), Is.EqualTo(30f).Within(0.001f));
-            Assert.That(state.ModifyWeaponHit(Hit(10f), new BoonActions()), Is.EqualTo(5f).Within(0.001f));
+            Assert.That(state.ModifyAbilityHit(10f, 1, 1f, 1f, null, false, new BoonActions()), Is.EqualTo(10f).Within(0.001f));
+            Assert.That(state.ModifyWeaponHit(Hit(10f), new BoonActions()), Is.EqualTo(10f).Within(0.001f));
+        }
+
+        [Test]
+        public void Blindside_DoublesBehindAndHalvesTheRest()
+        {
+            var state = new BoonRuleState();
+            state.Grant(BoonRuleId.Blindside, 0f, 0f);
+            var behind = Hit(10f);
+            behind.IsBehind = true;
+            var front = Hit(10f);
+            Assert.That(state.ModifyWeaponHit(behind, new BoonActions()), Is.EqualTo(20f).Within(0.001f));
+            Assert.That(state.ModifyWeaponHit(front, new BoonActions()), Is.EqualTo(5f).Within(0.001f));
         }
 
         [Test]
@@ -552,7 +564,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Boons
 
     public class RuleBoonAssetTests
     {
-        [TestCase("Mana Strike", 3)]
         [TestCase("Overchannel", 4)]
         [TestCase("Smite", 5)]
         [TestCase("Spellblade", 6)]
@@ -599,7 +610,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Boons
         [TestCase("Martyr", 47)]
         [TestCase("Trollblood", 48)]
         [TestCase("Cheat Death", 49)]
-        [TestCase("Corpse Burst", 50)]
+        [TestCase("Corpse Burst", 0)]
         [TestCase("Executioner", 51)]
         [TestCase("Warlord", 52)]
         [TestCase("Momentum", 53)]
@@ -657,9 +668,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Boons
         [Test]
         public void BowScalars_AreFiltered()
         {
-            var far = AssetDatabase.LoadAssetAtPath<WeaponDamageBoon>("Assets/Runtime/Content/Offerings/Deadeye.asset");
-            var full = AssetDatabase.LoadAssetAtPath<WeaponDamageBoon>("Assets/Runtime/Content/Offerings/Marksman.asset");
-            var linger = AssetDatabase.LoadAssetAtPath<WeaponDamageBoon>("Assets/Runtime/Content/Offerings/Sweep.asset");
+            var far = AssetDatabase.LoadAssetAtPath<BoonTemplate>("Assets/Runtime/Content/Offerings/Deadeye.asset");
+            var full = AssetDatabase.LoadAssetAtPath<BoonTemplate>("Assets/Runtime/Content/Offerings/Marksman.asset");
+            var linger = AssetDatabase.LoadAssetAtPath<BoonTemplate>("Assets/Runtime/Content/Offerings/Sweep.asset");
             Assert.That(far.WeaponFilter, Is.EqualTo(WeaponOfferFilter.BowOnly));
             Assert.That(full.WeaponFilter, Is.EqualTo(WeaponOfferFilter.BowOnly));
             Assert.That(linger.WeaponFilter, Is.EqualTo(WeaponOfferFilter.MeleeOnly));
@@ -668,11 +679,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Boons
         [Test]
         public void ConditionalMagnitudes_RequireTheirRule()
         {
-            var nick = AssetDatabase.LoadAssetAtPath<StatUpgradeBoon>("Assets/Runtime/Content/Offerings/Lacerate.asset");
-            var edge = AssetDatabase.LoadAssetAtPath<StatUpgradeBoon>("Assets/Runtime/Content/Offerings/Overcharge.asset");
-            var retreat = AssetDatabase.LoadAssetAtPath<StatUpgradeBoon>("Assets/Runtime/Content/Offerings/Disengage.asset");
-            Assert.That(nick.RequiresBoonId, Is.EqualTo("nicked"));
-            Assert.That(edge.RequiresBoonId, Is.EqualTo("enchanted-edge"));
+            var nick = AssetDatabase.LoadAssetAtPath<BoonTemplate>("Assets/Runtime/Content/Offerings/Lacerate.asset");
+            var edge = AssetDatabase.LoadAssetAtPath<BoonTemplate>("Assets/Runtime/Content/Offerings/Overcharge.asset");
+            var retreat = AssetDatabase.LoadAssetAtPath<BoonTemplate>("Assets/Runtime/Content/Offerings/Disengage.asset");
+            Assert.That(nick.RequiresBoon, Is.SameAs(
+                AssetDatabase.LoadAssetAtPath<RelicDefinition>(
+                    "Assets/Runtime/Content/Boons/Relics/Hemorrhage.asset")));
+            Assert.That(edge.RequiresBoon, Is.SameAs(
+                AssetDatabase.LoadAssetAtPath<RelicDefinition>(
+                    "Assets/Runtime/Content/Boons/Relics/Mana Strike.asset")));
             Assert.That(retreat.RequiresVerb, Is.EqualTo(VerbLock.Backstep));
             Assert.That(nick.MaxStacks, Is.EqualTo(3));
         }
