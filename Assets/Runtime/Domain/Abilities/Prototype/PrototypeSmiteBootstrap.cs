@@ -12,6 +12,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities.Prototype
         private AbilityCasterModule caster;
         private PrototypeSmiteHitRelay relay;
         private PrototypeSmiteGlow glow;
+        private PrototypeSmiteAudio audio;
+        private bool wasChanneling;
         private float retry;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -49,21 +51,25 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities.Prototype
             }
 
             this.EnsureRelay();
+            this.RefreshChannel();
             this.RefreshGlow();
             this.RefreshOverlay();
         }
 
         private void OnGUI()
         {
-            const int width = 430;
+            const int width = 520;
             const float top = 168f;
-            GUI.Box(new Rect(8f, top, width, 118f), "PROTOTYPE Smite Ability");
-            GUI.Label(new Rect(16f, top + 20f, width - 16f, 18f), "Hold Ability to channel stacks. Next weapon hit dumps.");
+            GUI.Box(new Rect(8f, top, width, 136f), "PROTOTYPE Smite Ability");
+            GUI.Label(new Rect(16f, top + 20f, width - 16f, 18f), "Hold to charge. Early release refunds reserved mana.");
             GUI.Label(new Rect(16f, top + 38f, width - 16f, 18f), "Phase: " + PrototypeSmiteRuntime.Phase);
             GUI.Label(new Rect(16f, top + 56f, width - 16f, 18f), PrototypeSmiteRuntime.Detail);
             GUI.Label(new Rect(16f, top + 74f, width - 16f, 18f), "Last burst: " + PrototypeSmiteRuntime.LastBurst);
             GUI.Label(
                 new Rect(16f, top + 92f, width - 16f, 18f),
+                $"reserved {PrototypeSmiteRuntime.ReservedMana:0}/{PrototypeSmiteRuntime.ManaPerStack:0}  button {PrototypeSmiteRuntime.ButtonPhase}  sfx {PrototypeSmiteRuntime.LastSfx}");
+            GUI.Label(
+                new Rect(16f, top + 110f, width - 16f, 18f),
                 $"burst {PrototypeSmiteDamage.BaselineBurst:0}+{PrototypeSmiteDamage.BurstPerExtraStack:0}/extra    untyped (Solar later)");
         }
 
@@ -72,6 +78,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities.Prototype
             this.caster.ActiveAbility?.Cancel(includeActive: true);
             var ability = PrototypeSmiteFactory.Create(this.caster.AbilitiesRoot);
             this.caster.AdoptAbility(ability);
+            PrototypeSmiteRuntime.ReservedMana = 0f;
             PrototypeSmiteRuntime.Phase = "ready";
             PrototypeSmiteRuntime.Detail = "Smite equipped";
         }
@@ -93,6 +100,27 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities.Prototype
             }
         }
 
+        private void RefreshChannel()
+        {
+            if (this.audio == null)
+            {
+                this.audio = PrototypeSmiteAudio.Ensure(this.gameObject);
+            }
+
+            var ability = this.caster.ActiveAbility;
+            var channeling = ability != null && ability.State == AbilityState.Channeling;
+            var reserved = PrototypeSmiteRuntime.ReservedMana;
+            if (this.wasChanneling && !channeling)
+            {
+                var infusion = ability != null ? ability.GetComponent<PrototypeSmiteDelivery>() : null;
+                infusion?.RefundIfNeeded(this.caster.gameObject);
+            }
+
+            var stacks = PrototypeSmiteRuntime.CountStacks(this.caster.gameObject);
+            this.audio.SetCharging(channeling, stacks, reserved);
+            this.wasChanneling = channeling;
+        }
+
         private void RefreshGlow()
         {
             if (this.glow == null)
@@ -102,7 +130,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities.Prototype
             }
 
             var stacks = PrototypeSmiteRuntime.CountStacks(this.caster.gameObject);
-            this.glow.Refresh(this.caster.gameObject, stacks);
+            var charging = this.caster.ActiveAbility != null
+                && this.caster.ActiveAbility.State == AbilityState.Channeling;
+            this.glow.Refresh(this.caster.gameObject, stacks, charging);
         }
 
         private void RefreshOverlay()
@@ -125,7 +155,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities.Prototype
             }
 
             PrototypeSmiteRuntime.Detail =
-                $"state {state}  mana {mana:0}  stacks {stacks}  glow={(stacks > 0 ? "on" : "off")}";
+                $"state {state}  mana {mana:0}  stacks {stacks}  glow={(stacks > 0 || (ability != null && ability.State == AbilityState.Channeling) ? "on" : "off")}";
         }
     }
 }

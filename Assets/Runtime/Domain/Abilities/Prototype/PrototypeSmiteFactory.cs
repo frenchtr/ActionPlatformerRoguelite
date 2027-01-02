@@ -16,6 +16,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities.Prototype
             host.AddComponent<ChannelHoldTrigger>();
             var channel = host.AddComponent<ChannelDelivery>();
             channel.TickInterval = PrototypeSmiteRuntime.ChannelTickSeconds;
+            SetTickIntervalUnclamped(channel, PrototypeSmiteRuntime.ChannelTickSeconds);
             host.AddComponent<SelfAim>();
             var infusion = host.AddComponent<PrototypeSmiteDelivery>();
             var identity = host.AddComponent<SignatureAbilityIdentity>();
@@ -23,11 +24,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities.Prototype
             var ability = host.AddComponent<Ability>();
             ability.AutoBindFromSiblings();
             var mana = host.AddComponent<ManaCost>();
-            mana.Amount = PrototypeSmiteRuntime.ManaCost;
+            mana.Amount = PrototypeSmiteRuntime.ManaPerTick;
             ability.BindChannelTickComponents(
                 new MonoBehaviour[] { infusion, mana },
                 new MonoBehaviour[] { mana });
             return ability;
+        }
+
+        private static void SetTickIntervalUnclamped(ChannelDelivery channel, float seconds)
+        {
+            var field = typeof(ChannelDelivery).GetField(
+                "tickInterval",
+                System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+            field?.SetValue(channel, Mathf.Max(0.001f, seconds));
         }
     }
 }

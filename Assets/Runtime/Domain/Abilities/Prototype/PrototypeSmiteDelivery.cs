@@ -4,16 +4,17 @@ using UnityEngine;
 namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities.Prototype
 {
     /// <summary>
-    /// PROTOTYPE: each channel tick adds one Smite stack.
-    /// Denied when the next tick cannot pay mana.
+    /// PROTOTYPE: each channel tick reserves 1 mana. A stack lands when
+    /// reserved mana reaches the stack cost. Incomplete reservation refunds
+    /// when the channel ends.
     /// </summary>
-    public sealed class PrototypeSmiteDelivery : MonoBehaviour, IAbilityCondition, IAbilityEffect
+    public sealed class PrototypeSmiteDelivery : MonoBehaviour, IAbilityCondition, IAbilityEffect, IManaRestoreSource
     {
         public bool Evaluate(AbilityContext context)
         {
             var owner = context?.Owner;
             var mana = ReadMana(owner);
-            return mana != null && (mana.IsFrozen || mana.Current.Value >= PrototypeSmiteRuntime.ManaCost);
+            return mana != null && (mana.IsFrozen || mana.Current.Value >= PrototypeSmiteRuntime.ManaPerTick);
         }
 
         public void Apply(AbilityContext context)
@@ -27,11 +28,26 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities.Prototype
                 return;
             }
 
+            PrototypeSmiteRuntime.ReservedMana += PrototypeSmiteRuntime.ManaPerTick;
+            PrototypeSmiteRuntime.Phase = "channeling";
+            if (PrototypeSmiteRuntime.ReservedMana + 0.001f < PrototypeSmiteRuntime.ManaPerStack)
+            {
+                PrototypeSmiteRuntime.Detail =
+                    $"reserving {PrototypeSmiteRuntime.ReservedMana:0}/{PrototypeSmiteRuntime.ManaPerStack:0}";
+                return;
+            }
+
+            PrototypeSmiteRuntime.ReservedMana = 0f;
             bank.Apply(PrototypeSmiteRuntime.Template, owner);
             var stacks = PrototypeSmiteRuntime.CountStacks(owner);
-            PrototypeSmiteRuntime.Phase = "channeling";
             PrototypeSmiteRuntime.Detail = $"Smite stacks {stacks}";
             PrototypeSmiteGlow.PulseInfuse(owner, stacks);
+            PrototypeSmiteAudio.PlayStackLock();
+        }
+
+        public void RefundIfNeeded(GameObject owner)
+        {
+            PrototypeSmiteRuntime.RefundReserved(owner, this);
         }
 
         private static IMana ReadMana(GameObject owner)

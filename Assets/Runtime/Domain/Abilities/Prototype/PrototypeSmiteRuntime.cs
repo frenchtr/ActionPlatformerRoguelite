@@ -8,9 +8,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities.Prototype
     /// <summary>PROTOTYPE shared Smite state. Not production.</summary>
     public static class PrototypeSmiteRuntime
     {
-        public const float ManaCost = 25f;
+        public const float ManaPerTick = 1f;
 
-        public const float ChannelTickSeconds = 0.4f;
+        public const float ManaPerStack = 25f;
+
+        public const float ChannelTickSeconds = 0.016f;
 
         private static readonly FieldInfo IconField =
             typeof(ConditionTemplate).GetField("icon", BindingFlags.Instance | BindingFlags.NonPublic);
@@ -28,6 +30,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities.Prototype
         public static int LastConsumedStacks { get; set; }
 
         public static float LastBurstDamage { get; set; }
+
+        public static float ReservedMana { get; set; }
+
+        public static string LastSfx { get; set; } = "none";
+
+        public static string ButtonPhase { get; set; } = "idle";
 
         public static Sprite AbilityIcon
         {
@@ -117,6 +125,35 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities.Prototype
             }
 
             return consumed;
+        }
+
+        public static IMana FindMana(GameObject owner)
+        {
+            if (owner == null)
+            {
+                return null;
+            }
+
+            return owner.GetComponent<IHasMana>()?.Mana
+                ?? owner.GetComponentInParent<IHasMana>()?.Mana;
+        }
+
+        public static void RefundReserved(GameObject owner, IManaRestoreSource source)
+        {
+            var reserved = ReservedMana;
+            ReservedMana = 0f;
+            if (reserved <= 0f)
+            {
+                return;
+            }
+
+            var mana = FindMana(owner);
+            if (mana == null || mana.IsFrozen)
+            {
+                return;
+            }
+
+            mana.Restore(source, reserved);
         }
 
         public static float ReadMana(GameObject owner)
