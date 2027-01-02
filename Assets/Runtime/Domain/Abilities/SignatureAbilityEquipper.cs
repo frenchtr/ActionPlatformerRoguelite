@@ -49,13 +49,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
                 return true;
             }
 
-            if (string.Equals(id, SignatureAbilityIds.Pulse, System.StringComparison.Ordinal))
-            {
-                caster.EnsureSignaturePulse();
-                return caster.ActiveAbility != null
-                    && string.Equals(caster.EquippedAbilityId, SignatureAbilityIds.Pulse, System.StringComparison.Ordinal);
-            }
-
             return false;
         }
 

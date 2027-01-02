@@ -28,8 +28,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Boons
         private const string SmitePath = "Assets/Runtime/Content/Boons/Relics/Smite.asset";
         private const string CatalogPath =
             "Assets/Runtime/Content/Abilities/Signature Ability Catalog.asset";
-        private const string PulsePresentationPath =
-            "Assets/Runtime/Content/Abilities/Pulse Presentation.asset";
+        private const string SkyfallPresentationPath =
+            "Assets/Runtime/Content/Abilities/Skyfall Presentation.asset";
 
         [Test]
         public void Resolve_FillsThePlaceholderFromTheBoundEffect()
@@ -215,10 +215,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Boons
         public void AbilityCard_ShowsLiveDamageRadiusAndScalingIcons()
         {
             var catalog = AssetDatabase.LoadAssetAtPath<SignatureAbilityCatalog>(CatalogPath);
-            var presentation = AssetDatabase.LoadAssetAtPath<AbilityPresentation>(PulsePresentationPath);
+            var presentation = AssetDatabase.LoadAssetAtPath<AbilityPresentation>(SkyfallPresentationPath);
             Assert.That(catalog, Is.Not.Null);
             Assert.That(presentation, Is.Not.Null);
-            Assert.That(catalog.TryGet(SignatureAbilityIds.Pulse, out var entry), Is.True);
+            Assert.That(catalog.TryGet(SignatureAbilityIds.Skyfall, out var entry), Is.True);
 
             var graph = new PlayerStatGraph();
             graph.SetAbilityPowerBase(55f);
@@ -235,7 +235,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Boons
 
             Assert.That(resolved, Does.Contain("<sprite name=\"ability-power\">"));
             Assert.That(resolved, Does.Contain("<sprite name=\"ability-radius\">"));
-            Assert.That(plain, Is.EqualTo("Blast nearby foes for 55 damage in a 2.2 radius."));
+            Assert.That(plain, Is.EqualTo("Leave the floor, pick a landing, plunge, and hold a superhero landing that blasts foes away for 55 damage in a 2.8 radius."));
         }
 
         [Test]

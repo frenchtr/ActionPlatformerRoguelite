@@ -17,7 +17,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Homes.Signature
     public class SignatureAbilityPresenterTests
     {
         [Test]
-        public void Refresh_ListsEveryCatalogEntry_AndMarksTheEquippedPulse()
+        public void Refresh_ListsEveryCatalogEntry_AndMarksTheEquippedDefault()
         {
             var service = CreateService();
             var catalog = CreateCatalog();
@@ -26,7 +26,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Homes.Signature
             presenter.Initialize();
 
             Assert.That(view.Rows, Has.Count.EqualTo(2));
-            Assert.That(view.Rows[0].Id, Is.EqualTo(SignatureAbilityIds.Pulse));
+            Assert.That(view.Rows[0].Id, Is.EqualTo(SignatureAbilityIds.Default));
             Assert.That(view.Rows[0].IsEquipped, Is.True);
             Assert.That(view.Rows[0].Icon, Is.Null);
             Assert.That(view.Rows[1].Id, Is.EqualTo("test-slash"));
@@ -90,7 +90,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Homes.Signature
             var catalog = ScriptableObject.CreateInstance<SignatureAbilityCatalog>();
             SetField(catalog, "entries", new[]
             {
-                Entry(SignatureAbilityIds.Pulse, "Signature Pulse", "Blast nearby foes."),
+                Entry(SignatureAbilityIds.Default, "Skyfall", "Leave the floor, pick a landing, plunge, and hold a superhero landing that blasts foes away."),
                 Entry("test-slash", "Test Slash", "A test ability."),
             });
             return catalog;

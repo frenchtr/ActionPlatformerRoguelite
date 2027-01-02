@@ -271,7 +271,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Application.Runs
             this.runSession.BeginRun(kit, this.ResolveEquippedStartingWeaponId());
             var equipped = this.runMetaBootstrap != null
                 ? this.runMetaBootstrap.EquippedSignatureAbilityId
-                : SignatureAbilityIds.Pulse;
+                : SignatureAbilityIds.Default;
             this.runSession.SetAbilityId(equipped);
         }
 

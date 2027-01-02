@@ -121,7 +121,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Application.Homes
         public string EquippedSignatureAbilityId =>
             this.metaProgression != null
                 ? this.metaProgression.EquippedSignatureAbilityId
-                : SignatureAbilityIds.Pulse;
+                : SignatureAbilityIds.Default;
 
         private void Awake()
         {
@@ -235,7 +235,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Application.Homes
         }
 
         /// <summary>
-        /// Puts the saved signature ability on the live caster. Empty or unknown ids equip the pulse.
+        /// Puts the saved Ability on the live caster. Empty, unknown, or retired ids equip the default Loadout Ability.
         /// </summary>
         public void ApplyEquippedSignatureAbility()
         {
