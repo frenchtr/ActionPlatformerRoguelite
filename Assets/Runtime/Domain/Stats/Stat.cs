@@ -11,6 +11,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Stats
     {
         private readonly List<StatModifier> modifiers = new();
         private float baseValue;
+        private float derivedFlat;
 
         public event Action Changed;
 
@@ -28,6 +29,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Stats
         public float Value { get; private set; }
 
         public IReadOnlyList<StatModifier> Modifiers => this.modifiers;
+
+        /// <summary>
+        /// Extra flat applied with <see cref="Base"/> before modifiers.
+        /// The player stat graph writes this from Might. It is not a modifier.
+        /// </summary>
+        internal float DerivedFlat
+        {
+            get => this.derivedFlat;
+            set => this.derivedFlat = value;
+        }
 
         public void AddModifier(StatModifier modifier)
         {
@@ -94,7 +105,22 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Stats
         /// </summary>
         public void Recalculate()
         {
-            var value = this.baseValue;
+            this.Value = this.Compute(this.baseValue);
+        }
+
+        /// <summary>
+        /// Same order as <see cref="Recalculate"/>, starting from
+        /// <paramref name="fromBase"/> plus this stat's own <see cref="Base"/>.
+        /// Keyword ticks pass the effect's live Bleed value as <paramref name="fromBase"/>.
+        /// </summary>
+        public float Evaluate(float fromBase)
+        {
+            return this.Compute(fromBase + this.baseValue);
+        }
+
+        private float Compute(float startBase)
+        {
+            var value = startBase + this.derivedFlat;
 
             if (this.modifiers.Count > 0)
             {
@@ -142,7 +168,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Stats
                 }
             }
 
-            this.Value = value;
+            return value;
         }
 
         private List<List<StatModifier>> BuildOrderedGroups()

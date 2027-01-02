@@ -157,7 +157,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Boons.Relics
         private static ModifyStatEffectTemplate CreateWeaponDamage(float amount)
         {
             var template = ScriptableObject.CreateInstance<ModifyStatEffectTemplate>();
-            SetField(template, "statTarget", EffectStatTarget.WeaponDamage);
+            SetField(template, "statTarget", EffectStatTarget.AttackPower);
             SetField(template, "mode", ModifierStackingMode.Additive);
             SetField(template, "value", amount);
             return template;

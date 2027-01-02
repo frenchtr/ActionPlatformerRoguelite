@@ -151,7 +151,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Boons.Evolution
             }
 
             var modify = ScriptableObject.CreateInstance<ModifyStatEffectTemplate>();
-            SetField(modify, "statTarget", EffectStatTarget.WeaponDamage);
+            SetField(modify, "statTarget", EffectStatTarget.AttackPower);
             SetField(modify, "mode", ModifierStackingMode.Additive);
             SetField(modify, "value", amount);
             return modify;
@@ -182,6 +182,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Boons.Evolution
             public string DisplayName => this.Id;
             public string Description => this.Id;
             public Sprite Icon => null;
+            public BoonRuleId Rule => BoonRuleId.None;
+
+            public System.Collections.Generic.IReadOnlyList<TravisRFrench.ActionPlatformerRoguelite.Domain.Effects.EffectTemplate> Effects =>
+                System.Array.Empty<TravisRFrench.ActionPlatformerRoguelite.Domain.Effects.EffectTemplate>();
 
             public void OnAcquired(IRunHost host)
             {

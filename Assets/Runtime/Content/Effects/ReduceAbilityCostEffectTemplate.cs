@@ -6,16 +6,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Content.Effects
     [CreateAssetMenu(
         fileName = "ReduceAbilityCostEffect",
         menuName = "Action Platformer/Effects/Reduce Ability Cost")]
-    public sealed class ReduceAbilityCostEffectTemplate : EffectTemplate
+    public sealed class ReduceAbilityCostEffectTemplate : ContentEffectTemplate
     {
         [SerializeField]
         private float amount = 5f;
 
         public float Amount => this.amount;
 
-        public override IEffect Create(EffectSituation situation)
+        public override IEffect Create(EffectContext context)
         {
-            return new ReduceAbilityCostEffect(situation, this.amount);
+            return new ReduceAbilityCostEffect(context, this.amount);
         }
     }
 }

@@ -7,8 +7,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
     {
         private readonly IConditionTemplate conditionTemplate;
 
-        public ApplyConditionEffect(EffectSituation situation, IConditionTemplate conditionTemplate)
-            : base(situation)
+        public ApplyConditionEffect(EffectContext context, IConditionTemplate conditionTemplate)
+            : base(context)
         {
             this.conditionTemplate = conditionTemplate;
         }
@@ -20,28 +20,37 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
                 return;
             }
 
-            var bank = this.Situation.Host.ConditionBank;
+            var bank = this.Host.ConditionBank;
             if (bank == null)
             {
                 return;
             }
 
-            bank.Apply(this.conditionTemplate, ResolveSourceObject(this.Situation));
+            bank.Apply(
+                this.conditionTemplate,
+                this.Source,
+                this.ResolveOriginator(),
+                this.Context.Magnitude);
         }
 
-        private static GameObject ResolveSourceObject(EffectSituation situation)
+        private GameObject ResolveOriginator()
         {
-            if (situation.Source is GameObject gameObject)
+            if (this.Context.Originator != null)
             {
-                return gameObject;
+                return this.Context.Originator;
             }
 
-            if (situation.Source is Condition condition)
+            if (this.Source is IGameObjectEffectSource identity)
             {
-                return condition.Source;
+                return identity.GameObject;
             }
 
-            if (situation.Host?.HostComponent is Component component)
+            if (this.Source is ICondition condition)
+            {
+                return condition.Originator;
+            }
+
+            if (this.Host?.HostComponent is Component component)
             {
                 return component.gameObject;
             }

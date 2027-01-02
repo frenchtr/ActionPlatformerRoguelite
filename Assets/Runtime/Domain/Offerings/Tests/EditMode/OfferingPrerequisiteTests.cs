@@ -125,9 +125,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
             var loosePrefab = BuildWeapon("Loose");
             var cleaver = CreateWeapon("cleaver", cleaverPrefab);
             var greatsword = CreateWeapon("greatsword", greatswordPrefab);
-            var gated = ScriptableObject.CreateInstance<WeaponDamageBoon>();
+            var gated = ScriptableObject.CreateInstance<BoonTemplate>();
             gated.name = "Riposte Honing";
-            SetField(gated, "displayName", "Riposte Honing");
+            SetField(gated, "kind", BoonKind.WeaponUpgrade);
             SetField(gated, "prerequisites", new[] { RequiresWeapon(cleaver) });
             var host = new Host()
                 .With<IWeaponLoadout>(weapon)

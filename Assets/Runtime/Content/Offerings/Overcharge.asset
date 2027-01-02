@@ -9,25 +9,24 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e6eebe3e3a3d4750a1d37bcfaca0d755, type: 3}
+  m_Script: {fileID: 11500000, guid: aa7bf0365d4345d599dc7fcbc53a8989, type: 3}
   m_Name: Overcharge
-  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Content::TravisRFrench.ActionPlatformerRoguelite.Content.Boons.StatUpgradeBoon
-  displayName: Overcharge
-  description: Mana-charged weapon hits spend 2 more mana and deal that much extra damage.
-  icon: {fileID: 21300000, guid: e9fe08aa61009b348bcc86e9821f26bd, type: 3}
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Content::TravisRFrench.ActionPlatformerRoguelite.Content.Boons.BoonTemplate
   effects:
   - {fileID: 2000000001}
   kind: 5
-  requiresBoonId: enchanted-edge
   isUnique: 0
   tags:
   - 3
+  prerequisites: []
   maxStacks: 3
   rarity: 0
   rankMode: 0
   rankValues: []
-  rankDescriptionFormat: ""
-
+  weaponFilter: 0
+  requiresBoon: {fileID: 11400000, guid: a1c0e1f0000000000000000000000c01, type: 2}
+  requiresVerb: 0
+  excludedIds: []
 --- !u!114 &2000000001
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -37,8 +36,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: a1c0e1f0000000000000000000000a05, type: 3}
+  m_Script: {fileID: 11500000, guid: 3104946cae2c4b7bb47d7bbee1d01f07, type: 3}
   m_Name: Overcharge Effect
-  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Content::TravisRFrench.ActionPlatformerRoguelite.Content.Effects.AddBoonMagnitudeEffectTemplate
-  key: enchanted-mana
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Content::TravisRFrench.ActionPlatformerRoguelite.Content.Effects.AddManaStrikeCostEffectTemplate
   amount: 2

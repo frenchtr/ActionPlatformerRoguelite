@@ -16,7 +16,8 @@ MonoBehaviour:
   displayName: Mirror Image
   description: "The ability deals 70% damage. A dash or backstep leaves an image that hits enemies within 2.5 meters for your ability damage."
   icon: {fileID: 21300000, guid: 79927b15981bcbd4598cd51c224a8551, type: 3}
-  effects: []
+  effects:
+  - {fileID: 2000000001}
   requiresMetaUnlock: 0
   rule: 37
   rulePrimary: 0
@@ -29,3 +30,21 @@ MonoBehaviour:
   rankMode: 0
   rankValues: []
   rankDescriptionFormat: ""
+
+--- !u!114 &2000000001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 84bf5ea2fe6540caa81fc30d84193e56, type: 3}
+  m_Name: Mirror Image Ability Power
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Content::TravisRFrench.ActionPlatformerRoguelite.Content.Effects.ModifyStatEffectTemplate
+  statTarget: 4
+  mode: 2
+  value: 0.7
+  modifierGroup: {fileID: 0}
+  fallbackGroupPriority: 0

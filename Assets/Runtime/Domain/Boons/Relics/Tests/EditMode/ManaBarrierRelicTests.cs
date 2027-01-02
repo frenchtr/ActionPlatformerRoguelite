@@ -61,12 +61,22 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Boons.Relics
             this.player.SetActive(true);
 
             this.template = ScriptableObject.CreateInstance<ConditionTemplate>();
-            SetField(this.template, "id", "mana-barrier");
             SetField(this.template, "displayName", "Mana Barrier");
             SetField(this.template, "duration", 0f);
             SetField(this.template, "maxStacks", 1);
             SetField(this.template, "persistsUntilRemoved", true);
-            SetField(this.template, "incomingMitigation", ConditionIncomingMitigation.SpendManaBeforeHealth);
+            var mitigate = ScriptableObject.CreateInstance<DamageMitigatorEffectTemplate>();
+            var clear = ScriptableObject.CreateInstance<RemoveDamageMitigatorEffectTemplate>();
+            this.created.Add(mitigate);
+            this.created.Add(clear);
+            SetField(
+                this.template,
+                "onAppliedEntries",
+                new[] { new EffectEntry(mitigate, 1f) });
+            SetField(
+                this.template,
+                "onRemovedEntries",
+                new[] { new EffectEntry(clear, 0f) });
 
             ISignalBus bus = this.signalBus;
             bus.Subscribe<DamagedSignal>(signal =>
@@ -122,10 +132,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Boons.Relics
             relic.Apply(host);
 
             Assert.That(inventory.Owns(relic), Is.True);
-            Assert.That(this.bank.CountByTemplateId("mana-barrier"), Is.EqualTo(1));
+            Assert.That(this.bank.Count(this.template), Is.EqualTo(1));
 
             this.bank.Tick(100f);
-            Assert.That(this.bank.CountByTemplateId("mana-barrier"), Is.EqualTo(1));
+            Assert.That(this.bank.Count(this.template), Is.EqualTo(1));
 
             Object.DestroyImmediate(relic);
         }
@@ -239,7 +249,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Boons.Relics
         {
             var hitDuringDispel = ScriptableObject.CreateInstance<HitDuringDispelEffectTemplate>();
             hitDuringDispel.Health = this.health.Health;
-            SetField(this.template, "onDispelledEffects", new EffectTemplate[] { hitDuringDispel });
+            SetField(
+                this.template,
+                "onDispelledEntries",
+                new[] { new EffectEntry(hitDuringDispel, 0f) });
             this.ApplyBarrier();
 
             Assert.That(this.bank.Dispel(this.bank.Conditions[0]), Is.True);
@@ -264,12 +277,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Boons.Relics
         }
 
         [Test]
-        public void UnconfiguredTemplate_StillSoaksAfterTicks()
+        public void UnconfiguredTemplate_AppliesWithoutSoaking()
         {
             var blank = ScriptableObject.CreateInstance<ConditionTemplate>();
-            SetField(blank, "id", "mana-barrier");
             SetField(blank, "duration", 0f);
             SetField(blank, "maxStacks", 1);
+            SetField(blank, "persistsUntilRemoved", true);
 
             var inventory = new RelicInventory();
             var relic = this.CreateRelic(blank);
@@ -278,33 +291,34 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Boons.Relics
             this.health.Health.TakeDamage(null, 30f, null);
 
             Assert.That(this.bank.Conditions.Count, Is.EqualTo(1));
-            Assert.That(this.mana.Mana.Current.Value, Is.EqualTo(85f));
-            Assert.That(this.health.Health.Current.Value, Is.EqualTo(85f));
-            Assert.That(this.spentCount, Is.EqualTo(1));
-            Assert.That(this.spentAmount, Is.EqualTo(15f));
+            Assert.That(this.mana.Mana.Current.Value, Is.EqualTo(100f));
+            Assert.That(this.health.Health.Current.Value, Is.EqualTo(70f));
+            Assert.That(this.spentCount, Is.EqualTo(0));
             Assert.That(this.damagedCount, Is.EqualTo(1));
-            Assert.That(this.damagedAmount, Is.EqualTo(15f));
+            Assert.That(this.damagedAmount, Is.EqualTo(30f));
 
             Object.DestroyImmediate(relic);
             Object.DestroyImmediate(blank);
         }
 
         [Test]
-        public void MissingTemplate_StillSoaksAfterTicks()
+        public void MissingTemplate_DoesNothingAndLogsOneEditorError()
         {
             var inventory = new RelicInventory();
             var relic = this.CreateRelic(null, false);
+            UnityEngine.TestTools.LogAssert.Expect(
+                UnityEngine.LogType.Error,
+                TravisRFrench.ActionPlatformerRoguelite.Domain.Effects.EnableManaBarrierEffect.MissingTemplateError);
             relic.Apply(new FakeHost(inventory, this.bank));
             this.bank.Tick(30f);
             this.health.Health.TakeDamage(null, 30f, null);
 
-            Assert.That(this.bank.Conditions.Count, Is.EqualTo(1));
-            Assert.That(this.mana.Mana.Current.Value, Is.EqualTo(85f));
-            Assert.That(this.health.Health.Current.Value, Is.EqualTo(85f));
-            Assert.That(this.spentCount, Is.EqualTo(1));
-            Assert.That(this.spentAmount, Is.EqualTo(15f));
+            Assert.That(this.bank.Conditions.Count, Is.EqualTo(0));
+            Assert.That(this.mana.Mana.Current.Value, Is.EqualTo(100f));
+            Assert.That(this.health.Health.Current.Value, Is.EqualTo(70f));
+            Assert.That(this.spentCount, Is.EqualTo(0));
             Assert.That(this.damagedCount, Is.EqualTo(1));
-            Assert.That(this.damagedAmount, Is.EqualTo(15f));
+            Assert.That(this.damagedAmount, Is.EqualTo(30f));
 
             Object.DestroyImmediate(relic);
         }
@@ -322,7 +336,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Boons.Relics
 
         private void ApplyBarrier()
         {
-            this.bank.Apply(this.template, this.player);
+            this.bank.Apply(this.template, this.player, this.player, 0.5f);
         }
 
         private RelicDefinition CreateRelic(ConditionTemplate acquired = null, bool assignAcquired = true)
@@ -342,6 +356,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Boons.Relics
                 SetField(effect, "conditionTemplate", acquired != null ? acquired : this.template);
             }
 
+            SetField(relic, "rankMode", BoonRankMode.Absolute);
+            SetField(relic, "rankValues", new[] { 0.5f });
             SetField(relic, "effects", new EffectTemplate[] { effect });
             return relic;
         }
@@ -398,9 +414,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Boons.Relics
         {
             public Health Health;
 
-            public override IEffect Create(EffectSituation situation)
+            public override IEffect Create(EffectContext context)
             {
-                return new HitDuringDispelEffect(situation, this.Health);
+                return new HitDuringDispelEffect(context, this.Health);
             }
         }
 
@@ -408,8 +424,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Boons.Relics
         {
             private readonly Health health;
 
-            public HitDuringDispelEffect(EffectSituation situation, Health health)
-                : base(situation)
+            public HitDuringDispelEffect(EffectContext context, Health health)
+                : base(context)
             {
                 this.health = health;
             }

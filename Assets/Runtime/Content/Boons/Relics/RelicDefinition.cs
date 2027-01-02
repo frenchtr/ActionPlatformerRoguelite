@@ -58,6 +58,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Content.Boons.Relics
         [SerializeField]
         private string rankDescriptionFormat;
         [SerializeField]
+        private CardValueBinding[] bindings = System.Array.Empty<CardValueBinding>();
+        [SerializeField]
+        private CardValueBinding[] rankBindings = System.Array.Empty<CardValueBinding>();
+        [SerializeField]
         private WeaponOfferFilter weaponFilter;
         [SerializeField]
         private VerbLock requiresVerb;
@@ -105,6 +109,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Content.Boons.Relics
         public BoonRankMode RankMode => this.rankMode;
 
         public IReadOnlyList<float> RankValues => this.rankValues ?? System.Array.Empty<float>();
+
+        public string RankDescriptionFormat => this.rankDescriptionFormat ?? string.Empty;
+
+        public IReadOnlyList<CardValueBinding> Bindings =>
+            this.bindings ?? System.Array.Empty<CardValueBinding>();
+
+        public IReadOnlyList<CardValueBinding> RankBindings =>
+            this.rankBindings ?? System.Array.Empty<CardValueBinding>();
 
         public string DescribeRank(int rank)
         {
@@ -182,10 +194,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Content.Boons.Relics
                 return;
             }
 
-            var rankValue = this.rankMode == BoonRankMode.Absolute
-                ? new EffectRank(BoonRankText.ValueAt(this.rankValues, rank, 0.5f))
-                : EffectRank.None;
-            new EffectsGrants().Apply(this.effects, EffectHosts.ForRunHost(host), this, rankValue);
+            float? magnitude = this.rankMode == BoonRankMode.Absolute
+                ? BoonRankText.ValueAt(this.rankValues, rank, 0.5f)
+                : null;
+            ContentEffectContexts.Apply(this.effects, host, this, magnitude);
             if (this.rule != BoonRuleId.None && host.TryGet<IBoonRules>(out var rules))
             {
                 rules.Grant(this.rule, this.rulePrimary, this.ruleSecondary);

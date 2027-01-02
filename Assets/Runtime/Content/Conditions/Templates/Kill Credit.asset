@@ -12,7 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7e200f9a3b8f41fea5a7bb7417d0da45, type: 3}
   m_Name: Kill Credit
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Domain::TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions.ConditionTemplate
-  id: kill-credit
   displayName: Kill Credit
   description: A kill in this window refunds a charge.
   polarity: 0
@@ -21,14 +20,10 @@ MonoBehaviour:
   duration: 1
   maxStacks: 8
   stackRefreshMode: 0
-  onAppliedEffects: []
-  onTickedEffects: []
-  onExpiredEffects: []
-  onDispelledEffects: []
-  onRemovedEffects: []
+  onAppliedEntries: []
+  onTickedEntries: []
+  onExpiredEntries: []
+  onDispelledEntries: []
+  onRemovedEntries: []
   persistsUntilRemoved: 0
-  incomingMitigation: 0
-  tickDamagePerSecond: 0
   tickInterval: 1
-  appliesChill: 0
-  chillScale: 1.4

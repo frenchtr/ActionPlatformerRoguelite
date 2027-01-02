@@ -7,6 +7,10 @@ using TravisRFrench.ActionPlatformerRoguelite.Application.Boons;
 using TravisRFrench.ActionPlatformerRoguelite.Content.Boons;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Boons;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Vitals;
+using TravisRFrench.ActionPlatformerRoguelite.Content.Effects;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Effects;
+using TravisRFrench.ActionPlatformerRoguelite.Content.Stats;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Stats;
 using TravisRFrench.ActionPlatformerRoguelite.Content.Offerings;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Offerings;
 using TravisRFrench.ActionPlatformerRoguelite.Application.Rewards;
@@ -378,13 +382,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
             return false;
         }
 
-        private static MaxHealthBoon CreateMaxHealth(string displayName, float amount)
+        private static BoonTemplate CreateMaxHealth(string displayName, float amount)
         {
-            var offering = ScriptableObject.CreateInstance<MaxHealthBoon>();
+            var modify = ScriptableObject.CreateInstance<ModifyStatEffectTemplate>();
+            SetField(modify, "statTarget", EffectStatTarget.MaximumHealth);
+            SetField(modify, "mode", ModifierStackingMode.Additive);
+            SetField(modify, "value", amount);
+            var offering = ScriptableObject.CreateInstance<BoonTemplate>();
             offering.name = displayName;
-            SetField(offering, "displayName", displayName);
-            SetField(offering, "description", $"{displayName} description");
-            SetField(offering, "amount", amount);
+            SetField(offering, "kind", BoonKind.MaxHealth);
+            SetField(offering, "effects", new EffectTemplate[] { modify });
             return offering;
         }
 
@@ -422,6 +429,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
         private sealed class FakeHost : IRunHost
         {
             private readonly IHasHealth health;
+            private readonly BoonInstanceSet instances = new();
 
             public FakeHost(IHasHealth health)
             {
@@ -430,8 +438,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
 
             public bool TryGet<T>(out T capability) where T : class
             {
-                capability = this.health as T;
-                return capability != null;
+                if (this.health is T typed)
+                {
+                    capability = typed;
+                    return true;
+                }
+
+                if (this.instances is T stored)
+                {
+                    capability = stored;
+                    return true;
+                }
+
+                capability = null;
+                return false;
             }
         }
 

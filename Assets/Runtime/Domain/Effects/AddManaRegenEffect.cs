@@ -6,15 +6,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
     {
         private readonly float amount;
 
-        public AddManaRegenEffect(EffectSituation situation, float amount)
-            : base(situation)
+        public AddManaRegenEffect(EffectContext context, float amount)
+            : base(context)
         {
             this.amount = amount;
         }
 
         protected override void InvokeEffect()
         {
-            var regen = this.Situation.Host.VitalRegen;
+            var regen = this.Host.VitalRegen;
             regen?.AddManaRegen(this.amount);
         }
     }

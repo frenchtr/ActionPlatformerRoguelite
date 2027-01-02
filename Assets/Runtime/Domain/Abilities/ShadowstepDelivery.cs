@@ -179,15 +179,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
             var weapon = owner.GetComponent<WeaponModule>()
                 ?? owner.GetComponentInParent<WeaponModule>();
             var source = weapon != null ? (IDamageSource)weapon : context?.Caster;
-            var damage = weapon != null && weapon.Damage != null
-                ? weapon.Damage.Value
-                : this.fallbackWeaponDamage;
-            if (damage <= 0f)
+            var amount = this.ResolveStrikeDamage(owner, weapon);
+            if (amount <= 0f)
             {
                 return false;
             }
 
-            var amount = damage * BackstabDamage.DefaultMultiplier;
             var rules = owner.GetComponent<BoonRulesBehaviour>()
                 ?? owner.GetComponentInParent<BoonRulesBehaviour>();
             if (rules != null)
@@ -203,8 +200,22 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
                 });
             }
 
-            target.Health.TakeDamage(source, amount, null);
+            target.Health.TakeDamage(source, amount, DamageType.None);
             return target.Health.Current.Value <= 0f;
+        }
+
+        private float ResolveStrikeDamage(GameObject owner, WeaponModule weapon)
+        {
+            var scaling = AbilityScaling.Find(this);
+            if (scaling != null && scaling.TryResolveDamage(owner, out var scaled))
+            {
+                return scaled;
+            }
+
+            var damage = weapon != null && weapon.Damage != null
+                ? weapon.Damage.Value
+                : this.fallbackWeaponDamage;
+            return damage * BackstabDamage.DefaultMultiplier;
         }
 
         private static int ResolveFacingSign(IHasHealth target)

@@ -12,7 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7e200f9a3b8f41fea5a7bb7417d0da45, type: 3}
   m_Name: Marked for Death
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Domain::TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions.ConditionTemplate
-  id: death-mark
   displayName: Marked for Death
   polarity: 1
   icon: {fileID: 21300000, guid: e4c0aa8377a34c94b8f74b6a72ce3589, type: 3}
@@ -20,14 +19,10 @@ MonoBehaviour:
   duration: 0
   maxStacks: 1
   stackRefreshMode: 0
-  onAppliedEffects: []
-  onTickedEffects: []
-  onExpiredEffects: []
-  onDispelledEffects: []
-  onRemovedEffects: []
+  onAppliedEntries: []
+  onTickedEntries: []
+  onExpiredEntries: []
+  onDispelledEntries: []
+  onRemovedEntries: []
   persistsUntilRemoved: 1
-  incomingMitigation: 0
-  tickDamagePerSecond: 0
   tickInterval: 1
-  appliesChill: 0
-  chillScale: 1.4

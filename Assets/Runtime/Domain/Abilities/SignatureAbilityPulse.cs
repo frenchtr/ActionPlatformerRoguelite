@@ -13,7 +13,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
             IDamageSource source,
             IHasHealth self,
             IEnumerable<IHasHealth> targets,
-            float damage)
+            float damage,
+            IDamageType type = null)
         {
             if (source == null || targets == null || damage <= 0f)
             {
@@ -33,7 +34,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
                 }
 
                 var amount = BackstabDamage.Resolve(source, target, damage);
-                target.Health.TakeDamage(source, amount, null);
+                target.Health.TakeDamage(source, amount, type ?? DamageType.None);
                 hitCount++;
             }
 

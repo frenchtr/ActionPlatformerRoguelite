@@ -16,10 +16,11 @@ MonoBehaviour:
   displayName: Vampirism
   description: "Weapon hits heal you for 25% of the damage they deal. Other healing is reduced to 15%. If you go 1.4 seconds without a weapon hit, you take 2 damage per second."
   icon: {fileID: 21300000, guid: 7edea5da28882fc4a970adc1410b1ecc, type: 3}
-  effects: []
+  effects:
+  - {fileID: 2000000001}
   requiresMetaUnlock: 0
   rule: 10
-  rulePrimary: 2
+  rulePrimary: 0
   ruleSecondary: 0.15
   weaponFilter: 0
   requiresVerb: 0
@@ -29,3 +30,21 @@ MonoBehaviour:
   rankMode: 0
   rankValues: []
   rankDescriptionFormat: ""
+
+--- !u!114 &2000000001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fa1be7e9c8f542089f70c3ee834242d2, type: 3}
+  m_Name: Vampirism Trigger
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Domain::TravisRFrench.ActionPlatformerRoguelite.Domain.Effects.RegisterFixedDamageTriggerEffectTemplate
+  trigger: 5
+  damageEffect: {fileID: 11400000, guid: a668511592ff4f1aaeacd259ee16ee2d, type: 2}
+  radius: 3.5
+  quietSeconds: 1.4
+  scaleByDeltaTime: 1

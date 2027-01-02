@@ -1,3 +1,4 @@
+using TravisRFrench.ActionPlatformerRoguelite.Content.Boons;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Boons;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Core.Signals;
@@ -183,7 +184,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Application.Rewards
                 return;
             }
 
-            health.Health.TakeDamage(null, amount, null);
+            health.Health.TakeDamage(null, amount, DamageType.None);
         }
 
         /// <summary>
@@ -205,7 +206,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Application.Rewards
                 return;
             }
 
-            bank.Apply(condition, root.gameObject);
+            bank.Apply(condition, this, root.gameObject);
         }
 
         /// <summary>
@@ -268,6 +269,20 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Application.Rewards
             {
                 Debug.LogWarning("[Reward] No signal bus, so the boon was not granted.");
                 return false;
+            }
+
+            if (boon is IBoonTemplate template)
+            {
+                var before = BoonTemplateRules.CurrentRank(template, host);
+                BoonGrant.Apply(boon, host);
+                var after = BoonTemplateRules.CurrentRank(template, host);
+                if (after <= before)
+                {
+                    return false;
+                }
+
+                bus.Publish(BoonGrantedSignals.Create(boon, host, source));
+                return true;
             }
 
             BoonGrant.ApplyAsReward(boon, host, bus, source);

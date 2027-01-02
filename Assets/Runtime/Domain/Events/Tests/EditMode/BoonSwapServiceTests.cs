@@ -70,7 +70,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Events
             Assert.That(service.Replacement, Is.SameAs(replacement));
             Assert.That(
                 service.Format(BoonSwapChoices.Line),
-                Is.EqualTo("Give me Owned Boon. Take Free Boon."));
+                Is.EqualTo("Give me ZzOwned266. Take ZzFree266."));
         }
 
         [Test]
@@ -210,7 +210,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Events
             return new RunEndTracker(new IdleHealth(), null, bus, null, startTimeOverride: 0f);
         }
 
-        private StatUpgradeBoon UniqueBoon(string assetName, string displayName)
+        private BoonTemplate UniqueBoon(string assetName, string displayName)
         {
             var boon = this.Boon(assetName, displayName);
             var effect = this.Track(ScriptableObject.CreateInstance<ModifyStatEffectTemplate>());
@@ -222,11 +222,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Events
             return boon;
         }
 
-        private StatUpgradeBoon Boon(string assetName, string displayName)
+        private BoonTemplate Boon(string assetName, string displayName)
         {
-            var boon = this.Track(ScriptableObject.CreateInstance<StatUpgradeBoon>());
+            _ = displayName;
+            var effect = this.Track(ScriptableObject.CreateInstance<ModifyStatEffectTemplate>());
+            Set(effect, "statTarget", EffectStatTarget.MaximumHealth);
+            Set(effect, "mode", ModifierStackingMode.Additive);
+            Set(effect, "value", 1f);
+            var boon = this.Track(ScriptableObject.CreateInstance<BoonTemplate>());
             boon.name = assetName;
-            Set(boon, "displayName", displayName);
+            Set(boon, "kind", BoonKind.StatUpgrade);
+            Set(boon, "effects", new EffectTemplate[] { effect });
             return boon;
         }
 
@@ -241,14 +247,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Events
             return heal;
         }
 
-        private OwnsPrerequisite Owns(StatUpgradeBoon required)
+        private OwnsPrerequisite Owns(BoonTemplate required)
         {
             var prerequisite = this.Track(ScriptableObject.CreateInstance<OwnsPrerequisite>());
             Set(prerequisite, "required", required);
             return prerequisite;
         }
 
-        private CompositeOfferingPool Pool(params StatUpgradeBoon[] boons)
+        private CompositeOfferingPool Pool(params BoonTemplate[] boons)
         {
             var provider = this.Track(ScriptableObject.CreateInstance<StaticBoonProvider>());
             Set(provider, "kind", BoonKind.StatUpgrade);
@@ -290,6 +296,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Events
                 this.capabilities[typeof(IHasHealth)] = this;
                 this.capabilities[typeof(ITakenHeals)] = this.Heals;
                 this.capabilities[typeof(ITakenBoons)] = new TakenBoonSet();
+                this.capabilities[typeof(IBoonInstances)] = new BoonInstanceSet();
             }
 
             public HealthState Health { get; }

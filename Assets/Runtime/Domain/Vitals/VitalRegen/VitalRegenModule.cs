@@ -1,4 +1,5 @@
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Boons;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Effects;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Vitals;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Vitals.Mana;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Players;
@@ -6,7 +7,7 @@ using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Vitals.VitalRegen
 {
-    public sealed class VitalRegenModule : CharacterModule, IVitalRegen, IHealingSource, IManaRestoreSource
+    public sealed class VitalRegenModule : CharacterModule, IVitalRegen, IHealingSource, IManaRestoreSource, IEffectSource
     {
         private HealthBehaviour healthBehaviour;
         private ManaBehaviour manaBehaviour;

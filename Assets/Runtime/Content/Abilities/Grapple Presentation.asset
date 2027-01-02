@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9ce1756efd234df4a544e4f4a5a2fc96, type: 3}
+  m_Name: Grapple Presentation
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Content::TravisRFrench.ActionPlatformerRoguelite.Content.Abilities.AbilityPresentation
+  abilityId: grapple
+  description: "Hook the nearest on-screen foe in facing, pull them in, then weapon-attack for {0} damage."
+  bindings:
+  - index: 0
+    kind: 1
+    effectIndex: 0
+    slot: 0
+    abilityOutput: 0
+    stat: 0
+    format: 0.##
+    icon: attack-power,ability-power
+    color: "#F0D27A"
+    absolute: 0
+  authoredRadius: 0
+  baseCount: 0

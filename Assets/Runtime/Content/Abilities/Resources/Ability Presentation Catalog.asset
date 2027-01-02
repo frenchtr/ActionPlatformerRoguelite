@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 575380e29ccf44bfbbb8f152a7ab93e7, type: 3}
+  m_Name: Ability Presentation Catalog
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Content::TravisRFrench.ActionPlatformerRoguelite.Content.Abilities.AbilityPresentationCatalog
+  presentations:
+  - {fileID: 11400000, guid: 41c1bae3b10a4bf5980c76fb8634c16d, type: 2}
+  - {fileID: 11400000, guid: efce9b4eddc04e3287b1a2ff192e6b1b, type: 2}
+  - {fileID: 11400000, guid: c63323da7d244c41805489407b7262fd, type: 2}
+  - {fileID: 11400000, guid: e58f81396452474394297f2f47b7f89c, type: 2}
+  - {fileID: 11400000, guid: 115ac43780e6459cbb8bfb7384552245, type: 2}
+  - {fileID: 11400000, guid: 3457e05e71a7470db8598cbeb8eb5e59, type: 2}
+  - {fileID: 11400000, guid: 1e22e5d2807f471b89ce50a50d7ba411, type: 2}

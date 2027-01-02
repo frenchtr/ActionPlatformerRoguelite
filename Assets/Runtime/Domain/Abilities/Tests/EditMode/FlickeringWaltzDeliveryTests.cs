@@ -339,7 +339,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             Assert.That(prefab.GetComponent<FacingAim>(), Is.Not.Null);
             Assert.That(prefab.GetComponent<ManaCost>().Amount, Is.EqualTo(75f).Within(0.001f));
             Assert.That(prefab.GetComponent<DamageEffect>().Damage, Is.EqualTo(Damage).Within(0.001f));
-            Assert.That(prefab.GetComponent<DamageEffect>().UseCasterDamage, Is.False);
+            var scaling = prefab.GetComponent<AbilityScaling>();
+            Assert.That(scaling, Is.Not.Null);
+            Assert.That(scaling.AttackPowerRatio, Is.EqualTo(0.2f).Within(0.001f));
+            Assert.That(scaling.AbilityPowerRatio, Is.EqualTo(0.2f).Within(0.001f));
+            Assert.That(scaling.AbilityPowerCountRatio, Is.EqualTo(0.02f).Within(0.001f));
             Assert.That(
                 prefab.GetComponent<SignatureAbilityIdentity>().Id,
                 Is.EqualTo(SignatureAbilityIds.FlickeringWaltz));

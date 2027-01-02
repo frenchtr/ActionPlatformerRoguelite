@@ -1,6 +1,7 @@
 using System;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Boons;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Effects;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Enemies.AI;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Players;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Vitals;
@@ -15,7 +16,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
     /// stun. The target stays suppressed until the arrival hit resolves. A cast with no
     /// valid target misses and ends at once.
     /// </summary>
-    public sealed class GrappleDelivery : MonoBehaviour, IAbilityDelivery
+    public sealed class GrappleDelivery : MonoBehaviour, IAbilityDelivery, IEffectSource
     {
         [SerializeField]
         [Tooltip("Planar speed the hooked enemy is dragged in at, in units per second.")]
@@ -27,6 +28,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
 
         [SerializeField]
         private float stunDuration = 1f;
+
+        [SerializeField]
+        private ConditionTemplate stunned;
 
         [SerializeField]
         private float damageMultiplier = 2f;
@@ -67,6 +71,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
             get => this.stunDuration;
             set => this.stunDuration = Mathf.Max(0f, value);
         }
+
+        public ConditionTemplate Stunned => this.stunned;
 
         public float DamageMultiplier
         {
@@ -205,7 +211,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
 
             var weapon = this.FindOwnerWeapon();
             this.strikePending = weapon != null
-                && weapon.TryPerformGrappleStrike(this.damageMultiplier, this.stunDuration);
+                && weapon.TryPerformGrappleStrike(this.ResolveStrikeMultiplier(weapon), this.stunDuration, this.stunned);
             if (!this.strikePending)
             {
                 this.ApplyFallbackStrike(weapon);
@@ -265,8 +271,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
             }
 
             IDamageSource source = weapon;
-            var baseDamage = weapon != null && weapon.Damage != null ? weapon.Damage.Value : 0f;
-            var amount = baseDamage * Mathf.Max(1f, this.damageMultiplier);
+            var amount = this.ResolveFallbackDamage(weapon);
             var rules = this.owner != null
                 ? this.owner.GetComponent<BoonRulesBehaviour>() ?? this.owner.GetComponentInParent<BoonRulesBehaviour>()
                 : null;
@@ -283,10 +288,50 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
 
             if (amount > 0f)
             {
-                this.target.Health.TakeDamage(source, amount, null);
+                this.target.Health.TakeDamage(source, amount, DamageType.None);
             }
 
-            StunMark.Arm(this.targetTransform.gameObject, this.stunDuration);
+            StunEffect.Apply(
+                this.targetTransform.gameObject,
+                this.stunned,
+                this,
+                this.owner,
+                this.stunDuration);
+        }
+
+        private float ResolveStrikeMultiplier(WeaponModule weapon)
+        {
+            var scaled = this.TryResolveScaledDamage(out var damage);
+            var weaponDamage = weapon != null && weapon.Damage != null ? weapon.Damage.Value : 0f;
+            if (scaled && weaponDamage > 0.0001f)
+            {
+                return Mathf.Max(1f, damage / weaponDamage);
+            }
+
+            return this.damageMultiplier;
+        }
+
+        private float ResolveFallbackDamage(WeaponModule weapon)
+        {
+            if (this.TryResolveScaledDamage(out var scaled))
+            {
+                return scaled;
+            }
+
+            var baseDamage = weapon != null && weapon.Damage != null ? weapon.Damage.Value : 0f;
+            return baseDamage * Mathf.Max(1f, this.damageMultiplier);
+        }
+
+        private bool TryResolveScaledDamage(out float damage)
+        {
+            damage = 0f;
+            var scaling = AbilityScaling.Find(this);
+            if (scaling == null || this.owner == null)
+            {
+                return false;
+            }
+
+            return scaling.TryResolveDamage(this.owner, out damage);
         }
 
         private WeaponModule FindOwnerWeapon()

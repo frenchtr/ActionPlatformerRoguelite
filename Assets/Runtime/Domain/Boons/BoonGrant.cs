@@ -22,17 +22,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
             }
 
             Apply(boon, host);
-            var rank = host != null ? BoonOfferRules.StackCount(host, boon) : 0;
-            if (rank < 1)
-            {
-                rank = 1;
-            }
-
+            var rank = RankAfterGrant(boon, host);
             signalBus.Publish(new BoonGrantedSignal
             {
                 Id = BoonIds.Of(boon),
                 DisplayName = boon.DisplayName,
-                Description = boon.DescribeRank(rank),
+                Description = ConditionalBoonCardText.Describe(boon, rank, host),
                 Icon = boon.Icon,
                 Source = source,
                 ShowRarity = true,
@@ -40,6 +35,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                 Rank = rank,
                 RankCap = boon.RankCap,
             });
+        }
+
+        private static int RankAfterGrant(IBoon boon, IRunHost host)
+        {
+            if (boon is IBoonTemplate template)
+            {
+                var templateRank = BoonTemplateRules.CurrentRank(template, host);
+                return templateRank < 1 ? 1 : templateRank;
+            }
+
+            var rank = host != null ? BoonOfferRules.StackCount(host, boon) : 0;
+            return rank < 1 ? 1 : rank;
         }
     }
 }

@@ -6,8 +6,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
     {
         private readonly float amount;
 
-        public HealEffect(EffectSituation situation, float amount)
-            : base(situation)
+        public HealEffect(EffectContext context, float amount)
+            : base(context)
         {
             this.amount = amount;
         }
@@ -19,8 +19,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
                 return;
             }
 
-            var health = this.Situation.Host.Health;
-            health?.Heal(this.Situation.Source as IHealingSource, this.amount);
+            var health = this.Host.Health;
+            health?.Heal(this.Source as IHealingSource, this.amount);
         }
     }
 }

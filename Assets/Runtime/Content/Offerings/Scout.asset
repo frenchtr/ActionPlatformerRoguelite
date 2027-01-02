@@ -9,24 +9,24 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e6eebe3e3a3d4750a1d37bcfaca0d755, type: 3}
+  m_Script: {fileID: 11500000, guid: aa7bf0365d4345d599dc7fcbc53a8989, type: 3}
   m_Name: Scout
-  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Content::TravisRFrench.ActionPlatformerRoguelite.Content.Boons.StatUpgradeBoon
-  displayName: Scout
-  description: Move speed +0.5.
-  icon: {fileID: 21300000, guid: a17ea05af56f7ed4ca79d2309511d56d, type: 3}
+  m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Content::TravisRFrench.ActionPlatformerRoguelite.Content.Boons.BoonTemplate
   effects:
   - {fileID: 2000000001}
   kind: 5
   isUnique: 0
   tags:
   - 2
+  prerequisites: []
   maxStacks: 0
   rarity: 0
   rankMode: 0
   rankValues: []
-  rankDescriptionFormat: ""
-
+  weaponFilter: 0
+  requiresBoon: {fileID: 0}
+  requiresVerb: 0
+  excludedIds: []
 --- !u!114 &2000000001
 MonoBehaviour:
   m_ObjectHideFlags: 0

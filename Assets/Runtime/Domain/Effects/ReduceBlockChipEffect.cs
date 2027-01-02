@@ -7,15 +7,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
     {
         private readonly float amount;
 
-        public ReduceBlockChipEffect(EffectSituation situation, float amount)
-            : base(situation)
+        public ReduceBlockChipEffect(EffectContext context, float amount)
+            : base(context)
         {
             this.amount = amount;
         }
 
         protected override void InvokeEffect()
         {
-            var tuning = this.Situation.Host.BlockTuning;
+            var tuning = this.Host.BlockTuning;
             if (tuning == null)
             {
                 return;

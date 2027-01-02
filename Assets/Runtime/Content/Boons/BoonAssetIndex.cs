@@ -36,7 +36,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Content.Boons
                 {
                     idMatches.Add(candidate);
                 }
-                else if (string.Equals(candidate.DisplayName, needle, StringComparison.OrdinalIgnoreCase))
+                else if (string.Equals(DisplayNameOf(candidate), needle, StringComparison.OrdinalIgnoreCase))
                 {
                     nameMatches.Add(candidate);
                 }
@@ -62,13 +62,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Content.Boons
         public static List<IBoon> Collect()
         {
             var loaded = new List<IBoon>();
-            Append<MaxHealthBoon>(loaded);
-            Append<StatUpgradeBoon>(loaded);
-            Append<WeaponDamageBoon>(loaded);
-            Append<AbilityCooldownBoon>(loaded);
+            Append<BoonTemplate>(loaded);
             Append<RelicDefinition>(loaded);
             Append<EvolutionDefinition>(loaded);
             return loaded;
+        }
+
+        private static string DisplayNameOf(IBoon candidate)
+        {
+            if (candidate is IBoonTemplate template
+                && BoonPresentationIndex.TryGet(template, out var presentation))
+            {
+                return presentation.DisplayName;
+            }
+
+            return candidate.DisplayName;
         }
 
         private static void Append<T>(List<IBoon> loaded)

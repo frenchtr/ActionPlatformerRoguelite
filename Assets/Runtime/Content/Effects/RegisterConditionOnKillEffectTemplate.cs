@@ -7,16 +7,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Content.Effects
     [CreateAssetMenu(
         fileName = "RegisterConditionOnKillEffect",
         menuName = "Action Platformer/Effects/Register Condition On Kill")]
-    public sealed class RegisterConditionOnKillEffectTemplate : EffectTemplate
+    public sealed class RegisterConditionOnKillEffectTemplate : ContentEffectTemplate
     {
         [SerializeField]
         private ConditionTemplate conditionTemplate;
 
         public ConditionTemplate ConditionTemplate => this.conditionTemplate;
 
-        public override IEffect Create(EffectSituation situation)
+        public override IEffect Create(EffectContext context)
         {
-            return new RegisterConditionOnKillEffect(situation, this.conditionTemplate);
+            return new RegisterConditionOnKillEffect(context, this.conditionTemplate);
         }
     }
 }

@@ -6,15 +6,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
     {
         private readonly float amount;
 
-        public AddDefenseWindowGraceEffect(EffectSituation situation, float amount)
-            : base(situation)
+        public AddDefenseWindowGraceEffect(EffectContext context, float amount)
+            : base(context)
         {
             this.amount = amount;
         }
 
         protected override void InvokeEffect()
         {
-            var grace = this.Situation.Host.DefenseWindowGrace;
+            var grace = this.Host.DefenseWindowGrace;
             grace?.Add(this.amount);
         }
     }

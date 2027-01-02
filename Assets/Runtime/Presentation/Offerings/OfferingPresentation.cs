@@ -12,5 +12,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Offerings
         public BoonRarity Rarity { get; init; }
         public int Rank { get; init; }
         public int RankCap { get; init; }
+        public string Tooltip { get; init; }
     }
 }

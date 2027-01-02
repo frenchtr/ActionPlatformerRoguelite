@@ -26,6 +26,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
 
         public IBoonStacks Stacks { get; set; }
 
+        public IBoonInstances Instances { get; set; }
+
         public ITakenBoons TakenBoons { get; set; }
 
         public ITakenHeals TakenHeals { get; set; }
@@ -39,6 +41,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
         public ISustainOnKillRelay SustainOnKill { get; set; }
 
         public ISustainOnWeaponHitRelay SustainOnHit { get; set; }
+
+        public IManaStrikeHitRelay ManaStrikeHit { get; set; }
+
+        public IFixedDamageRelicRelay FixedDamage { get; set; }
 
         public IRunRewardScalars RewardScalars { get; set; }
 
@@ -82,6 +88,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
             host.TryGet(out IRelicInventory relics);
             host.TryGet(out IBoonRules rules);
             host.TryGet(out IBoonStacks stacks);
+            host.TryGet(out IBoonInstances instances);
             host.TryGet(out ITakenBoons takenBoons);
             host.TryGet(out ITakenHeals takenHeals);
             host.TryGet(out IConditionBank conditions);
@@ -89,6 +96,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
             host.TryGet(out IConditionOnKillRelay conditionOnKill);
             host.TryGet(out ISustainOnKillRelay sustainOnKill);
             host.TryGet(out ISustainOnWeaponHitRelay sustainOnHit);
+            host.TryGet(out IManaStrikeHitRelay manaStrikeHit);
+            host.TryGet(out IFixedDamageRelicRelay fixedDamage);
             host.TryGet(out IRunRewardScalars rewardScalars);
             host.TryGet(out IVitalRegen vitalRegen);
             host.TryGet(out IIncomingDamageReduction damageReduction);
@@ -107,6 +116,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
             parts.Relics = relics;
             parts.Rules = rules;
             parts.Stacks = stacks;
+            parts.Instances = instances;
             parts.TakenBoons = takenBoons;
             parts.TakenHeals = takenHeals;
             parts.Conditions = conditions;
@@ -114,6 +124,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
             parts.ConditionOnKill = conditionOnKill;
             parts.SustainOnKill = sustainOnKill;
             parts.SustainOnHit = sustainOnHit;
+            parts.ManaStrikeHit = manaStrikeHit;
+            parts.FixedDamage = fixedDamage;
             parts.RewardScalars = rewardScalars;
             parts.VitalRegen = vitalRegen;
             parts.DamageReduction = damageReduction;
@@ -145,6 +157,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
             parts.Relics = Find<IRelicInventory>(root);
             parts.Rules = Find<IBoonRules>(root);
             parts.Stacks = Find<IBoonStacks>(root);
+            parts.Instances = Find<IBoonInstances>(root);
             parts.TakenBoons = Find<ITakenBoons>(root);
             parts.TakenHeals = Find<ITakenHeals>(root);
             parts.Conditions = Find<IConditionBank>(root);
@@ -152,6 +165,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
             parts.ConditionOnKill = Find<IConditionOnKillRelay>(root);
             parts.SustainOnKill = Find<ISustainOnKillRelay>(root);
             parts.SustainOnHit = Find<ISustainOnWeaponHitRelay>(root);
+            parts.ManaStrikeHit = Find<IManaStrikeHitRelay>(root);
+            parts.FixedDamage = Find<IFixedDamageRelicRelay>(root);
             parts.RewardScalars = Find<IRunRewardScalars>(root);
             parts.VitalRegen = Find<IVitalRegen>(root);
             parts.DamageReduction = Find<IIncomingDamageReduction>(root);

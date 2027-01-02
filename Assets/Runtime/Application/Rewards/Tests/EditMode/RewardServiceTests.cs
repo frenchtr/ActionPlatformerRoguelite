@@ -255,14 +255,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Rewards
             var bus = ScriptableObject.CreateInstance<ScriptableSignalBus>();
             var rewards = CreateService(bus, null);
             BindPlayer(rewards, out var root);
-            var condition = ConditionTemplate.CreateRuntime("marked", "Marked", 5f, 1, false, default);
+            var condition = ConditionTemplate.CreateRuntime("Marked", 5f, 1, false);
             var bank = root.GetComponent<ConditionBank>();
 
             try
             {
                 rewards.ApplyCondition(condition);
                 Assert.That(bank.Conditions.Count, Is.EqualTo(1));
-                Assert.That(bank.Conditions[0].Template.Id, Is.EqualTo("marked"));
+                Assert.That(bank.Conditions[0].Template.DisplayName, Is.EqualTo("Marked"));
             }
             finally
             {

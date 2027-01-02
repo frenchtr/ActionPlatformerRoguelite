@@ -4,6 +4,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions
 {
     public interface IConditionTemplate
     {
+        /// <summary>
+        /// Asset name. Identity is the template asset itself.
+        /// </summary>
         string Id { get; }
 
         string DisplayName { get; }
@@ -22,10 +25,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions
 
         float Duration { get; }
 
+        float TickInterval { get; }
+
         int MaxStacks { get; }
 
         ConditionStackRefreshMode StackRefreshMode { get; }
 
-        ICondition Create(GameObject source, IConditionBank bank);
+        ConditionDispelStackMode DispelStackMode { get; }
+
+        bool PersistsUntilRemoved { get; }
+
+        ICondition Create(object source, GameObject originator, IConditionBank bank, float magnitude);
     }
 }

@@ -6,16 +6,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Content.Effects
     [CreateAssetMenu(
         fileName = "EnableDashContactDamageEffect",
         menuName = "Action Platformer/Effects/Enable Dash Contact Damage")]
-    public sealed class EnableDashContactDamageEffectTemplate : EffectTemplate
+    public sealed class EnableDashContactDamageEffectTemplate : ContentEffectTemplate
     {
         [SerializeField]
         private float damage = 10f;
 
         public float Damage => this.damage;
 
-        public override IEffect Create(EffectSituation situation)
+        public override IEffect Create(EffectContext context)
         {
-            return new EnableDashContactDamageEffect(situation, this.damage);
+            return new EnableDashContactDamageEffect(context, this.damage);
         }
     }
 }

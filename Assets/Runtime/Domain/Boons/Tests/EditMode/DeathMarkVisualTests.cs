@@ -42,7 +42,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Boons
         {
             var template = AssetDatabase.LoadAssetAtPath<ConditionTemplate>(TemplatePath);
             Assert.That(template, Is.Not.Null);
-            Assert.That(template.Id, Is.EqualTo(DeathMarkIds.TemplateId));
+            Assert.That(template.DisplayName, Is.EqualTo("Marked for Death"));
             Assert.That(template.Hidden, Is.False);
             Assert.That(template.PersistsUntilRemoved, Is.True);
             Assert.That(template.Icon, Is.Not.Null);
@@ -197,7 +197,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Boons
             }
 
             var bank = component.GetComponent<ConditionBank>();
-            return bank != null && bank.CountByTemplateId(DeathMarkIds.TemplateId) > 0;
+            return bank != null && bank.Count(AssetDatabase.LoadAssetAtPath<ConditionTemplate>(TemplatePath)) > 0;
         }
 
         private static void SetField(object target, string name, object value)

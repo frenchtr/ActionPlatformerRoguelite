@@ -1,34 +1,27 @@
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Effects;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Vitals;
-using TravisRFrench.ActionPlatformerRoguelite.Domain.Vitals.Mana;
 using UnityEngine;
-using HealthModel = TravisRFrench.ActionPlatformerRoguelite.Domain.Vitals.Health;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions
 {
-    public sealed class Condition : ICondition, IIncomingDamageMitigator, IManaSpendSource
+    public sealed class Condition : ICondition
     {
         private readonly ConditionTemplate template;
-        private HealthModel registeredHealth;
-        private ManaBehaviour manaBehaviour;
-        private ConditionIncomingMitigation mitigation;
         private bool staysUntilRemoved;
-        private float absorptionRatio = 0.5f;
-        private float tickAccumulator;
-        private float bonusTickPerSecond;
 
-        public Condition(ConditionTemplate template, GameObject source, IConditionBank bank)
+        public Condition(
+            ConditionTemplate template,
+            object source,
+            GameObject originator,
+            IConditionBank bank,
+            float magnitude)
         {
             this.template = template;
             this.Source = source;
+            this.Originator = originator;
             this.Bank = bank;
-            this.RemainingDuration = template != null ? template.Duration : 0f;
-            this.mitigation = template != null
-                ? template.IncomingMitigation
-                : ConditionIncomingMitigation.None;
-            this.staysUntilRemoved = template != null
-                && (template.PersistsUntilRemoved
-                    || template.IncomingMitigation != ConditionIncomingMitigation.None);
+            this.Magnitude = magnitude;
+            this.Time = template != null ? template.Duration : 0f;
+            this.staysUntilRemoved = template != null && template.PersistsUntilRemoved;
         }
 
         /// <summary>
@@ -36,222 +29,118 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions
         /// </summary>
         public bool StaysUntilRemoved => this.staysUntilRemoved;
 
-        public string TemplateId => this.template != null ? this.template.Id : string.Empty;
-
         public IConditionTemplate Template => this.template;
 
-        public GameObject Source { get; }
+        public object Source { get; }
+
+        public GameObject Originator { get; }
 
         public IConditionBank Bank { get; }
 
-        public float RemainingDuration { get; set; }
+        public float Magnitude { get; set; }
 
-        public void OnApplied(EffectContext context)
+        public float Time { get; set; }
+
+        public void Apply(ConditionContext context)
         {
-            this.RunEffects(this.template?.OnAppliedEffects, context);
-            this.TryRegisterMitigator();
-            this.ArmChill();
+            this.OnApplied(context);
         }
 
-        public void OnTicked(EffectContext context)
+        public void Tick(ConditionContext context)
         {
-            this.RunEffects(this.template?.OnTickedEffects, context);
-            this.TryRegisterMitigator();
-            this.TickDamage(context);
+            this.OnTicked(context);
         }
 
-        internal void AddTickBonus(float amount)
+        public void Expire(ConditionContext context)
+        {
+            this.OnExpired(context);
+        }
+
+        public void Dispel(ConditionContext context)
+        {
+            this.OnDispelled(context);
+        }
+
+        public void Remove(ConditionContext context)
+        {
+            this.OnRemoved(context);
+        }
+
+        internal void AddMagnitude(float amount)
         {
             if (amount > 0f)
             {
-                this.bonusTickPerSecond += amount;
+                this.Magnitude += amount;
             }
         }
 
-        /// <summary>
-        /// Relic apply arms the live condition so a duration of 0, or a template whose
-        /// new fields did not load, still spends mana until the bank removes it.
-        /// </summary>
-        internal void ArmSpendManaUntilRemoved()
+        private void OnApplied(ConditionContext context)
         {
-            this.mitigation = ConditionIncomingMitigation.SpendManaBeforeHealth;
-            this.staysUntilRemoved = true;
-            this.TryRegisterMitigator();
+            this.RunEffects(this.template?.OnAppliedEntries, context);
         }
 
-        public void SetAbsorptionRatio(float ratio)
+        private void OnTicked(ConditionContext context)
         {
-            if (ratio < 0f)
-            {
-                ratio = 0f;
-            }
-
-            if (ratio > 1f)
-            {
-                ratio = 1f;
-            }
-
-            this.absorptionRatio = ratio;
+            this.RunEffects(this.template?.OnTickedEntries, context);
         }
 
-        public void OnExpired(EffectContext context)
+        private void OnExpired(ConditionContext context)
         {
-            this.RunEffects(this.template?.OnExpiredEffects, context);
+            this.RunEffects(this.template?.OnExpiredEntries, context);
         }
 
-        public void OnDispelled(EffectContext context)
+        private void OnDispelled(ConditionContext context)
         {
-            this.RunEffects(this.template?.OnDispelledEffects, context);
+            this.RunEffects(this.template?.OnDispelledEntries, context);
         }
 
-        public void OnRemoved(EffectContext context)
+        private void OnRemoved(ConditionContext context)
         {
-            this.UnregisterMitigator();
-            this.ClearChill();
-            this.RunEffects(this.template?.OnRemovedEffects, context);
+            this.RunEffects(this.template?.OnRemovedEntries, context);
         }
 
-        private void TickDamage(EffectContext context)
+        private void RunEffects(EffectEntry[] entries, ConditionContext context)
         {
-            var rate = (this.template != null ? this.template.TickDamagePerSecond : 0f) + this.bonusTickPerSecond;
-            if (rate <= 0f || context.DeltaTime <= 0f)
+            if (entries == null || entries.Length == 0)
             {
                 return;
             }
 
-            var interval = this.template != null ? this.template.TickInterval : 1f;
-            this.tickAccumulator += context.DeltaTime;
-            if (this.tickAccumulator < interval)
+            var source = this;
+            var originator = this.Originator != null
+                ? this.Originator
+                : this.Source as GameObject
+                    ?? (this.Source as IGameObjectEffectSource)?.GameObject;
+            for (var i = 0; i < entries.Length; i++)
             {
-                return;
-            }
-
-            var ticks = Mathf.FloorToInt(this.tickAccumulator / interval);
-            this.tickAccumulator -= ticks * interval;
-            if (this.Bank is not Component bank)
-            {
-                return;
-            }
-
-            var health = bank.GetComponent<IHasHealth>() ?? bank.GetComponentInParent<IHasHealth>();
-            health?.Health?.TakeDamage(null, rate * ticks, null);
-        }
-
-        private void ArmChill()
-        {
-            if (this.template == null || !this.template.AppliesChill || this.Bank is not Component bank)
-            {
-                return;
-            }
-
-            ChillMark.Arm(bank.gameObject, this.template.Duration, this.template.ChillScale);
-        }
-
-        private void ClearChill()
-        {
-            if (this.template == null || !this.template.AppliesChill || this.Bank is not Component bank)
-            {
-                return;
-            }
-
-            ChillMark.Clear(bank.gameObject);
-        }
-
-        public float MitigateIncomingDamage(IDamageSource source, float amount, IDamageType type)
-        {
-            if (this.mitigation != ConditionIncomingMitigation.SpendManaBeforeHealth || amount <= 0f)
-            {
-                return amount;
-            }
-
-            var pool = this.ResolveMana();
-            if (pool == null || pool.Current.Value <= 0f)
-            {
-                return amount;
-            }
-
-            // The rank's share of each hit can be paid from mana. The rest still lands
-            // on health, and an empty mana pool lets the hit through.
-            var absorbable = amount * this.absorptionRatio;
-            var spent = Mathf.Min(absorbable, pool.Current.Value);
-            if (spent <= 0f)
-            {
-                return amount;
-            }
-
-            pool.Spend(this, spent);
-            return amount - spent;
-        }
-
-        private void TryRegisterMitigator()
-        {
-            if (this.registeredHealth != null
-                || this.mitigation == ConditionIncomingMitigation.None)
-            {
-                return;
-            }
-
-            var healthBehaviour = this.FindBehaviour<HealthBehaviour>();
-            if (healthBehaviour?.Health == null)
-            {
-                return;
-            }
-
-            healthBehaviour.Health.AddDamageMitigator(this);
-            this.registeredHealth = healthBehaviour.Health;
-        }
-
-        private void UnregisterMitigator()
-        {
-            if (this.registeredHealth == null)
-            {
-                return;
-            }
-
-            this.registeredHealth.RemoveDamageMitigator(this);
-            this.registeredHealth = null;
-        }
-
-        private IMana ResolveMana()
-        {
-            if (this.manaBehaviour == null)
-            {
-                this.manaBehaviour = this.FindBehaviour<ManaBehaviour>();
-            }
-
-            return this.manaBehaviour != null ? this.manaBehaviour.Mana : null;
-        }
-
-        private T FindBehaviour<T>() where T : Component
-        {
-            if (this.Bank is not Component component)
-            {
-                return null;
-            }
-
-            return component.GetComponent<T>()
-                ?? component.GetComponentInParent<T>(true)
-                ?? component.GetComponentInChildren<T>(true);
-        }
-
-        private void RunEffects(EffectTemplate[] templates, EffectContext context)
-        {
-            if (templates == null || templates.Length == 0)
-            {
-                return;
-            }
-
-            for (var i = 0; i < templates.Length; i++)
-            {
-                var effectTemplate = templates[i];
+                var entry = entries[i];
+                var effectTemplate = entry.Effect;
                 if (effectTemplate == null)
                 {
                     continue;
                 }
 
-                var source = context.Condition != null ? (object)context.Condition : context.Source;
-                var situation = new EffectSituation(context.Target, source);
-                effectTemplate.Create(situation)?.Invoke();
+                EffectContext effectContext;
+                if (entry.Ratio == 0f)
+                {
+                    // Ratio 0 ignores Condition Magnitude. Context Magnitude stays unset
+                    // so effects keep their own authored value.
+                    effectContext = new EffectContext(
+                        EffectHosts.ForObject(context.Subject),
+                        source,
+                        originator);
+                }
+                else
+                {
+                    effectContext = new EffectContext(
+                        EffectHosts.ForObject(context.Subject),
+                        source,
+                        originator,
+                        magnitude: ConditionFactor.OwnerContribution(this.Magnitude, entry.Ratio),
+                        deltaTime: context.DeltaTime);
+                }
+
+                effectTemplate.Create(effectContext)?.Invoke();
             }
         }
     }

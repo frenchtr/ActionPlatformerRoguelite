@@ -6,16 +6,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Content.Effects
     [CreateAssetMenu(
         fileName = "ReduceBackstepCooldownEffect",
         menuName = "Action Platformer/Effects/Reduce Backstep Cooldown")]
-    public sealed class ReduceBackstepCooldownEffectTemplate : EffectTemplate
+    public sealed class ReduceBackstepCooldownEffectTemplate : ContentEffectTemplate
     {
         [SerializeField]
         private float amount = 0.05f;
 
         public float Amount => this.amount;
 
-        public override IEffect Create(EffectSituation situation)
+        public override IEffect Create(EffectContext context)
         {
-            return new ReduceBackstepCooldownEffect(situation, this.amount);
+            return new ReduceBackstepCooldownEffect(context, this.amount);
         }
     }
 }

@@ -62,6 +62,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
 
         public IAbilityLoadout AbilityLoadout => this.Get<IAbilityLoadout>();
 
+        public IPlayerStats PlayerStats => this.Get<IPlayerStats>();
+
         public IRunRewardScalars RewardScalars => this.Get<IRunRewardScalars>();
 
         public IVitalRegen VitalRegen => this.Get<IVitalRegen>();
@@ -95,6 +97,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
 
         public ISustainOnWeaponHitRelay SustainOnWeaponHitRelay =>
             this.Get<ISustainOnWeaponHitRelay>();
+
+        public IManaStrikeHitRelay ManaStrikeHitRelay =>
+            this.Get<IManaStrikeHitRelay>();
+
+        public IFixedDamageRelicRelay FixedDamageRelicRelay =>
+            this.Get<IFixedDamageRelicRelay>();
 
         public Component HostComponent => this.subject as Component;
 

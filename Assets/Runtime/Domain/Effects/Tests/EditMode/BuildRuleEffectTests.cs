@@ -33,10 +33,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Effects
             var relic = CreateRelic("iron-heart");
             var template = CreateMaxHealthModifier(25f);
             var host = new Host().With<IHasHealth>(new HealthOwner(health));
-            var situation = new EffectSituation(host, relic);
+            var context = EffectContexts.From(host, relic);
 
-            var first = template.Create(situation);
-            var second = template.Create(situation);
+            var first = template.Create(context);
+            var second = template.Create(context);
             Assert.AreNotSame(first, second);
             first.Invoke();
 
@@ -61,8 +61,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Effects
             var oakTemplate = CreateMaxHealthModifier(40f);
             var host = new Host().With<IHasHealth>(new HealthOwner(health));
 
-            ironTemplate.Create(new EffectSituation(host, iron)).Invoke();
-            oakTemplate.Create(new EffectSituation(host, oak)).Invoke();
+            ironTemplate.Create(EffectContexts.From(host, iron)).Invoke();
+            oakTemplate.Create(EffectContexts.From(host, oak)).Invoke();
 
             Assert.That(health.Maximum.Base, Is.EqualTo(100f).Within(0.001f));
             Assert.That(health.Maximum.Value, Is.EqualTo(165f).Within(0.001f));
@@ -91,12 +91,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Effects
             var heal = ScriptableObject.CreateInstance<HealEffectTemplate>();
             SetField(heal, "amount", 25f);
             var host = new Host().With<IHasHealth>(new HealthOwner(health));
-            var situation = new EffectSituation(host, relic);
+            var context = EffectContexts.From(host, relic);
 
-            modify.Create(situation).Invoke();
+            modify.Create(context).Invoke();
             Assert.That(health.Current.Value, Is.EqualTo(100f).Within(0.001f));
 
-            heal.Create(situation).Invoke();
+            heal.Create(context).Invoke();
 
             Assert.That(health.Maximum.Base, Is.EqualTo(100f).Within(0.001f));
             Assert.That(health.Maximum.Value, Is.EqualTo(125f).Within(0.001f));
@@ -115,17 +115,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Effects
             var template = ScriptableObject.CreateInstance<ReduceAbilityCooldownEffectTemplate>();
             SetField(template, "amount", 0.5f);
             var host = new Host().With<IAbilityLoadout>(loadout);
-            var situation = new EffectSituation(host, CreateRelic("swift-mind"));
+            var context = EffectContexts.From(host, CreateRelic("swift-mind"));
 
-            template.Create(situation).Invoke();
+            template.Create(context).Invoke();
             Assert.That(loadout.CooldownDuration, Is.EqualTo(3.5f).Within(0.001f));
 
             loadout.SetCooldownDuration(1f);
             SetField(template, "amount", 10f);
-            template.Create(situation).Invoke();
+            template.Create(context).Invoke();
             Assert.That(loadout.CooldownDuration, Is.EqualTo(ReduceAbilityCooldownEffect.MinimumDuration).Within(0.001f));
 
-            Object.DestroyImmediate((Object)situation.Source);
+            Object.DestroyImmediate(context.Source as Object);
             Object.DestroyImmediate(template);
         }
 
@@ -183,7 +183,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Effects
 
             var template = ScriptableObject.CreateInstance<ConvertAbilityCostToHealthEffectTemplate>();
             var host = new Host().With<IAbilityLoadout>(caster);
-            template.Create(new EffectSituation(host, template)).Invoke();
+            template.Create(EffectContexts.From(host, template)).Invoke();
 
             Assert.That(abilityGo.GetComponent<ManaCost>(), Is.SameAs(manaCost));
             Assert.That(manaCost.enabled, Is.False);
@@ -277,7 +277,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Effects
             public IAbilityCooldown Cooldown => null;
 
             public float CooldownDuration => this.duration;
-
 
             public IStat Damage { get; } = null;
 

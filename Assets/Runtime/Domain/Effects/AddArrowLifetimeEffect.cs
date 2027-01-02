@@ -6,15 +6,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
     {
         private readonly float amount;
 
-        public AddArrowLifetimeEffect(EffectSituation situation, float amount)
-            : base(situation)
+        public AddArrowLifetimeEffect(EffectContext context, float amount)
+            : base(context)
         {
             this.amount = amount;
         }
 
         protected override void InvokeEffect()
         {
-            this.Situation.Host.BowScalars?.AddArrowLifetime(this.amount);
+            this.Host.BowScalars?.AddArrowLifetime(this.amount);
         }
     }
 }

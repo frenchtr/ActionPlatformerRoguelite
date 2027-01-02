@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Effects;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Vitals;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Combat.MeleeDefense;
@@ -38,7 +39,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Weapons
         [SerializeField]
         private float heavyHoldSeconds = DefaultHeavyHoldSeconds;
 
-        private Stat damageStat;
+        private PlayerStatGraphBehaviour playerStats;
+        private IStat damageStat;
         private bool isEvolved;
         private bool baselinesCaptured;
         private float baselineDamage;
@@ -99,7 +101,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Weapons
 
         public override int Priority => 30;
 
-        public IStat Damage => this.damageStat;
+        public IStat Damage
+        {
+            get
+            {
+                this.EnsureStat();
+                return this.damageStat;
+            }
+        }
 
         public bool IsEvolved => this.isEvolved;
 
@@ -196,12 +205,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Weapons
 
         public void AddDamageBonus(float amount)
         {
-            if (this.damageStat == null || amount <= 0f)
+            this.EnsureStat();
+            var attackPower = this.AttackPowerStat();
+            if (attackPower == null || amount <= 0f)
             {
                 return;
             }
 
-            this.damageStat.Base += amount;
+            attackPower.Base += amount;
         }
 
         public void Evolve(float damageBonus)
@@ -357,7 +368,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Weapons
         /// swing deals <paramref name="damageMultiplier"/> times damage and stuns for
         /// <paramref name="stunDuration"/> seconds. Returns false when no melee swing can start.
         /// </summary>
-        public bool TryPerformGrappleStrike(float damageMultiplier, float stunDuration)
+        public bool TryPerformGrappleStrike(
+            float damageMultiplier,
+            float stunDuration,
+            ConditionTemplate stunned)
         {
             this.ResolveRefs();
             if (this.ability == null || this.ability.State != AbilityState.Idle)
@@ -371,7 +385,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Weapons
                 return false;
             }
 
-            this.damageEffect.ArmGrappleStrike(damageMultiplier, stunDuration);
+            this.damageEffect.ArmGrappleStrike(damageMultiplier, stunDuration, stunned);
             trigger.Pull();
             if (this.ability.State == AbilityState.Idle && this.damageEffect.GrappleStrikeArmed)
             {
@@ -449,11 +463,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Weapons
             this.ResolveRefs();
             this.EnsureStat();
             this.CaptureBaselines();
-            if (this.damageStat != null)
-            {
-                this.damageStat.ClearModifiers();
-                this.damageStat.Base = this.baselineDamage;
-            }
+            this.SetAttackPowerBase(this.baselineDamage);
 
             if (this.damageEffect != null)
             {
@@ -485,8 +495,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Weapons
 
             this.isEvolved = false;
             this.EnsureStat();
-            this.damageStat.ClearModifiers();
-            this.damageStat.Base = this.baselineDamage;
+            var attackPower = this.AttackPowerStat();
+            if (attackPower != null)
+            {
+                attackPower.ClearModifiers();
+                this.SetAttackPowerBase(this.baselineDamage);
+            }
             this.riposteDamageMultiplier = this.baselineRiposte;
             if (this.damageEffect != null)
             {
@@ -1334,14 +1348,34 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Weapons
                 return;
             }
 
+            this.playerStats = PlayerStatGraphBehaviour.ResolveOrAdd(this.gameObject);
+            this.damageStat = this.playerStats != null ? this.playerStats.AttackPowerView : null;
+            if (this.damageStat != null)
+            {
+                this.damageStat.Changed += this.OnDamageChanged;
+            }
+
             var initial = this.damageEffect != null ? this.damageEffect.Damage : this.damage;
-            this.damageStat = new Stat();
-            this.damageStat.Changed += this.OnDamageChanged;
-            this.damageStat.Base = initial;
+            this.SetAttackPowerBase(initial);
             if (this.damageEffect != null)
             {
                 this.riposteDamageMultiplier = this.damageEffect.RiposteMultiplier;
             }
+        }
+
+        private Stat AttackPowerStat()
+        {
+            return this.playerStats != null ? this.playerStats.Graph.AttackPowerStat : null;
+        }
+
+        private void SetAttackPowerBase(float weaponBase)
+        {
+            if (this.playerStats == null)
+            {
+                return;
+            }
+
+            this.playerStats.SetAttackPowerBase(weaponBase);
         }
 
         private void OnDamageChanged()

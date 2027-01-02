@@ -6,16 +6,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Content.Effects
     [CreateAssetMenu(
         fileName = "AddHealthRegenEffect",
         menuName = "Action Platformer/Effects/Add Health Regen")]
-    public sealed class AddHealthRegenEffectTemplate : EffectTemplate
+    public sealed class AddHealthRegenEffectTemplate : ContentEffectTemplate
     {
         [SerializeField]
         private float healthPerSecond = 1f;
 
         public float HealthPerSecond => this.healthPerSecond;
 
-        public override IEffect Create(EffectSituation situation)
+        public override IEffect Create(EffectContext context)
         {
-            return new AddHealthRegenEffect(situation, this.healthPerSecond);
+            return new AddHealthRegenEffect(context, this.healthPerSecond);
         }
     }
 }

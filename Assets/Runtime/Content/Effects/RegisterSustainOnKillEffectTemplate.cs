@@ -6,7 +6,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Content.Effects
     [CreateAssetMenu(
         fileName = "RegisterSustainOnKillEffect",
         menuName = "Action Platformer/Effects/Register Sustain On Kill")]
-    public sealed class RegisterSustainOnKillEffectTemplate : EffectTemplate
+    public sealed class RegisterSustainOnKillEffectTemplate : ContentEffectTemplate
     {
         [SerializeField]
         private float healthAmount;
@@ -18,9 +18,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Content.Effects
 
         public float ManaAmount => this.manaAmount;
 
-        public override IEffect Create(EffectSituation situation)
+        public override IEffect Create(EffectContext context)
         {
-            return new RegisterSustainOnKillEffect(situation, this.healthAmount, this.manaAmount);
+            return new RegisterSustainOnKillEffect(context, this.healthAmount, this.manaAmount);
         }
     }
 }

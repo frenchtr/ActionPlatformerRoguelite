@@ -9,18 +9,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
     /// </summary>
     public sealed class EffectsGrants : IEffectsGrants
     {
-        public void Apply(
-            IReadOnlyList<EffectTemplate> effects,
-            IEffectHost host,
-            object source,
-            EffectRank rank = default)
+        public void Apply(IReadOnlyList<EffectTemplate> effects, EffectContext context)
         {
-            if (effects == null || effects.Count == 0 || host == null)
+            if (effects == null || effects.Count == 0 || context.Subject == null)
             {
                 return;
             }
 
-            EffectTemplate.InvokeAll(effects, new EffectSituation(host, source, rank));
+            EffectTemplate.InvokeAll(effects, context);
         }
     }
 }
