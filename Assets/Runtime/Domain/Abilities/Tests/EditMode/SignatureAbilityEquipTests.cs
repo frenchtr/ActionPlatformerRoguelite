@@ -34,41 +34,39 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
         }
 
         [Test]
-        public void CatalogAsset_IncludesSignaturePulse()
+        public void CatalogAsset_ListsCurrentLoadoutAbilities()
         {
             var catalog = AssetDatabase.LoadAssetAtPath<SignatureAbilityCatalog>(
                 "Assets/Runtime/Content/Abilities/Signature Ability Catalog.asset");
             Assert.That(catalog, Is.Not.Null);
-            Assert.That(catalog.TryGet(SignatureAbilityIds.Pulse, out var pulse), Is.True);
-            Assert.That(pulse.DisplayName, Is.EqualTo("Pulse"));
-            Assert.That(pulse.Description, Is.EqualTo("Blast nearby foes."));
-            Assert.That(pulse.AbilityPrefab, Is.Not.Null);
-            Assert.That(pulse.AbilityPrefab.GetComponent<SelfAim>(), Is.Not.Null);
-            Assert.That(pulse.AbilityPrefab.GetComponent<SphereAoEResolver>(), Is.Not.Null);
+            Assert.That(catalog.TryGet(SignatureAbilityIds.Pulse, out _), Is.False);
+            Assert.That(catalog.TryGet(SignatureAbilityIds.Arc, out _), Is.False);
+            Assert.That(catalog.TryGet(SignatureAbilityIds.Skyfall, out var skyfall), Is.True);
+            Assert.That(skyfall.DisplayName, Is.EqualTo("Skyfall"));
+            Assert.That(skyfall.AbilityPrefab, Is.Not.Null);
 
-            Assert.That(catalog.TryGet(SignatureAbilityIds.Arc, out var arc), Is.True);
-            Assert.That(arc.DisplayName, Is.EqualTo("Arc"));
-            Assert.That(arc.Description, Is.EqualTo("Cut foes in front of you."));
-            Assert.That(arc.AbilityPrefab, Is.Not.Null);
-            Assert.That(arc.AbilityPrefab, Is.Not.SameAs(pulse.AbilityPrefab));
-            Assert.That(arc.AbilityPrefab.GetComponent<FacingAim>(), Is.Not.Null);
-            Assert.That(arc.AbilityPrefab.GetComponent<ForwardBoxResolver>(), Is.Not.Null);
-            Assert.That(arc.AbilityPrefab.GetComponent<SelfAim>(), Is.Null);
-            Assert.That(arc.AbilityPrefab.GetComponent<SphereAoEResolver>(), Is.Null);
-
-            Assert.That(catalog.ResolveId(null), Is.EqualTo(SignatureAbilityIds.Pulse));
-            Assert.That(catalog.ResolveId("missing-ability"), Is.EqualTo(SignatureAbilityIds.Pulse));
-            Assert.That(SignatureAbilityIds.Normalize("draft-burst"), Is.EqualTo(SignatureAbilityIds.Arc));
+            Assert.That(catalog.ResolveId(null), Is.EqualTo(SignatureAbilityIds.Default));
+            Assert.That(catalog.ResolveId("missing-ability"), Is.EqualTo(SignatureAbilityIds.Default));
+            Assert.That(catalog.ResolveId(SignatureAbilityIds.Pulse), Is.EqualTo(SignatureAbilityIds.Default));
+            Assert.That(catalog.ResolveId(SignatureAbilityIds.Arc), Is.EqualTo(SignatureAbilityIds.Default));
+            Assert.That(SignatureAbilityIds.Normalize("draft-burst"), Is.EqualTo(SignatureAbilityIds.Default));
+            Assert.That(SignatureAbilityIds.Default, Is.EqualTo(SignatureAbilityIds.Skyfall));
         }
 
         [Test]
-        public void Equip_Arc_UsesTheSharedRadiusAsForwardReach()
+        public void Equip_ArcPrefab_UsesTheSharedRadiusAsForwardReach()
         {
             var caster = CreateCaster();
             caster.Initialize();
 
-            var catalog = AssetDatabase.LoadAssetAtPath<SignatureAbilityCatalog>(
-                "Assets/Runtime/Content/Abilities/Signature Ability Catalog.asset");
+            var arcPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(
+                "Assets/Runtime/Content/Abilities/Arc.prefab");
+            Assert.That(arcPrefab, Is.Not.Null);
+            var catalog = ScriptableObject.CreateInstance<SignatureAbilityCatalog>();
+            SetField(catalog, "entries", new[]
+            {
+                CreateEntry(SignatureAbilityIds.Arc, "Arc", "Cut foes in front of you.", arcPrefab),
+            });
             var radius = caster.Radius.Value;
             Assert.That(SignatureAbilityEquipper.Equip(caster, catalog, SignatureAbilityIds.Arc), Is.True);
             Assert.That(caster.ActiveAbility, Is.Not.Null, "active ability missing after equip");
@@ -83,20 +81,24 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             Assert.That(caster.ActiveAbility.GetComponent<ForwardBurstFeedbackEffect>(), Is.Not.Null);
 
             Object.DestroyImmediate(caster.gameObject);
+            Object.DestroyImmediate(catalog);
         }
 
         [Test]
-        public void MissingSaveId_EquipsSignaturePulse_AndSecondEquipDoesNotSpawnAnother()
+        public void MissingSaveId_EquipsDefaultAbility_AndSecondEquipDoesNotSpawnAnother()
         {
             var caster = CreateCaster();
+            caster.Initialize();
             var catalog = CreateCatalog(out _, out _);
             var service = CreateService();
             File.WriteAllText(this.tempPath, "{ \"balance\": 4, \"ownedUpgradeIds\": [] }");
             service.Initialize(new MetaProgressFileStore(this.tempPath));
 
-            Assert.That(service.EquippedSignatureAbilityId, Is.EqualTo(SignatureAbilityIds.Pulse));
+            Assert.That(service.EquippedSignatureAbilityId, Is.EqualTo(SignatureAbilityIds.Default));
+            Assert.That(SignatureAbilityEquipper.Equip(caster, catalog, service.EquippedSignatureAbilityId), Is.True);
+            Assert.That(caster.EquippedAbilityId, Is.EqualTo(SignatureAbilityIds.Default));
+            Assert.That(CountAbilities(caster), Is.EqualTo(1));
             Assert.That(SignatureAbilityEquipper.Equip(caster, catalog, service.EquippedSignatureAbilityId), Is.False);
-            Assert.That(caster.EquippedAbilityId, Is.EqualTo(SignatureAbilityIds.Pulse));
             Assert.That(CountAbilities(caster), Is.EqualTo(1));
 
             Object.DestroyImmediate(caster.gameObject);
@@ -122,8 +124,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             Assert.That(SignatureAbilityEquipper.Equip(caster, catalog, "test-slash"), Is.False);
             Assert.That(CountAbilities(caster), Is.EqualTo(1));
 
-            Assert.That(SignatureAbilityEquipper.Equip(caster, catalog, SignatureAbilityIds.Pulse), Is.True);
-            Assert.That(caster.EquippedAbilityId, Is.EqualTo(SignatureAbilityIds.Pulse));
+            Assert.That(SignatureAbilityEquipper.Equip(caster, catalog, SignatureAbilityIds.Default), Is.True);
+            Assert.That(caster.EquippedAbilityId, Is.EqualTo(SignatureAbilityIds.Default));
             Assert.That(CountAbilities(caster), Is.EqualTo(1));
             Assert.That(caster.ActiveAbility.gameObject, Is.Not.SameAs(pulsePrefab));
 
@@ -235,12 +237,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
 
         private static SignatureAbilityCatalog CreateCatalog(out GameObject pulsePrefab, out GameObject slashPrefab)
         {
-            pulsePrefab = CreateAbilityPrefab("PulseTemplate", SignatureAbilityIds.Pulse);
+            pulsePrefab = CreateAbilityPrefab("SkyfallTemplate", SignatureAbilityIds.Default);
             slashPrefab = CreateAbilityPrefab("SlashTemplate", "test-slash");
             var catalog = ScriptableObject.CreateInstance<SignatureAbilityCatalog>();
             SetField(catalog, "entries", new[]
             {
-                CreateEntry(SignatureAbilityIds.Pulse, "Signature Pulse", "Blast nearby foes.", pulsePrefab),
+                CreateEntry(SignatureAbilityIds.Default, "Skyfall", "Leave the floor, pick a landing, plunge, and hold a superhero landing that blasts foes away.", pulsePrefab),
                 CreateEntry("test-slash", "Test Slash", "A test ability.", slashPrefab),
             });
             return catalog;

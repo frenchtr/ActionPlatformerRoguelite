@@ -25,10 +25,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
         }
 
         [Test]
-        public void EquipAndCast_PulseArcAndRollingThunder_StillSucceed()
+        public void EquipAndCast_RollingThunder_StillSucceeds()
         {
-            AssertCatalogAbilityCanEquipAndCast(SignatureAbilityIds.Pulse);
-            AssertCatalogAbilityCanEquipAndCast(SignatureAbilityIds.Arc);
             AssertCatalogAbilityCanEquipAndCast(SignatureAbilityIds.RollingThunder);
         }
 
@@ -93,7 +91,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             var caster = CreateCasterWithMana(out var mana, 200f);
             var catalog = LoadCatalog();
 
-            Assert.That(SignatureAbilityEquipper.Equip(caster, catalog, SignatureAbilityIds.Arc), Is.True);
+            Assert.That(SignatureAbilityEquipper.Equip(caster, catalog, SignatureAbilityIds.RollingThunder), Is.True);
             var cost = caster.GetAbilityCostAmount();
             Assert.That(cost, Is.GreaterThan(0f));
             var before = mana.Current.Value;
@@ -112,7 +110,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             if (string.Equals(caster.EquippedAbilityId, abilityId, System.StringComparison.Ordinal))
             {
                 Assert.That(
-                    SignatureAbilityEquipper.Equip(caster, catalog, SignatureAbilityIds.Arc),
+                    SignatureAbilityEquipper.Equip(caster, catalog, SignatureAbilityIds.RollingThunder),
                     Is.True);
             }
 
