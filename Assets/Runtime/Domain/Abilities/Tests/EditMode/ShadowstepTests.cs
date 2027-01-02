@@ -22,7 +22,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
     {
         private const int MaxCharges = 2;
         private const float RechargeDuration = 8f;
-        private const float ManaAmount = 75f;
+        private const float ManaAmount = 50f;
         private const float StartingMana = 100f;
         private const float BehinOffset = 1.25f;
         private const float EdgeMargin = 0.12f;

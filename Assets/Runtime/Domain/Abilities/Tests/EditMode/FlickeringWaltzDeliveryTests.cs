@@ -284,7 +284,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
 
             Assert.That(rig.Ability.TryCast(), Is.True);
             Assert.That(rig.Charges.Charges, Is.EqualTo(0));
-            Assert.That(rig.Mana.Current.Value, Is.EqualTo(125f).Within(0.001f));
+            Assert.That(rig.Mana.Current.Value, Is.EqualTo(150f).Within(0.001f));
             Assert.That(rig.Ability.TryCast(), Is.False);
 
             for (var i = 0; i < 9; i++)
@@ -297,7 +297,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             Assert.That(rig.Charges.Charges, Is.EqualTo(0));
             Assert.That(rig.Ability.State, Is.EqualTo(AbilityState.Idle));
             Assert.That(rig.Ability.TryCast(), Is.False);
-            Assert.That(rig.Mana.Current.Value, Is.EqualTo(125f).Within(0.001f));
+            Assert.That(rig.Mana.Current.Value, Is.EqualTo(150f).Within(0.001f));
         }
 
         [Test]
@@ -337,7 +337,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             Assert.That(prefab.GetComponent<CooldownCost>(), Is.Null);
             Assert.That(prefab.GetComponent<InstantDelivery>(), Is.Null);
             Assert.That(prefab.GetComponent<FacingAim>(), Is.Not.Null);
-            Assert.That(prefab.GetComponent<ManaCost>().Amount, Is.EqualTo(75f).Within(0.001f));
+            Assert.That(prefab.GetComponent<ManaCost>().Amount, Is.EqualTo(50f).Within(0.001f));
             Assert.That(prefab.GetComponent<DamageEffect>().Damage, Is.EqualTo(Damage).Within(0.001f));
             var scaling = prefab.GetComponent<AbilityScaling>();
             Assert.That(scaling, Is.Not.Null);
@@ -390,7 +390,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
 
             Assert.That(caster.TryCast(), Is.True);
             Assert.That(charges.Charges, Is.EqualTo(2));
-            Assert.That(mana.Current.Value, Is.EqualTo(125f).Within(0.001f));
+            Assert.That(mana.Current.Value, Is.EqualTo(150f).Within(0.001f));
         }
 
         private void Advance(Rig rig, int ticks)
@@ -427,7 +427,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             var charges = abilityGo.AddComponent<ChargeCost>();
             charges.Configure(maxCharges, 8f);
             var manaCost = abilityGo.AddComponent<ManaCost>();
-            manaCost.Amount = 75f;
+            manaCost.Amount = 50f;
             var aim = abilityGo.AddComponent<FacingAim>();
             aim.HeightOffset = 1f;
             var delivery = abilityGo.AddComponent<FlickeringWaltzDelivery>();

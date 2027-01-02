@@ -250,7 +250,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             Assert.That(entry.AbilityPrefab.GetComponent<FacingAim>(), Is.Not.Null);
             Assert.That(entry.AbilityPrefab.GetComponent<ForwardBoxResolver>(), Is.Null);
             Assert.That(entry.AbilityPrefab.GetComponent<SelfAim>(), Is.Null);
-            Assert.That(entry.AbilityPrefab.GetComponent<ManaCost>().Amount, Is.EqualTo(75f).Within(0.001f));
+            Assert.That(entry.AbilityPrefab.GetComponent<ManaCost>().Amount, Is.EqualTo(50f).Within(0.001f));
             Assert.That(entry.AbilityPrefab.GetComponent<CooldownCost>().Duration, Is.EqualTo(3.5f).Within(0.001f));
             Assert.That(entry.AbilityPrefab.GetComponent<DamageEffect>().Damage, Is.EqualTo(55f).Within(0.001f));
             var thunder = entry.AbilityPrefab.GetComponent<RollingThunderDelivery>();
