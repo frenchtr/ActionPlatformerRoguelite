@@ -8,13 +8,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities.Prototype
     /// <summary>PROTOTYPE shared Smite state. Not production.</summary>
     public static class PrototypeSmiteRuntime
     {
-        public const int MaxCharges = 2;
-
-        public const float RechargeSeconds = 8f;
-
         public const float ManaCost = 25f;
 
-        public const int MaxStacks = 5;
+        public const float ChannelTickSeconds = 0.4f;
 
         private static readonly FieldInfo IconField =
             typeof(ConditionTemplate).GetField("icon", BindingFlags.Instance | BindingFlags.NonPublic);
@@ -69,7 +65,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities.Prototype
                         PrototypeSmiteIds.ConditionId,
                         PrototypeSmiteIds.ConditionName,
                         duration: 0f,
-                        maxStacks: MaxStacks,
+                        maxStacks: int.MaxValue,
                         persistsUntilRemoved: true,
                         incomingMitigation: ConditionIncomingMitigation.None);
                     IconField?.SetValue(template, BuffIcon);

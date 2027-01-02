@@ -1,32 +1,19 @@
-using System;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Vitals.Mana;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities.Prototype
 {
     /// <summary>
-    /// PROTOTYPE: Ability spends its costs, then adds one Smite stack.
-    /// Denied at max stacks so a full infusion is dumped before another charge is spent.
+    /// PROTOTYPE: each channel tick adds one Smite stack.
+    /// Denied when the next tick cannot pay mana.
     /// </summary>
-    public sealed class PrototypeSmiteDelivery : MonoBehaviour, IAbilityDelivery, IAbilityCondition, IAbilityEffect
+    public sealed class PrototypeSmiteDelivery : MonoBehaviour, IAbilityCondition, IAbilityEffect
     {
         public bool Evaluate(AbilityContext context)
         {
             var owner = context?.Owner;
-            return PrototypeSmiteRuntime.CountStacks(owner) < PrototypeSmiteRuntime.MaxStacks;
-        }
-
-        public void Deliver(AbilityContext context, Action applyEffects, Action onComplete)
-        {
-            applyEffects?.Invoke();
-            onComplete?.Invoke();
-        }
-
-        public void Tick(AbilityContext context, float deltaTime, Action applyEffects, Action onComplete)
-        {
-        }
-
-        public void Stop(AbilityContext context)
-        {
+            var mana = ReadMana(owner);
+            return mana != null && (mana.IsFrozen || mana.Current.Value >= PrototypeSmiteRuntime.ManaCost);
         }
 
         public void Apply(AbilityContext context)
@@ -42,9 +29,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities.Prototype
 
             bank.Apply(PrototypeSmiteRuntime.Template, owner);
             var stacks = PrototypeSmiteRuntime.CountStacks(owner);
-            PrototypeSmiteRuntime.Phase = "infused";
-            PrototypeSmiteRuntime.Detail = $"Smite stacks {stacks}/{PrototypeSmiteRuntime.MaxStacks}";
+            PrototypeSmiteRuntime.Phase = "channeling";
+            PrototypeSmiteRuntime.Detail = $"Smite stacks {stacks}";
             PrototypeSmiteGlow.PulseInfuse(owner, stacks);
+        }
+
+        private static IMana ReadMana(GameObject owner)
+        {
+            if (owner == null)
+            {
+                return null;
+            }
+
+            var hasMana = owner.GetComponent<IHasMana>()
+                ?? owner.GetComponentInParent<IHasMana>();
+            return hasMana?.Mana;
         }
     }
 }

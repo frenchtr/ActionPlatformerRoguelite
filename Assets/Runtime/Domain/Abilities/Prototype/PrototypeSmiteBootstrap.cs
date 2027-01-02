@@ -58,7 +58,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities.Prototype
             const int width = 430;
             const float top = 168f;
             GUI.Box(new Rect(8f, top, width, 118f), "PROTOTYPE Smite Ability");
-            GUI.Label(new Rect(16f, top + 20f, width - 16f, 18f), "Infuse with Ability. Next weapon hit dumps every stack.");
+            GUI.Label(new Rect(16f, top + 20f, width - 16f, 18f), "Hold Ability to channel stacks. Next weapon hit dumps.");
             GUI.Label(new Rect(16f, top + 38f, width - 16f, 18f), "Phase: " + PrototypeSmiteRuntime.Phase);
             GUI.Label(new Rect(16f, top + 56f, width - 16f, 18f), PrototypeSmiteRuntime.Detail);
             GUI.Label(new Rect(16f, top + 74f, width - 16f, 18f), "Last burst: " + PrototypeSmiteRuntime.LastBurst);
@@ -108,14 +108,24 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities.Prototype
         private void RefreshOverlay()
         {
             var ability = this.caster.ActiveAbility;
-            var charges = ability?.Charges;
             var mana = PrototypeSmiteRuntime.ReadMana(this.caster.gameObject);
             var stacks = PrototypeSmiteRuntime.CountStacks(this.caster.gameObject);
-            var chargeText = charges != null
-                ? $"{charges.Charges}/{charges.MaxCharges}  recharge {charges.RechargeRemaining:0.00}"
-                : "?";
+            var state = ability != null ? ability.State.ToString() : "?";
+            if (ability != null && ability.State == AbilityState.Channeling)
+            {
+                PrototypeSmiteRuntime.Phase = "channeling";
+            }
+            else if (stacks > 0 && PrototypeSmiteRuntime.Phase != "dumped")
+            {
+                PrototypeSmiteRuntime.Phase = "infused";
+            }
+            else if (stacks <= 0 && PrototypeSmiteRuntime.Phase != "dumped")
+            {
+                PrototypeSmiteRuntime.Phase = "ready";
+            }
+
             PrototypeSmiteRuntime.Detail =
-                $"charges {chargeText}  mana {mana:0}  stacks {stacks}/{PrototypeSmiteRuntime.MaxStacks}  glow={(stacks > 0 ? "on" : "off")}";
+                $"state {state}  mana {mana:0}  stacks {stacks}  glow={(stacks > 0 ? "on" : "off")}";
         }
     }
 }

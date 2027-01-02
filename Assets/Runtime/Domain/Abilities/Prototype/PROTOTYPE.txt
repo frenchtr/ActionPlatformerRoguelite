@@ -1,9 +1,12 @@
 PROTOTYPE — wipe me. Throwaway branch: cursor/smite-ability-prototype-084f
 
-Question: does Smite as a charge-and-dump Ability feel like a paladin infusing a weapon, then bringing holy power down all at once?
+Question: does Smite as a hold-to-channel Ability feel like a paladin infusing a weapon, then bringing holy power down all at once?
 
 Loop:
-- Ability spends mana and one of two charges, then adds one Smite Condition stack
+- Hold Ability to channel. Each tick spends mana and adds one Smite Condition stack
+- Channel continues until release or mana runs out
+- No charges and no recharge
+- No stack cap yet
 - Stacks persist until a connecting weapon hit
 - The weapon glows and sheds gold particles while any stack is active; glow grows with stacks
 - The next connecting weapon attack consumes every stack and deals bonus untyped burst damage
@@ -11,24 +14,23 @@ Loop:
 - Burst is baseline-strong at 1 stack and grows per extra stack
 
 Prototype starting values:
-- 2 charges, 8s recharge
-- 25 mana per activation
-- max 5 stacks
-- burst = 42 + 30 per extra stack (1: 42, 2: 72, 3: 102, 4: 132, 5: 162)
+- 25 mana per channel tick
+- 0.4s between ticks; first tick lands immediately on hold
+- burst = 42 + 30 per extra stack (1: 42, 2: 72, 3: 102, ...)
 - burst uses untyped damage; swap PrototypeSmiteDamage.BurstType to Solar later
 
 Icons from 5000FantasyIcons:
-- Ability HUD: Paladinskill_08_smite
-- Smite buff: Paladinskill_01_hollysword
+- Ability HUD: Paladinskill_01_hollysword
+- Smite buff: Paladinskill_08_smite
 
 Assumptions to judge in play:
 - A missed swing keeps the stacks
 - A swing or arrow that hits several foes dumps once and bursts on each of those foes
-- Cast is denied at max stacks so charges and mana are not wasted
+- Releasing early keeps the stacks already paid for
 
 Play Mode:
 - Enter Gameplay. The prototype equips Smite automatically
-- Ability infuses. Attack dumps
-- Overlay shows charges, mana, stacks, glow, and the last burst
+- Hold Ability to infuse. Attack dumps
+- Overlay shows channel state, mana, stacks, glow, and the last burst
 
 This is not production. Do not merge to main.
