@@ -42,6 +42,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Content.Boons.Relics
         [SerializeField]
         private OfferingPrerequisite[] prerequisites = System.Array.Empty<OfferingPrerequisite>();
         [SerializeField]
+        private bool numberOnlyBump;
+        [SerializeField]
         private BoonRuleId rule;
         [SerializeField]
         private float rulePrimary;
@@ -67,6 +69,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Content.Boons.Relics
         private VerbLock requiresVerb;
         [SerializeField]
         private string[] excludedIds = System.Array.Empty<string>();
+
+        public bool ChangesFightRule => !this.numberOnlyBump;
 
         public BoonRuleId Rule => this.rule;
 

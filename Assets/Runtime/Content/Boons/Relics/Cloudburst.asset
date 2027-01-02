@@ -18,6 +18,7 @@ MonoBehaviour:
   icon: {fileID: 21300000, guid: 2c9cff19f6239eb42954a0d1637e0e25, type: 3}
   effects: []
   requiresMetaUnlock: 0
+  numberOnlyBump: 1
   tags:
   - 15
   leanToward:

@@ -34,6 +34,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
         /// </summary>
         int RankCap => 0;
 
+        /// <summary>
+        /// True when taking this Boon changes a fight rule. A number-only bump returns false.
+        /// Featured deals only fight-rule Boons.
+        /// </summary>
+        bool ChangesFightRule => true;
+
         BoonRankMode RankMode => BoonRankMode.Additive;
 
         IReadOnlyList<float> RankValues => System.Array.Empty<float>();

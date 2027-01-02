@@ -100,7 +100,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Boons
         }
 
         [Test]
-        public void Evolutions_KeepWeaponAndAbilityUntilTheirBehaviorChanges()
+        public void Evolutions_KeepWeaponAndAbilityTagsAfterTheirBehaviorChange()
         {
             AssertTags("Crimson Brand", BuildTag.Weapon);
             AssertTags("Spell Echo", BuildTag.Ability);

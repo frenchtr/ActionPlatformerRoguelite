@@ -20,6 +20,7 @@ MonoBehaviour:
   - {fileID: 2000000001}
   - {fileID: 2000000002}
   requiresMetaUnlock: 0
+  numberOnlyBump: 1
   tags:
   - 0
   leanToward:

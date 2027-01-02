@@ -62,6 +62,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Content.Boons.Evolutions
 
         public BoonKind Kind => BoonKind.Evolve;
 
+        public bool ChangesFightRule => this.rule != BoonRuleId.None;
+
         public BoonRarity Rarity => this.rarity;
 
         public int RankCap => 1;
