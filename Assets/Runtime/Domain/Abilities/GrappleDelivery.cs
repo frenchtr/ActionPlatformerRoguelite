@@ -288,7 +288,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
 
             if (amount > 0f)
             {
-                this.target.Health.TakeDamage(source, amount, DamageTypes.Physical);
+                this.target.Health.TakeDamage(source, amount, DamageType.None);
             }
 
             StunEffect.Apply(

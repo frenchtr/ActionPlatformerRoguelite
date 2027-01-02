@@ -192,7 +192,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                 var amount = this.state.ModifyAbilityHit(damage, targets, 1f, 0f, health, false, this.Actions);
                 if (amount > 0f)
                 {
-                    health.Health.TakeDamage(this, amount, DamageTypes.Physical);
+                    health.Health.TakeDamage(this, amount, DamageType.None);
                 }
             }
         }
@@ -379,7 +379,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                     continue;
                 }
 
-                health.Health.TakeDamage(this, amount, DamageTypes.Physical);
+                health.Health.TakeDamage(this, amount, DamageType.None);
             }
         }
 
@@ -720,7 +720,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                     return;
                 }
 
-                target.Health?.TakeDamage(this.owner, amount, DamageTypes.Physical);
+                target.Health?.TakeDamage(this.owner, amount, DamageType.None);
             }
 
             public override void ApplyDot(IHasHealth target, string conditionId, float bonusPerSecond)
@@ -791,7 +791,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                 if (source is Component component)
                 {
                     var health = component.GetComponent<IHasHealth>() ?? component.GetComponentInParent<IHasHealth>();
-                    health?.Health?.TakeDamage(this.owner, amount, DamageTypes.Physical);
+                    health?.Health?.TakeDamage(this.owner, amount, DamageType.None);
                     return;
                 }
 

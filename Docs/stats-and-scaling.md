@@ -8,7 +8,7 @@ Working rules for player stats, how abilities and conditions scale from them, an
 
 These two damage-type decisions are settled. The rest of this draft is unchanged.
 
-- **Default type for untagged damage:** Physical.
+- **Default type for untagged damage:** none. Untagged damage uses the static `DamageType.None` null object, which implements `IDamageType`. It is not Physical. Callers hold a `DamageType` asset, `IDamageType`, or `DamageType.None`. Do not Resources-load Physical or Fire as a default.
 - **Authoring:** a `DamageType` ScriptableObject asset, backed by the `IDamageType` domain interface. Damage effects reference the damage type asset (`DealDamageEffect` and the other damage effects). Conditions do not own the damage type; the effect that deals the damage references the asset.
 
 ### APR-316 Ability scaling

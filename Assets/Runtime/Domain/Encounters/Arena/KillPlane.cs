@@ -70,7 +70,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Encounters.Arena
             }
 
             Debug.Log($"[KillPlane] {this.name} killed {health.name}", this);
-            health.Health.TakeDamage(this, health.Health.Current.Value + 1f, DamageTypes.Physical);
+            health.Health.TakeDamage(this, health.Health.Current.Value + 1f, DamageType.None);
         }
     }
 }

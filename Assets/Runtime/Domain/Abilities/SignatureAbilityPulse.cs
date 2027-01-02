@@ -34,7 +34,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
                 }
 
                 var amount = BackstabDamage.Resolve(source, target, damage);
-                target.Health.TakeDamage(source, amount, DamageTypes.Resolve(type));
+                target.Health.TakeDamage(source, amount, type ?? DamageType.None);
                 hitCount++;
             }
 

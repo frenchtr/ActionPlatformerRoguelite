@@ -24,7 +24,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
 
         public DamageType DamageType => this.damageType;
 
-        IDamageType IFixedDamageCard.DamageType => this.damageType;
+        IDamageType IFixedDamageCard.DamageType =>
+            this.damageType != null ? this.damageType : DamageType.None;
 
         public Keyword Keyword => this.keyword;
 
