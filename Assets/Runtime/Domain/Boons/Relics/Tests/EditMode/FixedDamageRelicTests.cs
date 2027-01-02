@@ -19,6 +19,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Boons.Relics
     public class FixedDamageRelicTests
     {
         private const string RelicFolder = "Assets/Runtime/Content/Boons/Relics/";
+        private const string PhysicalPath =
+            "Assets/Runtime/Content/Vitals/Resources/Physical.asset";
 
         [Test]
         public void Assets_OwnFixedDamageEffects_WithoutRuleDamageNumbers()
@@ -52,7 +54,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Boons.Relics
 
             Assert.That(fixture.Relay.TryApplyDashHit(enemy.Body, fixture.Contact), Is.True);
             Assert.That(enemy.Health.Current.Value, Is.EqualTo(75f).Within(0.001f));
-            Assert.That(fixture.LastDamageType(enemy.Body), Is.SameAs(DamageTypes.Physical));
+            Assert.That(fixture.LastDamageType(enemy.Body), Is.SameAs(LoadPhysical()));
 
             fixture.DestroyEnemy(enemy);
         }
@@ -67,7 +69,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Boons.Relics
             Assert.That(fixture.Relay.HasDashDamage, Is.True);
             fixture.Relay.TryApplyDashHit(enemy.Body, fixture.Contact);
             Assert.That(enemy.Health.Current.Value, Is.EqualTo(88f).Within(0.001f));
-            Assert.That(fixture.LastDamageType(enemy.Body), Is.SameAs(DamageTypes.Physical));
+            Assert.That(fixture.LastDamageType(enemy.Body), Is.SameAs(LoadPhysical()));
 
             fixture.DestroyEnemy(enemy);
         }
@@ -85,7 +87,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Boons.Relics
             fixture.PublishKill(killed.Body);
 
             Assert.That(nearby.Health.Current.Value, Is.EqualTo(85f).Within(0.001f));
-            Assert.That(fixture.LastDamageType(nearby.Body), Is.SameAs(DamageTypes.Physical));
+            Assert.That(fixture.LastDamageType(nearby.Body), Is.SameAs(LoadPhysical()));
 
             fixture.DestroyEnemy(killed);
             fixture.DestroyEnemy(nearby);
@@ -101,7 +103,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Boons.Relics
             fixture.Relay.Tick(1f);
 
             Assert.That(enemy.Health.Current.Value, Is.EqualTo(96f).Within(0.001f));
-            Assert.That(fixture.LastDamageType(enemy.Body), Is.SameAs(DamageTypes.Physical));
+            Assert.That(fixture.LastDamageType(enemy.Body), Is.SameAs(LoadPhysical()));
 
             fixture.DestroyEnemy(enemy);
         }
@@ -117,7 +119,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Boons.Relics
             fixture.PublishKill(poisoned.Body);
 
             Assert.That(nearby.Health.Current.Value, Is.EqualTo(90f).Within(0.001f));
-            Assert.That(fixture.LastDamageType(nearby.Body), Is.SameAs(DamageTypes.Physical));
+            Assert.That(fixture.LastDamageType(nearby.Body), Is.SameAs(LoadPhysical()));
 
             fixture.DestroyEnemy(poisoned);
             fixture.DestroyEnemy(nearby);
@@ -232,7 +234,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Boons.Relics
             Assert.That(found.Trigger, Is.EqualTo(trigger));
             Assert.That(found.Magnitude, Is.EqualTo(magnitude).Within(0.001f));
             Assert.That(found.CardValue, Is.EqualTo(magnitude).Within(0.001f));
-            Assert.That(found.DamageType, Is.SameAs(DamageTypes.Physical));
+            Assert.That(found.DamageType, Is.SameAs(LoadPhysical()));
             var deal = found.DamageEffect as DealDamageEffectTemplate;
             if (deal != null)
             {
@@ -252,6 +254,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Boons.Relics
             var relic = AssetDatabase.LoadAssetAtPath<RelicDefinition>(RelicFolder + fileName);
             Assert.That(relic, Is.Not.Null, fileName);
             return relic;
+        }
+
+        private static DamageType LoadPhysical()
+        {
+            return AssetDatabase.LoadAssetAtPath<DamageType>(PhysicalPath);
         }
 
         private sealed class Fixture : System.IDisposable
