@@ -29,13 +29,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Application.Homes
         private readonly HashSet<string> ownedUpgradeIds = new(StringComparer.Ordinal);
         private IMetaProgressStore store;
         private bool isInitialized;
-        private string equippedSignatureAbilityId = SignatureAbilityIds.Pulse;
+        private string equippedSignatureAbilityId = SignatureAbilityIds.Default;
         private string equippedWeaponId = string.Empty;
 
         public string EquippedSignatureAbilityId =>
-            string.IsNullOrEmpty(this.equippedSignatureAbilityId)
-                ? SignatureAbilityIds.Pulse
-                : this.equippedSignatureAbilityId;
+            SignatureAbilityIds.Normalize(this.equippedSignatureAbilityId);
 
         public IReadOnlyList<MetaUpgradeDefinition> Upgrades => this.upgrades;
 
