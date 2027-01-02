@@ -17,6 +17,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
                 return false;
             }
 
+            caster.Initialize();
+
             var id = catalog != null
                 ? catalog.ResolveId(requestedId)
                 : SignatureAbilityIds.Normalize(requestedId);

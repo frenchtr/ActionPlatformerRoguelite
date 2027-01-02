@@ -11,6 +11,54 @@ These two damage-type decisions are settled. The rest of this draft is unchanged
 - **Default type for untagged damage:** Physical.
 - **Authoring:** a `DamageType` ScriptableObject asset, backed by the `IDamageType` domain interface. Damage effects reference the damage type asset (`DealDamageEffect` and the other damage effects). Conditions do not own the damage type; the effect that deals the damage references the asset.
 
+### APR-316 Ability scaling
+
+Travis settled these Ability rules. Other open design questions on this page stay open.
+
+- **Radius and height are per Ability.** For now, Ability Power does not affect any radius. Radius stays authored and is modified only by the Ability Radius stat. Height has no scaling rule: height stays authored and unscaled.
+- **Flickering Waltz damage ratios are per Ability.** Ability Power affects the count of blink attacks only for Flickering Waltz.
+- **Which counts scale is per Ability.** Only Flickering Waltz blink count scales with Ability Power. Rolling Thunder `maxActive` and `maxSegments` stay authored.
+- **Scaled counts floor, with the base count as the minimum.** Damage, Mana, duration, and radius keep decimals.
+- **Every Ability reads current Attack Power and Ability Power when it acts.** The old `UseCasterDamage` switch and copied stat values are gone.
+
+Radius formula used by Abilities that have an area:
+
+```
+radius = authoredRadius + (AbilityRadius.Value - AbilityRadius.Base) * abilityRadiusRatio + AbilityPower * abilityPowerRadiusRatio
+```
+
+`abilityPowerRadiusRatio` is `0` on every current Ability. `abilityRadiusRatio` is `1` on Pulse, Arc, and Skyfall, and `0` on Abilities with no area.
+
+Count formula:
+
+```
+count = max(baseCount, floor(baseCount + AbilityPower * abilityPowerCountRatio + countFlat))
+```
+
+Damage formula:
+
+```
+damage = AttackPower * attackPowerRatio + AbilityPower * abilityPowerRatio + flat
+```
+
+#### Implementation choices Travis authorized
+
+These numbers started from 1:1 ratios and were balanced for current default stats (Shortsword Attack Power `35`, Ability Power `55`). They are implementation choices, not independently settled design.
+
+| Ability | Attack Power ratio | Ability Power ratio | Flat | Radius | Count |
+| --- | --- | --- | --- | --- | --- |
+| Pulse | 0 | 1.0 | 0 | authored `2.2` + Ability Radius delta | none |
+| Arc | 0 | 1.0 | 0 | authored reach `2.2` + Ability Radius delta | none |
+| Skyfall | 0 | 1.0 | 0 | authored `2.8` + Ability Radius delta | none |
+| Rolling Thunder | 0 | 1.0 | 0 | none | `maxActive` and `maxSegments` stay authored |
+| Flickering Waltz | 0.2 | 0.2 | 0 | none | base `10`, Ability Power count ratio `0.02` |
+| Grapple | 2.0 | 0.25 | 0 | none | none |
+| Shadowstep | 1.5 | 0.25 | 0 | none | none |
+
+Default Flickering Waltz damage stays `18` (`0.2 * 35 + 0.2 * 55`). Default blink count is `11` (`floor(10 + 55 * 0.02)`). Pulse, Arc, Skyfall, and Rolling Thunder keep default damage `55`. Grapple keeps the double Attack Power identity and adds a quarter of Ability Power. Shadowstep keeps the `1.5` backstab Attack Power identity and adds a quarter of Ability Power.
+
+Smite is out of scope for APR-316.
+
 
 ---
 
@@ -87,7 +135,7 @@ An Ability is a consumer of stats, not a stat owner.
 
 ### Rounding
 
-If a ratio raises a count (hits, targets), the result is not a whole number. Round it. The exact rule (floor, round, steps) is **open**.
+If a ratio raises a count (hits, targets), the result is not a whole number. APR-316 floors the scaled count and keeps the base count as the minimum. Damage, Mana, duration, and radius keep decimals.
 
 ---
 
@@ -306,7 +354,7 @@ Known gaps against this model, to fix when it is codified:
 
 - `EffectStatTarget` has `WeaponDamage` (2), `AbilityDamage` (4), `AbilityRadius` (5). No `Might` stat and no keyword stats yet.
 - Boons like Honed Blade ("Weapon damage +3."), Evoker (class `AbilityCooldownBoon`, text "Ability damage +6."), Shockwave ("Ability radius +0.2.") need renaming to the new vocabulary.
-- `Flickering Waltz` prefab uses authored damage `18` with `useCasterDamage: false`. It scales with no stat today. Under this model it uses both Attack Power and Ability Power.
+- `Flickering Waltz` now scales from Attack Power and Ability Power through `AbilityScaling`. APR-316 closed the old authored `18` with no-stat path. The chosen ratios are implementation choices recorded above.
 - `ConditionTemplate` holds `EffectTemplate[]` arrays and a baked `tickDamagePerSecond`. Needs the `EffectEntry` shape and a Magnitude. `tickInterval` stays as timing data.
 - `Condition` owns specific behavior that should move to Effects: tick damage (`tickDamagePerSecond`, `TickDamage`), mana barrier (`incomingMitigation`, `absorptionRatio`, `ArmSpendManaUntilRemoved`, `SetAbsorptionRatio`, `MitigateIncomingDamage`), and chill (`appliesChill`, `chillScale`, `ArmChill`/`ClearChill`). The tick interval and its timer stay on the Condition.
 - Payload names are backwards: `EffectSituation` becomes `EffectContext`, `EffectContext` becomes `ConditionContext`.
@@ -344,7 +392,7 @@ These features work in the current game. The new model changes the code they rel
 - **Lacerate.** Works today: `AddBoonMagnitudeEffectTemplate` with `key: bleed`, `amount: 2` on the global dictionary, read by `ArmLatestTick`. Its gate `requiresBoonId: nicked` names no card, so the bonus applies whenever the relic is owned. Breaks: the global keyed dictionary has no home; keyword scaling lives on each effect and instance. Frontier #6 and #7.
 - **Overcharge key.** `enchanted-mana` on the same global dictionary. No home in the model. Part of #7 and #12.
 - **Kill Momentum.** Works today: `onAppliedEffects` / `onRemovedEffects` arrays, 3 stacks, `stackRefreshMode: 1` (`RefreshAll`). Breaks only in shape: it moves to `EffectEntry` arrays. With ratio 0 it keeps the same result.
-- **Ability prefabs mix authored and stat damage.** Works today: `AbilityCasterModule` copies `damageStat.Value` to `DamageEffect.Damage` only when `UseCasterDamage` is true. Flickering Waltz has `damage: 18; useCasterDamage: 0`, so it deals fixed 18. Breaks: every ability reads Attack Power and Ability Power. The authored 18 must become a base or a ratio.
+- **Ability prefabs mix authored and stat damage.** Closed by APR-316: every catalog Ability reads current Attack Power and Ability Power through `AbilityScaling`. The old `UseCasterDamage` copy path is gone. Chosen ratios are implementation choices recorded above.
 - **Static marks.** Works today: `StunMark.Arm` from `SwingDamageEffect` (grapple) and `GrappleDelivery`; `ChillMark.Arm` from `Condition.ArmChill`. AI reads them with `GetComponentInParent<StunMark>()` and `GetComponent<ChillMark>()`. Breaks: `Condition` loses `ArmChill`. Decide: keep marks as engine output called by an Effect, or put them behind Conditions. Frontier #14.
 - **Frost Mage (rule Rime), not a break.** The asset `Frost Mage.asset` has `id: rime`. It applies the chill condition, which arms `ChillMark` with `chillScale 1.4` (40% slower attacks). The text and code agree today. Keep the data. Only the name and the route (Condition to Effect) change.
 
@@ -446,23 +494,7 @@ health.Health.TakeDamage(this, amount, null);
 
 `Health.TakeDamage(source, amount, IDamageType type)` accepts a type. There is no implementation of `IDamageType` in the project and no caller passes one. The damage type layer starts from zero. Decisions: the default type for untagged damage, and where the type is authored (effect template, Condition, or both).
 
-**Ability prefabs mix authored and stat damage.**
-
-```csharp
-// AbilityCasterModule.cs
-if (damageEffect != null && this.damageStat != null && damageEffect.UseCasterDamage)
-{
-    damageEffect.Damage = this.damageStat.Value;
-}
-```
-
-```yaml
-# FlickeringWaltz.prefab
- damage: 18
- useCasterDamage: 0
-```
-
-`UseCasterDamage = false` keeps the prefab number. Under the model every ability reads Ability Power (and Attack Power when it makes weapon attacks). The prefab number becomes a base or ratio. `UseCasterDamage` goes away.
+**Ability prefabs mix authored and stat damage.** Closed by APR-316. Each catalog Ability authors `AbilityScaling` ratios and reads live Attack Power and Ability Power when it acts. `UseCasterDamage` is gone. The chosen ratios are implementation choices recorded in the APR-316 section above.
 
 **Boon classes do not match cards.**
 
@@ -556,7 +588,7 @@ Stats and scaling
 1. **Might weights:** settled. One global weight per damage stat. See section 1.
 2. **Weight-changing boons** ("Might counts 50% more for Attack Power"): allowed later; not needed yet.
 3. **Attack Power naming:** Attack Power, or Weapon Power?
-4. **Rounding rule** for scaled counts (floor, round, steps).
+4. **Rounding rule** for scaled counts: settled by APR-316. Floor, with the base count as the minimum.
 5. **AbilityRadius:** fold it into Ability Power, or keep it as a separate stat that feeds a derived radius?
 6. **Keyword arithmetic:** can a keyword bonus be flat (Lacerate: "Bleed deals 2 more damage per second"), percent ("Bleed +X%"), or both?
 7. **Where a keyword or Magnitude raise lands:** the global keyed `AddBoonMagnitude` dictionary (`bleed`, `enchanted-mana`) vs per-instance Magnitude. How does an offering raise a per-instance Magnitude later (at apply time, on live instances)?

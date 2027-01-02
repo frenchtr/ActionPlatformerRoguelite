@@ -50,6 +50,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
         private Action applyEffects;
         private Action onComplete;
         private int performedStrikes;
+        private int activeStrikeCount;
         private int cursor;
         private int castFacingSign = 1;
         private float timer;
@@ -108,7 +109,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
 
             if (this.strikeInterval <= 0f)
             {
-                while (this.performedStrikes < this.strikeCount && this.TryStrikeNext(this.applyEffects))
+                while (this.performedStrikes < this.activeStrikeCount && this.TryStrikeNext(this.applyEffects))
                 {
                 }
 
@@ -116,7 +117,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
                 return;
             }
 
-            if (this.performedStrikes >= this.strikeCount || !this.HasLivingTarget())
+            if (this.performedStrikes >= this.activeStrikeCount || !this.HasLivingTarget())
             {
                 this.Finish();
                 return;
@@ -142,7 +143,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
 
             var dt = Mathf.Max(0f, deltaTime);
             this.timer -= dt;
-            while (this.active && this.timer <= 0f && this.performedStrikes < this.strikeCount)
+            while (this.active && this.timer <= 0f && this.performedStrikes < this.activeStrikeCount)
             {
                 if (!this.TryStrikeNext(this.applyEffects))
                 {
@@ -150,7 +151,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
                     return;
                 }
 
-                if (this.performedStrikes >= this.strikeCount || !this.HasLivingTarget())
+                if (this.performedStrikes >= this.activeStrikeCount || !this.HasLivingTarget())
                 {
                     this.Finish();
                     return;
@@ -185,6 +186,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
             this.strikePositions.Clear();
             this.struckTargetNames.Clear();
             this.ClampSerialized();
+            this.activeStrikeCount = this.ResolveStrikeCount(context?.Owner);
 
             var owner = context?.Owner;
             this.castPosition = owner != null ? owner.transform.position : Vector3.zero;
@@ -281,7 +283,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
             this.strikePositions.Add(destination);
             this.struckTargetNames.Add(target.Transform.name);
             this.performedStrikes++;
-            var lastStrike = this.performedStrikes >= this.strikeCount || !this.HasOtherLiving(target);
+            var lastStrike = this.performedStrikes >= this.activeStrikeCount || !this.HasOtherLiving(target);
             var rules = owner.GetComponent<BoonRulesBehaviour>()
                 ?? owner.GetComponentInParent<BoonRulesBehaviour>();
             rules?.State.NoteWaltzStrike(this.chain.Count, lastStrike);
@@ -506,6 +508,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
             this.onComplete = null;
             complete?.Invoke();
             this.completing = false;
+        }
+
+        private int ResolveStrikeCount(GameObject owner)
+        {
+            var scaling = AbilityScaling.Find(this);
+            if (scaling == null)
+            {
+                return this.strikeCount;
+            }
+
+            return scaling.ResolveCount(owner, this.strikeCount);
         }
 
         private void ClampSerialized()
