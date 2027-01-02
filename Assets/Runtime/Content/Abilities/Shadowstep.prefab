@@ -99,7 +99,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8c4e2a1f7b9d4e6a9f0c3d5e7a1b2c4d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: TravisRFrench.ActionPlatformerRoguelite.Domain::TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities.ManaCost
-  amount: 75
+  amount: 50
 --- !u!114 &5292000000000000006
 MonoBehaviour:
   m_ObjectHideFlags: 0

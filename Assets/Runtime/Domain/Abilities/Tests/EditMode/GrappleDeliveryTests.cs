@@ -19,7 +19,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
         private const float StunDuration = 1f;
         private const float DamageMultiplier = 2f;
         private const float CooldownDuration = 4f;
-        private const float ManaAmount = 75f;
+        private const float ManaAmount = 50f;
         private const float ScreenEdgeMargin = 0.12f;
         private const string CatalogPath = "Assets/Runtime/Content/Abilities/Signature Ability Catalog.asset";
         private const string StunnedPath = "Assets/Runtime/Content/Conditions/Templates/Stunned.asset";

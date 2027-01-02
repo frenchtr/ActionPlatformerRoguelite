@@ -120,7 +120,7 @@ Two stages share one Ability button.
 - Losing the cloak removes the Invisibility Condition and returns Shadowstep to Stage 1.
 - The HUD icon follows the stage. The charge count is on the icon. Stage 2 does not show the charge clock.
 
-Prototype-tuned starting values: `2` charges, `8s` recharge, Stage 2 mana `75`, Kill Credit window `1s`, screen-edge margin `0.12` viewport, behind offset `1.25`.
+Prototype-tuned starting values: `2` charges, `8s` recharge, Stage 2 mana `50`, Kill Credit window `1s`, screen-edge margin `0.12` viewport, behind offset `1.25`.
 
 ---
 

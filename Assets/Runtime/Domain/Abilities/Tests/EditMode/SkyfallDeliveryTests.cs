@@ -372,7 +372,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             Assert.That(cameraPrefab.GetComponent<SkyfallCinemachineCamera>(), Is.Not.Null);
             Assert.That(prefab.GetComponent<SphereAoEResolver>(), Is.Not.Null);
             Assert.That(prefab.GetComponent<FacingAim>(), Is.Not.Null);
-            Assert.That(prefab.GetComponent<ManaCost>().Amount, Is.EqualTo(75f).Within(0.001f));
+            Assert.That(prefab.GetComponent<ManaCost>().Amount, Is.EqualTo(50f).Within(0.001f));
             Assert.That(prefab.GetComponent<CooldownCost>().Duration, Is.EqualTo(6f).Within(0.001f));
             Assert.That(prefab.GetComponent<DamageEffect>().Damage, Is.EqualTo(Damage).Within(0.001f));
             Assert.That(
