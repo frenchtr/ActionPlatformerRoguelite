@@ -5,6 +5,7 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Dialogs;
+using TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.Tooltips;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Dialogs.EventDialog
 {
@@ -44,6 +45,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Dialogs.EventDial
         private TMP_Text sacrificeLabel;
         private TMP_Text replacementLabel;
         private TMP_Text promptLabel;
+        private TradeBoonPlate sacrificePlate;
+        private TradeBoonPlate replacementPlate;
+        private EventDialogTrade currentTrade;
+        private TradeBoonPlate hoveredPlate;
 
         private const float TradeWindowWidth = 1200f;
         private const float IconSize = 168f;
@@ -117,6 +122,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Dialogs.EventDial
             this.SelectFirstOption();
         }
 
+        private void LateUpdate()
+        {
+            if (this.visible && this.currentTrade.IsShown && this.hoveredPlate == null)
+            {
+                this.RefreshTradeTooltip();
+            }
+        }
+
         public void Hide()
         {
             this.visible = false;
@@ -168,6 +181,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Dialogs.EventDial
             this.EnsureWindow();
             if (!trade.IsShown)
             {
+                this.currentTrade = default;
+                this.hoveredPlate = null;
+                TooltipHost.Current?.Hide(this);
                 if (this.tradeRow != null)
                 {
                     this.tradeRow.SetActive(false);
@@ -184,12 +200,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Dialogs.EventDial
             }
 
             this.tradeRow.SetActive(true);
+            this.currentTrade = trade;
             ApplyIcon(this.sacrificeIcon, trade.Sacrifice);
             ApplyIcon(this.replacementIcon, trade.Replacement);
             SetShown(this.sacrificeLabel, trade.SacrificeName);
             SetShown(this.replacementLabel, trade.ReplacementName);
             SetShown(this.promptLabel, trade.Prompt);
             this.ApplyWindowWidth(TradeWindowWidth);
+            this.WireTradeNavigation();
+            this.RefreshTradeTooltip();
         }
 
         private void EnsureWindow()
@@ -253,12 +272,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Dialogs.EventDial
 
             var icons = CreateRow(row.transform, "Icons", 32f);
             var sacrifice = CreateStack(icons.transform, "Sacrifice");
-            this.sacrificeIcon = CreatePlate(sacrifice, "SacrificeIcon");
+            this.sacrificeIcon = CreatePlate(sacrifice, "SacrificeIcon", out this.sacrificePlate);
             this.sacrificeLabel = this.CreateCaption(sacrifice, "SacrificeName");
             CreateTradeMark(icons.transform);
             var replacement = CreateStack(icons.transform, "Replacement");
-            this.replacementIcon = CreatePlate(replacement, "ReplacementIcon");
+            this.replacementIcon = CreatePlate(replacement, "ReplacementIcon", out this.replacementPlate);
             this.replacementLabel = this.CreateCaption(replacement, "ReplacementName");
+            this.BindTradePlate(this.sacrificePlate);
+            this.BindTradePlate(this.replacementPlate);
             this.promptLabel = CreatePrompt(row.transform);
 
             this.tradeRow = row;
@@ -298,13 +319,25 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Dialogs.EventDial
             return stack.transform;
         }
 
-        private static UnityEngine.UI.Image CreatePlate(Transform parent, string iconName)
+        private static UnityEngine.UI.Image CreatePlate(
+            Transform parent,
+            string iconName,
+            out TradeBoonPlate target)
         {
             var plateObject = new GameObject("Plate", typeof(RectTransform));
             plateObject.transform.SetParent(parent, false);
             var plate = plateObject.AddComponent<UnityEngine.UI.Image>();
             plate.color = EventDialogPalette.EmberDeep;
-            plate.raycastTarget = false;
+            plate.raycastTarget = true;
+            var outline = plateObject.AddComponent<Outline>();
+            outline.effectColor = EventDialogPalette.Ember;
+            outline.effectDistance = new Vector2(3f, 3f);
+            outline.enabled = false;
+            var button = plateObject.AddComponent<Button>();
+            button.transition = Selectable.Transition.None;
+            button.targetGraphic = plate;
+            target = plateObject.AddComponent<TradeBoonPlate>();
+            target.Bind(outline);
             var plateLayout = plateObject.AddComponent<LayoutElement>();
             plateLayout.preferredWidth = IconSize;
             plateLayout.preferredHeight = IconSize;
@@ -322,6 +355,146 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Dialogs.EventDial
             icon.preserveAspect = true;
             icon.raycastTarget = false;
             return icon;
+        }
+
+        private void BindTradePlate(TradeBoonPlate plate)
+        {
+            if (plate == null)
+            {
+                return;
+            }
+
+            plate.Hovered += this.OnTradePlateHovered;
+            plate.Unhovered += this.OnTradePlateUnhovered;
+            plate.Selected += this.OnTradePlateSelected;
+        }
+
+        private void OnTradePlateHovered(TradeBoonPlate plate)
+        {
+            this.hoveredPlate = plate;
+            this.RefreshTradeTooltip();
+        }
+
+        private void OnTradePlateUnhovered(TradeBoonPlate plate)
+        {
+            if (this.hoveredPlate == plate)
+            {
+                this.hoveredPlate = null;
+            }
+
+            this.RefreshTradeTooltip();
+        }
+
+        private void OnTradePlateSelected(TradeBoonPlate plate)
+        {
+            _ = plate;
+            this.RefreshTradeTooltip();
+        }
+
+        private void RefreshTradeTooltip()
+        {
+            if (!this.currentTrade.IsShown)
+            {
+                TooltipHost.Current?.Hide(this);
+                return;
+            }
+
+            var plate = this.hoveredPlate;
+            if (plate == null)
+            {
+                var selected = EventSystem.current != null
+                    ? EventSystem.current.currentSelectedGameObject
+                    : null;
+                if (this.sacrificePlate != null && selected == this.sacrificePlate.gameObject)
+                {
+                    plate = this.sacrificePlate;
+                }
+                else if (this.replacementPlate != null && selected == this.replacementPlate.gameObject)
+                {
+                    plate = this.replacementPlate;
+                }
+            }
+
+            if (plate == null)
+            {
+                TooltipHost.Current?.Hide(this);
+                return;
+            }
+
+            var host = TooltipHost.Ensure();
+            if (host == null)
+            {
+                return;
+            }
+
+            if (plate == this.sacrificePlate)
+            {
+                host.Show(this, ToTooltip(this.currentTrade.Sacrifice, this.currentTrade.SacrificeName, this.currentTrade.SacrificeCopy), plate.Rect);
+                return;
+            }
+
+            host.Show(this, ToTooltip(this.currentTrade.Replacement, this.currentTrade.ReplacementName, this.currentTrade.ReplacementCopy), plate.Rect);
+        }
+
+        private static TooltipContent ToTooltip(Sprite icon, string title, EventDialogTradeCopy copy)
+        {
+            return new TooltipContent(
+                icon,
+                title,
+                copy.ShowRarity,
+                copy.Rarity,
+                copy.Rank,
+                copy.RankCap,
+                copy.Description);
+        }
+
+        private void WireTradeNavigation()
+        {
+            if (this.sacrificePlate == null || this.replacementPlate == null)
+            {
+                return;
+            }
+
+            var sacrifice = this.sacrificePlate.GetComponent<Selectable>();
+            var replacement = this.replacementPlate.GetComponent<Selectable>();
+            var accept = this.FirstOption;
+            var leave = this.optionButtons != null && this.optionButtons.Length > 1 ? this.optionButtons[1] : null;
+            if (sacrifice == null || replacement == null)
+            {
+                return;
+            }
+
+            sacrifice.navigation = new Navigation
+            {
+                mode = Navigation.Mode.Explicit,
+                selectOnRight = replacement,
+                selectOnDown = accept,
+            };
+            replacement.navigation = new Navigation
+            {
+                mode = Navigation.Mode.Explicit,
+                selectOnLeft = sacrifice,
+                selectOnDown = accept,
+            };
+
+            if (accept != null)
+            {
+                accept.navigation = new Navigation
+                {
+                    mode = Navigation.Mode.Explicit,
+                    selectOnUp = sacrifice,
+                    selectOnDown = leave,
+                };
+            }
+
+            if (leave != null)
+            {
+                leave.navigation = new Navigation
+                {
+                    mode = Navigation.Mode.Explicit,
+                    selectOnUp = accept,
+                };
+            }
         }
 
         private TMP_Text CreateCaption(Transform parent, string name)

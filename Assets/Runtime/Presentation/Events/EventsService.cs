@@ -51,12 +51,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Events
             EventDialogTrade trade = default;
             if (swapService != null && swapService.TryPrepare(pool))
             {
+                var sacrificeRank = swapService.HeldRank(swapService.Sacrifice);
+                if (sacrificeRank < 1)
+                {
+                    sacrificeRank = 1;
+                }
+
+                var replacementRank = swapService.HeldRank(swapService.Replacement) + 1;
                 trade = new EventDialogTrade(
                     swapService.Sacrifice != null ? swapService.Sacrifice.Icon : null,
                     swapService.Sacrifice != null ? swapService.Sacrifice.DisplayName : string.Empty,
                     swapService.Replacement != null ? swapService.Replacement.Icon : null,
                     swapService.Replacement != null ? swapService.Replacement.DisplayName : string.Empty,
-                    BoonSwapChoices.Prompt);
+                    BoonSwapChoices.Prompt,
+                    EventDialogTradeCopy.FromBoon(swapService.Sacrifice, sacrificeRank),
+                    EventDialogTradeCopy.FromBoon(swapService.Replacement, replacementRank));
             }
             else if (swapService != null)
             {

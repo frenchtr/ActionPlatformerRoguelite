@@ -1,4 +1,5 @@
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Runs;
+using TravisRFrench.ActionPlatformerRoguelite.Presentation.Boons.ActiveBoons;
 using TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.Framework;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -58,7 +59,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Runs.Pause
                 var result = PauseMenuPolicy.Toggle(
                     pauseIsActive: active == this.pauseScreen,
                     otherExclusiveScreen: active != null && active != this.pauseScreen,
-                    anyOverlay: this.uiService.OverlayCount > 0);
+                    anyOverlay: this.uiService.OverlayCount > 0 || ActiveBoonsInspectSession.IsOpen);
 
                 switch (result)
                 {

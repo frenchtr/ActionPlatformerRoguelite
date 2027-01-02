@@ -39,6 +39,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
             bus.Publish(new ConditionBankChangedSignal { Bank = bank });
 
             Assert.AreEqual("haste", view.Positive[0].Id);
+            Assert.AreEqual("haste", view.Positive[0].Title);
             Assert.AreEqual("burn", view.Negative[0].Id);
             presenter.Dispose();
         }
@@ -212,6 +213,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
         private sealed class FakeTemplate : IConditionTemplate
         {
             public string Id { get; set; }
+
+            public string DisplayName => this.Id ?? string.Empty;
+
+            public string Description => string.Empty;
 
             public ConditionPolarity Polarity { get; set; }
 

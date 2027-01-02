@@ -65,6 +65,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Players
 
             AssertHas(bindings, "Pause", "<Keyboard>/escape");
             AssertHas(bindings, "Pause", "<Gamepad>/start");
+
+            AssertHas(bindings, "Inspect", "<Gamepad>/rightStickPress");
+            AssertDoesNotHave(bindings, "Inspect", "<Keyboard>/tab");
         }
 
         private List<(string action, string path)> LoadPlayerBindings()

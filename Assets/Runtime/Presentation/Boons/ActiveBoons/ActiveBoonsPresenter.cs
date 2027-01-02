@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using TravisRFrench.ActionPlatformerRoguelite.Content.Boons;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Boons;
 using TravisRFrench.ActionPlatformerRoguelite.Application.Runs;
 using TravisRFrench.ActionPlatformerRoguelite.Content.Runs;
@@ -67,6 +68,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Boons.ActiveBoons
                     {
                         stack.Icon = choice.Icon;
                     }
+
+                    if (string.IsNullOrEmpty(stack.Title) && !string.IsNullOrEmpty(choice.Title))
+                    {
+                        stack.Title = choice.Title;
+                    }
+
+                    if (string.IsNullOrEmpty(stack.Description) && !string.IsNullOrEmpty(choice.Description))
+                    {
+                        stack.Description = choice.Description;
+                    }
                 }
             }
 
@@ -80,10 +91,40 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Boons.ActiveBoons
                     continue;
                 }
 
-                icons.Add(new BoonIconState(id, stack.Icon, stack.Count, stack.ShowRarity, stack.Rarity, stack.RankCap));
+                ResolveCopy(id, stack);
+                icons.Add(new BoonIconState(
+                    id,
+                    stack.Icon,
+                    stack.Count,
+                    stack.ShowRarity,
+                    stack.Rarity,
+                    stack.RankCap,
+                    stack.Title,
+                    stack.Description));
             }
 
             this.view?.Show(icons);
+        }
+
+        private static void ResolveCopy(string id, Stack stack)
+        {
+            if (!BoonAssetIndex.TryResolve(id, out var boon, out _) || boon == null)
+            {
+                return;
+            }
+
+            if (string.IsNullOrEmpty(stack.Title))
+            {
+                stack.Title = boon.DisplayName;
+            }
+
+            stack.Description = boon.DescribeRank(stack.Count < 1 ? 1 : stack.Count);
+            if (!stack.ShowRarity)
+            {
+                stack.ShowRarity = true;
+                stack.Rarity = boon.Rarity;
+                stack.RankCap = boon.RankCap;
+            }
         }
 
         private static string StackId(RunChoiceSummary choice)
@@ -107,6 +148,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Boons.ActiveBoons
             public BoonRarity Rarity { get; set; }
 
             public int RankCap { get; set; }
+
+            public string Title { get; set; }
+
+            public string Description { get; set; }
         }
     }
 }

@@ -1,5 +1,6 @@
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Players;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Runs;
+using TravisRFrench.ActionPlatformerRoguelite.Presentation.Boons.ActiveBoons;
 using TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.Framework;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -52,12 +53,24 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Offerings.Pending
                 return;
             }
 
-            if (this.inputGate != null && this.inputGate.IsLocked)
+            if (this.uiService == null || !this.uiService.IsBound)
             {
                 return;
             }
 
-            if (this.uiService == null || !this.uiService.IsBound)
+            if (ActiveBoonsInspectSession.IsOpen)
+            {
+                if (this.uiService.PendingLevelUpOfferingCount <= 0)
+                {
+                    return;
+                }
+
+                ActiveBoonsInspectSession.TryClose();
+                this.uiService.TryOpenPendingLevelUpOffering();
+                return;
+            }
+
+            if (this.inputGate != null && this.inputGate.IsLocked)
             {
                 return;
             }

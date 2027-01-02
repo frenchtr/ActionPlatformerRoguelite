@@ -491,7 +491,21 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
 
         private static ConditionTemplate RuntimeDot(string id, string name, float perSecond, bool chill)
         {
-            return ConditionTemplate.CreateRuntime(id, name, 4f, 3, false, ConditionIncomingMitigation.None, perSecond, 1f, chill, 1.4f);
+            var description = chill
+                ? "Moves more slowly."
+                : "Takes damage over time.";
+            return ConditionTemplate.CreateRuntime(
+                id,
+                name,
+                4f,
+                3,
+                false,
+                ConditionIncomingMitigation.None,
+                perSecond,
+                1f,
+                chill,
+                1.4f,
+                description: description);
         }
 
         private void SyncDeathMarkVisual()

@@ -23,6 +23,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Boons.ActiveBoons
 
             this.presenter = new ActiveBoonsPresenter(this.view, this.signalBus);
             this.presenter.Initialize();
+            if (this.GetComponent<ActiveBoonsInteraction>() == null)
+            {
+                this.gameObject.AddComponent<ActiveBoonsInteraction>();
+            }
         }
 
         private void OnDestroy()

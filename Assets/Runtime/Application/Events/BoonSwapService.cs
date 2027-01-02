@@ -51,6 +51,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Application.Events
 
         public IBoon Replacement => this.replacement;
 
+        public int HeldRank(IBoon boon)
+        {
+            return BoonOfferRules.StackCount(this.host ?? this.boundHost, boon);
+        }
+
         public void BindRun(IRunHost host, RunEndTracker tracker)
         {
             this.boundHost = host;
