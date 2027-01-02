@@ -187,6 +187,172 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
         }
 
         [Test]
+        public void EliteHand_DealsAFirstRankUniqueUncommon()
+        {
+            var unique = new RankedBoon("unique-uncommon", BoonRarity.Uncommon, 1, BuildTag.Health);
+            var dealt = OfferingDeal.Draw(
+                new List<OfferingChoice> { OfferingChoice.FromBoon(unique, 1) },
+                OfferingEncounter.Elite,
+                null,
+                null,
+                3,
+                new System.Random(3)).Choices;
+
+            Assert.That(Contains(dealt, unique), Is.True);
+            Assert.That(dealt[0].OfferRank, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void EliteHand_DealsALaterRankOfAStackableUncommon()
+        {
+            var stackable = new RankedBoon("stackable-uncommon", BoonRarity.Uncommon, 3, BuildTag.Health);
+            var dealt = OfferingDeal.Draw(
+                new List<OfferingChoice> { OfferingChoice.FromBoon(stackable, 2) },
+                OfferingEncounter.Elite,
+                null,
+                null,
+                3,
+                new System.Random(6)).Choices;
+
+            Assert.That(Contains(dealt, stackable), Is.True);
+            Assert.That(dealt[0].OfferRank, Is.EqualTo(2));
+        }
+
+        [Test]
+        public void EliteHand_AlwaysContainsARareOrBetterCard()
+        {
+            var uncommon = new RankedBoon("uncommon", BoonRarity.Uncommon, 1, BuildTag.Health);
+            var rare = new RankedBoon("rare", BoonRarity.Rare, 1, BuildTag.Health);
+            var heal = Heal("Mending");
+            var otherHeal = Heal("Second Wind");
+            var dealt = OfferingDeal.Draw(
+                new List<OfferingChoice>
+                {
+                    OfferingChoice.FromBoon(uncommon, 1),
+                    OfferingChoice.FromBoon(rare, 1),
+                    OfferingChoice.FromHeal(heal),
+                    OfferingChoice.FromHeal(otherHeal),
+                },
+                OfferingEncounter.Elite,
+                null,
+                null,
+                3,
+                new System.Random(4)).Choices;
+
+            Assert.That(ContainsRareOrBetter(dealt), Is.True);
+            Assert.That(Contains(dealt, rare), Is.True);
+            Object.DestroyImmediate(heal);
+            Object.DestroyImmediate(otherHeal);
+        }
+
+        [Test]
+        public void EliteFeatured_CanDealARare()
+        {
+            var rare = new RankedBoon("featured-rare", BoonRarity.Rare, 1, BuildTag.Dash);
+            var dealt = OfferingDeal.Draw(
+                new List<OfferingChoice> { OfferingChoice.FromBoon(rare, 1) },
+                OfferingEncounter.Elite,
+                null,
+                null,
+                3,
+                new System.Random(5)).Choices;
+
+            Assert.That(Contains(dealt, rare), Is.True);
+        }
+
+        [Test]
+        public void EliteHand_DealsFirstRankAegis()
+        {
+            var aegis = new RankedBoon("mana-barrier", BoonRarity.Rare, 4, BuildTag.Mana);
+            var dealt = OfferingDeal.Draw(
+                new List<OfferingChoice> { OfferingChoice.FromBoon(aegis, 1) },
+                OfferingEncounter.Elite,
+                null,
+                null,
+                3,
+                new System.Random(11)).Choices;
+
+            Assert.That(Contains(dealt, aegis), Is.True);
+            Assert.That(dealt[0].OfferRank, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void EliteFeatured_CanDealALastRankLegendary()
+        {
+            var legendary = new RankedBoon("blood-price", BoonRarity.Legendary, 1, BuildTag.Health);
+            var dealt = OfferingDeal.Draw(
+                new List<OfferingChoice> { OfferingChoice.FromBoon(legendary, 1) },
+                OfferingEncounter.Elite,
+                null,
+                null,
+                3,
+                new System.Random(12)).Choices;
+
+            Assert.That(Contains(dealt, legendary), Is.True);
+        }
+
+        [Test]
+        public void EliteHealFallback_DoesNotEraseTheLastRareOrBetterCard()
+        {
+            var uncommon = new RankedBoon("only-uncommon", BoonRarity.Uncommon, 1, BuildTag.Health);
+            var rare = new RankedBoon("only-rare", BoonRarity.Rare, 4, BuildTag.Mana);
+            var heal = Heal("Mending");
+            var otherHeal = Heal("Second Wind");
+            var thirdHeal = Heal("Healing Draught");
+            for (var seed = 0; seed < 16; seed++)
+            {
+                var dealt = OfferingDeal.Draw(
+                    new List<OfferingChoice>
+                    {
+                        OfferingChoice.FromBoon(uncommon, 1),
+                        OfferingChoice.FromBoon(rare, 1),
+                        OfferingChoice.FromHeal(heal),
+                        OfferingChoice.FromHeal(otherHeal),
+                        OfferingChoice.FromHeal(thirdHeal),
+                    },
+                    OfferingEncounter.Elite,
+                    null,
+                    null,
+                    3,
+                    new System.Random(seed)).Choices;
+
+                Assert.That(ContainsRareOrBetter(dealt), Is.True, "seed " + seed);
+                Assert.That(Contains(dealt, rare), Is.True, "seed " + seed);
+            }
+
+            Object.DestroyImmediate(heal);
+            Object.DestroyImmediate(otherHeal);
+            Object.DestroyImmediate(thirdHeal);
+        }
+
+        [Test]
+        public void LaterEliteHand_StillContainsRareOrBetter_AfterTheUniqueRareIsGone()
+        {
+            var uncommon = new RankedBoon("stackable-uncommon", BoonRarity.Uncommon, 3, BuildTag.Health);
+            var remainingRare = new RankedBoon("remaining-rare", BoonRarity.Rare, 4, BuildTag.Mana);
+            var heal = Heal("Mending");
+            var otherHeal = Heal("Second Wind");
+            var dealt = OfferingDeal.Draw(
+                new List<OfferingChoice>
+                {
+                    OfferingChoice.FromBoon(uncommon, 2),
+                    OfferingChoice.FromBoon(remainingRare, 1),
+                    OfferingChoice.FromHeal(heal),
+                    OfferingChoice.FromHeal(otherHeal),
+                },
+                OfferingEncounter.Elite,
+                null,
+                null,
+                3,
+                new System.Random(13)).Choices;
+
+            Assert.That(ContainsRareOrBetter(dealt), Is.True);
+            Assert.That(Contains(dealt, remainingRare), Is.True);
+            Object.DestroyImmediate(heal);
+            Object.DestroyImmediate(otherHeal);
+        }
+
+        [Test]
         public void Draw_ReportsPityChanges_WithoutMutatingPity()
         {
             var pity = new RecordingPity();
@@ -219,6 +385,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
             for (var i = 0; i < dealt.Count; i++)
             {
                 if (ReferenceEquals(dealt[i].Boon, boon))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private static bool ContainsRareOrBetter(IReadOnlyList<OfferingChoice> dealt)
+        {
+            for (var i = 0; i < dealt.Count; i++)
+            {
+                if (dealt[i] != null && dealt[i].IsBoon && dealt[i].Boon.Rarity >= BoonRarity.Rare)
                 {
                     return true;
                 }

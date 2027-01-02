@@ -25,13 +25,22 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
         }
 
         [Test]
-        public void Uncommon_OpensOnTheHordeFeature_AndLaterRanksAtElite()
+        public void Uncommon_FillsTheHordeFeature_AndTheEliteUncommonSlot()
         {
             var boon = new RankedBoon(BoonRarity.Uncommon, 3);
             Assert.That(OfferingSlotRules.Allows(boon, 1, OfferingSlot.Featured, OfferingEncounter.Horde, null), Is.True);
-            Assert.That(OfferingSlotRules.Allows(boon, 1, OfferingSlot.Uncommon, OfferingEncounter.Elite, null), Is.False);
+            Assert.That(OfferingSlotRules.Allows(boon, 1, OfferingSlot.Uncommon, OfferingEncounter.Elite, null), Is.True);
             Assert.That(OfferingSlotRules.Allows(boon, 2, OfferingSlot.Uncommon, OfferingEncounter.Elite, null), Is.True);
             Assert.That(OfferingSlotRules.Allows(boon, 2, OfferingSlot.Featured, OfferingEncounter.Horde, null), Is.True);
+            Assert.That(OfferingSlotRules.Allows(boon, 1, OfferingSlot.Rare, OfferingEncounter.Elite, null), Is.False);
+            Assert.That(OfferingSlotRules.Allows(boon, 1, OfferingSlot.Featured, OfferingEncounter.Elite, null), Is.False);
+        }
+
+        [Test]
+        public void UniqueUncommon_FillsTheEliteUncommonSlotAtFirstRank()
+        {
+            var boon = new RankedBoon(BoonRarity.Uncommon, 1);
+            Assert.That(OfferingSlotRules.Allows(boon, 1, OfferingSlot.Uncommon, OfferingEncounter.Elite, null), Is.True);
         }
 
         [Test]
@@ -39,10 +48,41 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
         {
             var boon = new RankedBoon(BoonRarity.Rare, 4);
             Assert.That(OfferingSlotRules.Allows(boon, 1, OfferingSlot.Featured, OfferingEncounter.Horde, null), Is.True);
+            Assert.That(OfferingSlotRules.Allows(boon, 1, OfferingSlot.Rare, OfferingEncounter.Elite, null), Is.True);
             Assert.That(OfferingSlotRules.Allows(boon, 2, OfferingSlot.Rare, OfferingEncounter.Elite, null), Is.True);
             Assert.That(OfferingSlotRules.Allows(boon, 2, OfferingSlot.Rare, OfferingEncounter.Boss, null), Is.False);
             Assert.That(OfferingSlotRules.Allows(boon, 4, OfferingSlot.Featured, OfferingEncounter.Horde, null), Is.False);
+            Assert.That(OfferingSlotRules.Allows(boon, 4, OfferingSlot.Rare, OfferingEncounter.Elite, null), Is.True);
             Assert.That(OfferingSlotRules.Allows(boon, 4, OfferingSlot.Rare, OfferingEncounter.Boss, null), Is.True);
+        }
+
+        [Test]
+        public void Rare_FillsEliteFeaturedAtAnyRank()
+        {
+            var boon = new RankedBoon(BoonRarity.Rare, 4);
+            Assert.That(OfferingSlotRules.Allows(boon, 1, OfferingSlot.Featured, OfferingEncounter.Elite, null), Is.True);
+            Assert.That(OfferingSlotRules.Allows(boon, 4, OfferingSlot.Featured, OfferingEncounter.Elite, null), Is.True);
+        }
+
+        [Test]
+        public void FirstRankAegis_FillsTheEliteRareSlot()
+        {
+            var aegis = new RankedBoon(BoonRarity.Rare, 4);
+            Assert.That(OfferingSlotRules.Allows(aegis, 1, OfferingSlot.Rare, OfferingEncounter.Elite, null), Is.True);
+            Assert.That(OfferingSlotRules.Allows(aegis, 1, OfferingSlot.Featured, OfferingEncounter.Elite, null), Is.True);
+        }
+
+        [Test]
+        public void Rank_DoesNotGateEliteSlots()
+        {
+            var rare = new RankedBoon(BoonRarity.Rare, 4);
+            var uncommon = new RankedBoon(BoonRarity.Uncommon, 3);
+            Assert.That(OfferingSlotRules.Allows(uncommon, 1, OfferingSlot.Uncommon, OfferingEncounter.Elite, null), Is.True);
+            Assert.That(OfferingSlotRules.Allows(uncommon, 3, OfferingSlot.Uncommon, OfferingEncounter.Elite, null), Is.True);
+            Assert.That(OfferingSlotRules.Allows(rare, 1, OfferingSlot.Rare, OfferingEncounter.Elite, null), Is.True);
+            Assert.That(OfferingSlotRules.Allows(rare, 3, OfferingSlot.Rare, OfferingEncounter.Elite, null), Is.True);
+            Assert.That(OfferingSlotRules.Allows(rare, 1, OfferingSlot.Featured, OfferingEncounter.Elite, null), Is.True);
+            Assert.That(OfferingSlotRules.Allows(rare, 4, OfferingSlot.Featured, OfferingEncounter.Elite, null), Is.True);
         }
 
         [Test]
@@ -57,10 +97,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Offerings
         }
 
         [Test]
-        public void Legendary_LastRank_IsBossOnly()
+        public void Legendary_LastRank_FillsEliteFeaturedAndBoss()
         {
             var boon = new RankedBoon(BoonRarity.Legendary, 1, BuildTag.Health);
-            Assert.That(OfferingSlotRules.Allows(boon, 1, OfferingSlot.Featured, OfferingEncounter.Elite, null), Is.False);
+            Assert.That(OfferingSlotRules.Allows(boon, 1, OfferingSlot.Featured, OfferingEncounter.Elite, null), Is.True);
             Assert.That(OfferingSlotRules.Allows(boon, 1, OfferingSlot.Legendary, OfferingEncounter.Boss, null), Is.True);
             Assert.That(OfferingSlotRules.Allows(boon, 1, OfferingSlot.Featured, OfferingEncounter.Horde, null), Is.False);
         }

@@ -48,7 +48,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Offerings
     }
 
     /// <summary>
-    /// Which next rank may fill a recipe slot. Build tags are not consulted here.
+    /// Which Boon may fill a recipe slot. Recipe slots follow Rarity. Rank is take count.
+    /// Rank does not gate Elite slots. Elite Featured is Rare or better.
+    /// Build tags are not consulted here.
     /// </summary>
     public static class OfferingSlotRules
     {
@@ -71,7 +73,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Offerings
                 case BoonRarity.Common:
                     return slot == OfferingSlot.Common;
                 case BoonRarity.Uncommon:
-                    return AllowsUncommon(nextRank, slot, encounter);
+                    return AllowsUncommon(slot, encounter);
                 case BoonRarity.Rare:
                     return AllowsRare(nextRank, isLast, slot, encounter);
                 case BoonRarity.Epic:
@@ -83,15 +85,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Offerings
             }
         }
 
-        private static bool AllowsUncommon(int nextRank, OfferingSlot slot, OfferingEncounter encounter)
+        private static bool AllowsUncommon(OfferingSlot slot, OfferingEncounter encounter)
         {
             if (encounter == OfferingEncounter.Horde && slot == OfferingSlot.Featured)
             {
                 return true;
             }
 
-            return nextRank >= 2
-                && encounter == OfferingEncounter.Elite
+            return encounter == OfferingEncounter.Elite
                 && slot == OfferingSlot.Uncommon;
         }
 
@@ -102,9 +103,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Offerings
                 return nextRank == 1 || !isLast;
             }
 
-            if (encounter == OfferingEncounter.Elite && slot == OfferingSlot.Rare)
+            if (encounter == OfferingEncounter.Elite
+                && (slot == OfferingSlot.Rare || slot == OfferingSlot.Featured))
             {
-                return nextRank > 1 || isLast;
+                return true;
             }
 
             return isLast && encounter == OfferingEncounter.Boss && slot == OfferingSlot.Rare;
@@ -133,7 +135,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Offerings
 
         private static bool AllowsLegendary(bool isLast, OfferingSlot slot, OfferingEncounter encounter)
         {
-            if (!isLast && encounter == OfferingEncounter.Elite && slot == OfferingSlot.Featured)
+            if (encounter == OfferingEncounter.Elite && slot == OfferingSlot.Featured)
             {
                 return true;
             }

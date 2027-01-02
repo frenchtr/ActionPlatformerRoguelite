@@ -34,7 +34,7 @@ MonoBehaviour:
   excludedIds:
   - gravity
   maxStacks: 1
-  rarity: 1
+  rarity: 2
   rankMode: 0
   rankValues: []
   rankDescriptionFormat: ""

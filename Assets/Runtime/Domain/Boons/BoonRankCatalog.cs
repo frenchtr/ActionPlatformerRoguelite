@@ -659,7 +659,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
             {
                 "Double Jump",
                 new BoonRankSpec(
-                    BoonRarity.Uncommon,
+                    BoonRarity.Rare,
                     1,
                     BoonRankMode.Additive,
                     System.Array.Empty<float>(),
@@ -1139,7 +1139,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
             {
                 "Cloudburst",
                 new BoonRankSpec(
-                    BoonRarity.Rare,
+                    BoonRarity.Uncommon,
                     1,
                     BoonRankMode.Additive,
                     System.Array.Empty<float>(),
@@ -1199,7 +1199,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
             {
                 "Berserker",
                 new BoonRankSpec(
-                    BoonRarity.Uncommon,
+                    BoonRarity.Rare,
                     1,
                     BoonRankMode.Additive,
                     System.Array.Empty<float>(),
@@ -1223,7 +1223,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
             {
                 "Blood Tithe",
                 new BoonRankSpec(
-                    BoonRarity.Uncommon,
+                    BoonRarity.Rare,
                     1,
                     BoonRankMode.Additive,
                     System.Array.Empty<float>(),
@@ -1247,7 +1247,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
             {
                 "Cheat Death",
                 new BoonRankSpec(
-                    BoonRarity.Uncommon,
+                    BoonRarity.Rare,
                     1,
                     BoonRankMode.Additive,
                     System.Array.Empty<float>(),
@@ -1271,7 +1271,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
             {
                 "Corpse Burst",
                 new BoonRankSpec(
-                    BoonRarity.Uncommon,
+                    BoonRarity.Rare,
                     1,
                     BoonRankMode.Additive,
                     System.Array.Empty<float>(),
@@ -1379,7 +1379,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
             {
                 "Glass Cannon",
                 new BoonRankSpec(
-                    BoonRarity.Uncommon,
+                    BoonRarity.Rare,
                     1,
                     BoonRankMode.Additive,
                     System.Array.Empty<float>(),
@@ -1499,7 +1499,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
             {
                 "Last Stand",
                 new BoonRankSpec(
-                    BoonRarity.Uncommon,
+                    BoonRarity.Rare,
                     1,
                     BoonRankMode.Additive,
                     System.Array.Empty<float>(),
@@ -1583,7 +1583,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
             {
                 "Overchannel",
                 new BoonRankSpec(
-                    BoonRarity.Uncommon,
+                    BoonRarity.Rare,
                     1,
                     BoonRankMode.Additive,
                     System.Array.Empty<float>(),
@@ -1631,7 +1631,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
             {
                 "Reckless",
                 new BoonRankSpec(
-                    BoonRarity.Uncommon,
+                    BoonRarity.Rare,
                     1,
                     BoonRankMode.Additive,
                     System.Array.Empty<float>(),
@@ -1679,7 +1679,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
             {
                 "Skyhunter",
                 new BoonRankSpec(
-                    BoonRarity.Uncommon,
+                    BoonRarity.Rare,
                     1,
                     BoonRankMode.Additive,
                     System.Array.Empty<float>(),
@@ -1715,7 +1715,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
             {
                 "Spellweaving",
                 new BoonRankSpec(
-                    BoonRarity.Uncommon,
+                    BoonRarity.Rare,
                     1,
                     BoonRankMode.Additive,
                     System.Array.Empty<float>(),
@@ -1775,7 +1775,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
             {
                 "Untouchable",
                 new BoonRankSpec(
-                    BoonRarity.Uncommon,
+                    BoonRarity.Rare,
                     1,
                     BoonRankMode.Additive,
                     System.Array.Empty<float>(),
@@ -1787,7 +1787,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
             {
                 "Vampirism",
                 new BoonRankSpec(
-                    BoonRarity.Uncommon,
+                    BoonRarity.Rare,
                     1,
                     BoonRankMode.Additive,
                     System.Array.Empty<float>(),
@@ -1799,7 +1799,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
             {
                 "Vanish",
                 new BoonRankSpec(
-                    BoonRarity.Uncommon,
+                    BoonRarity.Rare,
                     1,
                     BoonRankMode.Additive,
                     System.Array.Empty<float>(),

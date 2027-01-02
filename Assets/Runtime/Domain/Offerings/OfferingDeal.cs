@@ -44,6 +44,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Offerings
                 result.Add(pick);
             }
 
+            EnsureEliteRareOrBetter(candidates, used, result, encounter, take, random);
+
             for (var i = 0; i < result.Count; i++)
             {
                 var swap = random.Next(i, result.Count);
@@ -80,7 +82,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Offerings
 
             if (legal.Count == 0)
             {
-                return UnusedHeal(candidates, used, random);
+                var heal = UnusedHeal(candidates, used, random);
+                if (encounter == OfferingEncounter.Elite
+                    && WouldEraseLastRareOrBetter(used, heal, slot, candidates))
+                {
+                    var refill = UnusedRareOrBetter(candidates, used, random);
+                    if (refill != null)
+                    {
+                        return refill;
+                    }
+                }
+
+                return heal;
             }
 
             if (slot == OfferingSlot.Featured
@@ -115,6 +128,110 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Offerings
             }
 
             return legal[random.Next(legal.Count)];
+        }
+
+        private static void EnsureEliteRareOrBetter(
+            IReadOnlyList<OfferingChoice> candidates,
+            List<OfferingChoice> used,
+            List<OfferingChoice> result,
+            OfferingEncounter encounter,
+            int take,
+            Random random)
+        {
+            if (encounter != OfferingEncounter.Elite || HasRareOrBetter(result))
+            {
+                return;
+            }
+
+            var refill = UnusedRareOrBetter(candidates, used, random);
+            if (refill == null)
+            {
+                return;
+            }
+
+            for (var i = 0; i < result.Count; i++)
+            {
+                if (result[i] != null && result[i].IsHeal)
+                {
+                    used.Remove(result[i]);
+                    used.Add(refill);
+                    result[i] = refill;
+                    return;
+                }
+            }
+
+            if (result.Count < take)
+            {
+                used.Add(refill);
+                result.Add(refill);
+            }
+        }
+
+        private static bool WouldEraseLastRareOrBetter(
+            List<OfferingChoice> used,
+            OfferingChoice heal,
+            OfferingSlot slot,
+            IReadOnlyList<OfferingChoice> candidates)
+        {
+            return heal != null
+                && slot == OfferingSlot.Featured
+                && !HasRareOrBetter(used)
+                && HasUnusedRareOrBetter(candidates, used);
+        }
+
+        private static bool HasRareOrBetter(List<OfferingChoice> choices)
+        {
+            for (var i = 0; i < choices.Count; i++)
+            {
+                if (IsRareOrBetter(choices[i]))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private static bool HasUnusedRareOrBetter(
+            IReadOnlyList<OfferingChoice> candidates,
+            List<OfferingChoice> used)
+        {
+            return UnusedRareOrBetter(candidates, used, null) != null;
+        }
+
+        private static OfferingChoice UnusedRareOrBetter(
+            IReadOnlyList<OfferingChoice> candidates,
+            List<OfferingChoice> used,
+            Random random)
+        {
+            var rare = new List<OfferingChoice>();
+            for (var i = 0; i < candidates.Count; i++)
+            {
+                var choice = candidates[i];
+                if (IsRareOrBetter(choice) && !Used(used, choice))
+                {
+                    rare.Add(choice);
+                }
+            }
+
+            if (rare.Count == 0)
+            {
+                return null;
+            }
+
+            if (random == null)
+            {
+                return rare[0];
+            }
+
+            return rare[random.Next(rare.Count)];
+        }
+
+        private static bool IsRareOrBetter(OfferingChoice choice)
+        {
+            return choice != null
+                && choice.IsBoon
+                && choice.Boon.Rarity >= BoonRarity.Rare;
         }
 
         private static OfferingChoice UnusedHeal(
