@@ -47,6 +47,8 @@ Shadowstep uses two icons: Stage 1 cloak, and Stage 2 strike. The HUD swaps them
 
 Pulse and Arc are retired once Skyfall, Grapple, Shadowstep, and Flickering Waltz are in the catalog.
 
+Smite is a separate hold-to-channel Ability. Design, starting values, and look-and-feel assets live in [`smite-ability.md`](./smite-ability.md).
+
 ---
 
 ## Skyfall
