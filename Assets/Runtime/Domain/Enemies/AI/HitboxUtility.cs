@@ -75,7 +75,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Enemies.AI
                 }
 
                 var amount = BackstabDamage.Resolve(source, target, damage);
-                target.Health.TakeDamage(source, amount, DamageTypes.Resolve(type));
+                target.Health.TakeDamage(source, amount, type ?? DamageType.None);
                 applied++;
             }
 

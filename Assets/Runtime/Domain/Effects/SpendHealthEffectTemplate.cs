@@ -20,7 +20,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
 
         public DamageType DamageTypeAsset => this.damageType;
 
-        IDamageType IFixedDamageCard.DamageType => this.damageType;
+        IDamageType IFixedDamageCard.DamageType =>
+            this.damageType != null ? this.damageType : DamageType.None;
 
         public float CardValue => DamageTypeLayer.Apply(this.amount, this.damageType);
 

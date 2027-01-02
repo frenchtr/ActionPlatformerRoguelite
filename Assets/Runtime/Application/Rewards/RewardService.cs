@@ -184,7 +184,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Application.Rewards
                 return;
             }
 
-            health.Health.TakeDamage(null, amount, DamageTypes.Physical);
+            health.Health.TakeDamage(null, amount, DamageType.None);
         }
 
         /// <summary>

@@ -17,6 +17,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Conditions
             "Assets/Runtime/Content/Conditions/Templates/Poisoned.asset";
         private const string BurningPath =
             "Assets/Runtime/Content/Conditions/Templates/Burning.asset";
+        private const string PhysicalPath =
+            "Assets/Runtime/Content/Vitals/Resources/Physical.asset";
         private const string PoisonedTickPath =
             "Assets/Runtime/Content/Effects/Templates/Poisoned Tick Damage.asset";
         private const string BurningTickPath =
@@ -152,7 +154,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Conditions
             Assert.That(template.OnTickedEntries[0].Ratio, Is.EqualTo(1f).Within(0.001f));
             Assert.That(template.OnTickedEntries[0].Effect, Is.SameAs(tick));
             Assert.That(tick.Amount, Is.EqualTo(0f).Within(0.001f));
-            Assert.That(tick.DamageType, Is.SameAs(DamageTypes.Physical));
+            Assert.That(tick.DamageType, Is.SameAs(LoadPhysical()));
             Assert.That(tick.Keyword, Is.Null);
         }
 
@@ -171,7 +173,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Conditions
             fixture.Bank.Tick(1f);
 
             Assert.That(fixture.Health.Current.Value, Is.EqualTo(remainingHealth).Within(0.001f));
-            Assert.That(seen, Is.SameAs(DamageTypes.Physical));
+            Assert.That(seen, Is.SameAs(LoadPhysical()));
         }
 
         private static void AssertExpireStopsTicks(string path, float magnitude)
@@ -247,6 +249,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Conditions
             target.GetType()
                 .GetMethod(methodName, BindingFlags.Instance | BindingFlags.NonPublic)
                 ?.Invoke(target, null);
+        }
+
+        private static DamageType LoadPhysical()
+        {
+            return AssetDatabase.LoadAssetAtPath<DamageType>(PhysicalPath);
         }
     }
 }

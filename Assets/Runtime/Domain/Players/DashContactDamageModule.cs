@@ -27,7 +27,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Players
         private bool drawHitboxGizmo = true;
 
         [SerializeField]
-        [Tooltip("Damage type asset. Empty uses Physical.")]
+        [Tooltip("Damage type asset. Empty uses DamageType.None.")]
         private DamageType damageType;
 
         private DashModule dash;
@@ -48,7 +48,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Players
 
         public IDamageType Type
         {
-            get => DamageTypes.Resolve(this.damageType);
+            get => this.damageType != null ? this.damageType : DamageType.None;
             set => this.damageType = value as DamageType;
         }
 

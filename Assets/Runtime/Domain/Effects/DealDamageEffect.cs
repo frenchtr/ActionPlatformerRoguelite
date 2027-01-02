@@ -45,7 +45,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
             health?.TakeDamage(
                 this.SourceObject as IDamageSource,
                 damage,
-                DamageTypes.Resolve(this.damageType));
+                this.damageType ?? DamageType.None);
         }
 
         private float ScaleKeyword(float damage)

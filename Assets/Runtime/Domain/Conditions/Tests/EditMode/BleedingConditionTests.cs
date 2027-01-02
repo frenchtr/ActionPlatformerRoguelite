@@ -16,6 +16,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Conditions
     {
         private const string BleedingPath =
             "Assets/Runtime/Content/Conditions/Templates/Bleeding.asset";
+        private const string PhysicalPath =
+            "Assets/Runtime/Content/Vitals/Resources/Physical.asset";
 
         [Test]
         public void BleedingAsset_TicksThroughADamageEffect_AndHasNoBakedTickDamage()
@@ -36,7 +38,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Conditions
             Assert.That(template.OnTickedEntries[0].Effect, Is.InstanceOf<DealDamageEffectTemplate>());
             var damage = (DealDamageEffectTemplate)template.OnTickedEntries[0].Effect;
             Assert.That(damage.Amount, Is.EqualTo(0f).Within(0.001f));
-            Assert.That(damage.DamageType, Is.SameAs(DamageTypes.Physical));
+            Assert.That(damage.DamageType, Is.SameAs(LoadPhysical()));
             Assert.That(damage.Keyword, Is.SameAs(Keywords.Bleed));
             Assert.That(
                 typeof(ConditionTemplate).GetField(
@@ -66,7 +68,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Conditions
             fixture.Bank.Tick(1f);
 
             Assert.That(fixture.Health.Current.Value, Is.EqualTo(96f).Within(0.001f));
-            Assert.That(seen, Is.SameAs(DamageTypes.Physical));
+            Assert.That(seen, Is.SameAs(LoadPhysical()));
         }
 
         [Test]
@@ -161,6 +163,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Conditions
             target.GetType()
                 .GetMethod(methodName, BindingFlags.Instance | BindingFlags.NonPublic)
                 ?.Invoke(target, null);
+        }
+
+        private static DamageType LoadPhysical()
+        {
+            return AssetDatabase.LoadAssetAtPath<DamageType>(PhysicalPath);
         }
     }
 }

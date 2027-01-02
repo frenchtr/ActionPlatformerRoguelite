@@ -44,7 +44,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Weapons
 
         public float Damage => this.damage;
 
-        public IDamageType Type => DamageTypes.Resolve(this.damageType);
+        public IDamageType Type => this.damageType ?? DamageType.None;
 
         public bool Pierces => this.pierces;
 

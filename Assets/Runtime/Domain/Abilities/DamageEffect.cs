@@ -11,7 +11,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
         private float damage = 40f;
 
         [SerializeField]
-        [Tooltip("Damage type asset. Empty uses Physical.")]
+        [Tooltip("Damage type asset. Empty uses DamageType.None.")]
         private DamageType damageType;
 
         public float Damage
@@ -22,7 +22,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
 
         public IDamageType Type
         {
-            get => DamageTypes.Resolve(this.damageType);
+            get => this.damageType != null ? this.damageType : DamageType.None;
             set => this.damageType = value as DamageType;
         }
 
