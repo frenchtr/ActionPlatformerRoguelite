@@ -165,6 +165,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Boons.Relics
             Assert.That(
                 AssetDatabase.GetAssetPath(barrier.ConditionTemplate),
                 Is.EqualTo("Assets/Runtime/Content/Conditions/Templates/Mana Barrier.asset"));
+            Assert.That(barrier.ConditionTemplate.OnAppliedEntries.Length, Is.EqualTo(1));
+            Assert.That(
+                barrier.ConditionTemplate.OnAppliedEntries[0].Effect,
+                Is.InstanceOf<DamageMitigatorEffectTemplate>());
         }
 
         private static void AssertPoolContains(RelicBoonProvider provider, string displayName)

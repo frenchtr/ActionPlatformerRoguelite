@@ -25,5 +25,4 @@ MonoBehaviour:
   onDispelledEntries: []
   onRemovedEntries: []
   persistsUntilRemoved: 1
-  incomingMitigation: 0
   tickInterval: 1

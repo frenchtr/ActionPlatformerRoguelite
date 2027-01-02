@@ -82,6 +82,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Effects
             SetField(condition, "duration", 0f);
             SetField(condition, "maxStacks", 1);
             SetField(condition, "persistsUntilRemoved", true);
+            var mitigate = ScriptableObject.CreateInstance<DamageMitigatorEffectTemplate>();
+            var clear = ScriptableObject.CreateInstance<RemoveDamageMitigatorEffectTemplate>();
+            SetField(condition, "onAppliedEntries", new[] { new EffectEntry(mitigate, 1f) });
+            SetField(condition, "onRemovedEntries", new[] { new EffectEntry(clear, 0f) });
             var effect = ScriptableObject.CreateInstance<EnableManaBarrierEffectTemplate>();
             SetField(effect, "conditionTemplate", condition);
             var boon = CreateBoon("barrier-boon");
@@ -103,6 +107,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Effects
             Assert.That(health.Health.Current.Value, Is.EqualTo(100f).Within(0.01f));
 
             Object.DestroyImmediate(condition);
+            Object.DestroyImmediate(mitigate);
+            Object.DestroyImmediate(clear);
             Object.DestroyImmediate(effect);
             Object.DestroyImmediate(boon);
             Object.DestroyImmediate(signalBus);

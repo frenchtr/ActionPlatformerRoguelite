@@ -4,12 +4,13 @@ using UnityEngine;
 namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
 {
     /// <summary>
-    /// Applies the persistent mana-barrier condition and arms it to spend mana until removed.
-    /// Ranked boons pass the resolved absorption as payload Magnitude.
+    /// Applies the Mana Barrier Condition asset. Rank reaches the mitigator as Condition Magnitude.
+    /// A missing template does nothing and logs one editor error.
     /// </summary>
     public sealed class EnableManaBarrierEffect : Effect
     {
-        private const float DefaultAbsorptionRatio = 0.5f;
+        public const string MissingTemplateError =
+            "Enable Mana Barrier requires a Mana Barrier Condition template asset.";
 
         private readonly ConditionTemplate conditionTemplate;
 
@@ -23,6 +24,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
         {
             if (this.conditionTemplate == null)
             {
+                Debug.LogError(MissingTemplateError);
                 return;
             }
 
@@ -32,30 +34,25 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
                 return;
             }
 
-            var ratio = this.Payload.HasMagnitude ? this.Payload.Magnitude : DefaultAbsorptionRatio;
+            var magnitude = this.Payload.Magnitude;
             var conditions = bank.Conditions;
             for (var i = 0; i < conditions.Count; i++)
             {
                 if (conditions[i] is Condition existing
                     && ReferenceEquals(existing.Template, this.conditionTemplate))
                 {
-                    existing.ArmSpendManaUntilRemoved();
-                    existing.SetAbsorptionRatio(ratio);
+                    existing.Magnitude = magnitude;
+                    existing.Apply(new ConditionPayload(bank));
                     return;
                 }
             }
 
             var originator = bank is Component component ? component.gameObject : null;
-            var applied = bank.Apply(
+            bank.Apply(
                 this.conditionTemplate,
                 this.SourceObject,
                 originator,
-                this.Payload.Magnitude);
-            if (applied is Condition condition)
-            {
-                condition.ArmSpendManaUntilRemoved();
-                condition.SetAbsorptionRatio(ratio);
-            }
+                magnitude);
         }
     }
 }

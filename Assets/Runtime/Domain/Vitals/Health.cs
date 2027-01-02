@@ -132,6 +132,30 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Vitals
             this.mitigators.Remove(mitigator);
         }
 
+        public T FindDamageMitigator<T>() where T : class, IIncomingDamageMitigator
+        {
+            for (var i = 0; i < this.mitigators.Count; i++)
+            {
+                if (this.mitigators[i] is T match)
+                {
+                    return match;
+                }
+            }
+
+            return null;
+        }
+
+        public void RemoveDamageMitigators<T>() where T : class, IIncomingDamageMitigator
+        {
+            for (var i = this.mitigators.Count - 1; i >= 0; i--)
+            {
+                if (this.mitigators[i] is T)
+                {
+                    this.mitigators.RemoveAt(i);
+                }
+            }
+        }
+
         public void TakeDamage(IDamageSource source, float amount, IDamageType type)
         {
             if (this.isDead || amount <= 0f)

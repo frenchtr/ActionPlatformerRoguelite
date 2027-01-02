@@ -259,7 +259,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
                     this.duration,
                     8,
                     false,
-                    ConditionIncomingMitigation.None,
                     hidden: true);
             }
 

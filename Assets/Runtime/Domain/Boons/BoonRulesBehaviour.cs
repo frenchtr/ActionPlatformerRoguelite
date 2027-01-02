@@ -500,7 +500,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                 4f,
                 3,
                 false,
-                ConditionIncomingMitigation.None,
                 1f,
                 onTickedEntries: ticks);
         }
@@ -577,8 +576,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                 "Marked for Death",
                 0f,
                 1,
-                true,
-                ConditionIncomingMitigation.None);
+                true);
             return this.deathMark;
         }
 

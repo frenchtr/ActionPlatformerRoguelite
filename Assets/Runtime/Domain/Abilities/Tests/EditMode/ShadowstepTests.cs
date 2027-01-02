@@ -658,8 +658,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
                 "Invisibility",
                 0f,
                 1,
-                true,
-                ConditionIncomingMitigation.None);
+                true);
             SetField(hiding, "invisibilityTemplate", invisibility);
             this.templates.Add(invisibility);
 

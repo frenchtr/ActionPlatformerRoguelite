@@ -12,33 +12,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Content.Effects
         [SerializeField]
         private ConditionTemplate conditionTemplate;
 
-        private ConditionTemplate runtimeTemplate;
-
         public ConditionTemplate ConditionTemplate => this.conditionTemplate;
 
         public override IEffect Create(EffectPayload payload)
         {
-            return new EnableManaBarrierEffect(payload, this.ResolveCondition());
-        }
-
-        private ConditionTemplate ResolveCondition()
-        {
-            if (this.conditionTemplate != null)
-            {
-                return this.conditionTemplate;
-            }
-
-            if (this.runtimeTemplate == null)
-            {
-                this.runtimeTemplate = ConditionTemplate.CreateRuntime(
-                    "Mana Barrier",
-                    0f,
-                    1,
-                    true,
-                    ConditionIncomingMitigation.SpendManaBeforeHealth);
-            }
-
-            return this.runtimeTemplate;
+            return new EnableManaBarrierEffect(payload, this.conditionTemplate);
         }
     }
 }
