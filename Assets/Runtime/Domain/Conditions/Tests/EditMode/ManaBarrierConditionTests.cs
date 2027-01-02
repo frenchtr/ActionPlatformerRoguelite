@@ -104,14 +104,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Conditions
         {
             using var fixture = new Fixture();
             var effect = ScriptableObject.CreateInstance<EnableManaBarrierEffectTemplate>();
-            var payload = new EffectPayload(
+            var context = new EffectContext(
                 EffectHosts.ForObject(fixture.Bank),
                 null,
                 fixture.Player,
                 0.1f);
 
             LogAssert.Expect(LogType.Error, EnableManaBarrierEffect.MissingTemplateError);
-            effect.Create(payload).Invoke();
+            effect.Create(context).Invoke();
 
             Assert.That(fixture.Bank.Conditions.Count, Is.EqualTo(0));
             fixture.Health.TakeDamage(null, 20f, null);

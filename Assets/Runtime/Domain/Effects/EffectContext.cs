@@ -3,14 +3,14 @@ using UnityEngine;
 namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
 {
     /// <summary>
-    /// Creation payload for one effect. Magnitude defaults to 1 when it is not set.
+    /// Input for one effect. Magnitude defaults to 1 when it is not set.
     /// </summary>
-    public readonly struct EffectPayload
+    public readonly struct EffectContext
     {
         private readonly float magnitude;
         private readonly bool magnitudeIsSet;
 
-        public EffectPayload(
+        public EffectContext(
             object subject,
             IEffectSource source,
             GameObject originator)
@@ -23,7 +23,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
             this.DeltaTime = 0f;
         }
 
-        public EffectPayload(
+        public EffectContext(
             object subject,
             IEffectSource source,
             GameObject originator,

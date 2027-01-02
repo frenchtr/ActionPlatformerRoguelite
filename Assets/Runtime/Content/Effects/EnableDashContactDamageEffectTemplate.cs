@@ -13,9 +13,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Content.Effects
 
         public float Damage => this.damage;
 
-        public override IEffect Create(EffectPayload payload)
+        public override IEffect Create(EffectContext context)
         {
-            return new EnableDashContactDamageEffect(payload, this.damage);
+            return new EnableDashContactDamageEffect(context, this.damage);
         }
     }
 }

@@ -20,7 +20,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.VitalRegen
 
             var template = ScriptableObject.CreateInstance<AddHealthRegenEffectTemplate>();
             SetField(template, "healthPerSecond", 2.5f);
-            template.Create(EffectPayloads.From(module, module)).Invoke();
+            template.Create(EffectContexts.From(module, module)).Invoke();
 
             Assert.That(module.HealthPerSecond, Is.EqualTo(2.5f).Within(0.001f));
 

@@ -197,7 +197,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Content.Boons.Relics
             float? magnitude = this.rankMode == BoonRankMode.Absolute
                 ? BoonRankText.ValueAt(this.rankValues, rank, 0.5f)
                 : null;
-            ContentEffectPayloads.Apply(this.effects, host, this, magnitude);
+            ContentEffectContexts.Apply(this.effects, host, this, magnitude);
             if (this.rule != BoonRuleId.None && host.TryGet<IBoonRules>(out var rules))
             {
                 rules.Grant(this.rule, this.rulePrimary, this.ruleSecondary);

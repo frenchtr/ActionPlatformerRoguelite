@@ -7,8 +7,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
     {
         private readonly IConditionTemplate conditionTemplate;
 
-        public RegisterConditionOnKillEffect(EffectPayload payload, IConditionTemplate conditionTemplate)
-            : base(payload)
+        public RegisterConditionOnKillEffect(EffectContext context, IConditionTemplate conditionTemplate)
+            : base(context)
         {
             this.conditionTemplate = conditionTemplate;
         }
@@ -25,14 +25,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
                 this.conditionTemplate,
                 this.Source,
                 this.ResolveOriginator(),
-                this.Payload.Magnitude);
+                this.Context.Magnitude);
         }
 
         private GameObject ResolveOriginator()
         {
-            if (this.Payload.Originator != null)
+            if (this.Context.Originator != null)
             {
-                return this.Payload.Originator;
+                return this.Context.Originator;
             }
 
             if (this.Source is IGameObjectEffectSource identity)

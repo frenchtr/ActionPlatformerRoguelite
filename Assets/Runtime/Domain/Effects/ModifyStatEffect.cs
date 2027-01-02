@@ -10,12 +10,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
         private readonly IModifierGroup group;
 
         public ModifyStatEffect(
-            EffectPayload payload,
+            EffectContext context,
             EffectStatTarget statTarget,
             ModifierStackingMode mode,
             float value,
             IModifierGroup group)
-            : base(payload)
+            : base(context)
         {
             this.statTarget = statTarget;
             this.mode = mode;

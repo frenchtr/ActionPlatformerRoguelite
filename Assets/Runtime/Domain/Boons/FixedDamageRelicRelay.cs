@@ -252,18 +252,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
             var subject = target is Component component
                 ? EffectHosts.ForObject(component)
                 : EffectHosts.ForHealth(target.Health);
-            var payload = new EffectPayload(
+            var context = new EffectContext(
                 subject,
                 registration.Source ?? source as IEffectSource ?? this,
                 this.gameObject);
             IEffect effect;
             if (registration.DamageEffect is DealDamageEffectTemplate deal)
             {
-                effect = deal.Create(payload, amount);
+                effect = deal.Create(context, amount);
             }
             else
             {
-                effect = registration.DamageEffect.Create(payload);
+                effect = registration.DamageEffect.Create(context);
             }
 
             effect?.Invoke();
@@ -276,18 +276,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                 return;
             }
 
-            var payload = new EffectPayload(
+            var context = new EffectContext(
                 EffectHosts.ForObject(this),
                 registration.Source ?? this,
                 this.gameObject);
             IEffect effect;
             if (registration.DamageEffect is SpendHealthEffectTemplate spend)
             {
-                effect = new SpendHealthEffect(payload, amount);
+                effect = new SpendHealthEffect(context, amount);
             }
             else
             {
-                effect = registration.DamageEffect.Create(payload);
+                effect = registration.DamageEffect.Create(context);
             }
 
             effect?.Invoke();

@@ -16,22 +16,22 @@ using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Effects
 {
-    public class ContentEffectPayloadTests
+    public class ContentEffectContextTests
     {
         [Test]
-        public void Create_FromEffectPayload_AppliesModifyStatAndKeepsBoonSource()
+        public void Create_FromEffectContext_AppliesModifyStatAndKeepsBoonSource()
         {
             var health = new Health(new HealthOwner(null), new SignalBus(), 100f);
             var host = new Host().With<IHasHealth>(new HealthOwner(health));
             var boon = CreateBoon("payload-boon");
             var modify = CreateMaxHealthModifier(25f);
-            var payload = ContentEffectPayloads.ForBoon(host, boon);
+            var context = ContentEffectContexts.ForBoon(host, boon);
 
-            Assert.IsInstanceOf<IBoon>(payload.Source);
-            Assert.AreSame(boon, payload.Source);
-            Assert.AreEqual(1f, payload.Magnitude, 0.001f);
+            Assert.IsInstanceOf<IBoon>(context.Source);
+            Assert.AreSame(boon, context.Source);
+            Assert.AreEqual(1f, context.Magnitude, 0.001f);
 
-            modify.Create(payload).Invoke();
+            modify.Create(context).Invoke();
 
             Assert.That(health.Maximum.Value, Is.EqualTo(125f).Within(0.001f));
             Assert.That(health.Maximum.Modifiers[0].Source, Is.SameAs(boon));
@@ -42,7 +42,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Effects
         }
 
         [Test]
-        public void Create_FromEffectPayload_HealsThroughUnwrappedBoonSource()
+        public void Create_FromEffectContext_HealsThroughUnwrappedBoonSource()
         {
             var health = new Health(new HealthOwner(null), new SignalBus(), 100f);
             health.TakeDamage(null, 40f, null);
@@ -50,9 +50,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Effects
             var boon = CreateBoon("heal-boon");
             var heal = ScriptableObject.CreateInstance<HealEffectTemplate>();
             SetField(heal, "amount", 15f);
-            var payload = ContentEffectPayloads.ForBoon(host, boon);
+            var context = ContentEffectContexts.ForBoon(host, boon);
 
-            heal.Create(payload).Invoke();
+            heal.Create(context).Invoke();
 
             Assert.That(health.Current.Value, Is.EqualTo(75f).Within(0.001f));
 
@@ -62,9 +62,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Effects
         }
 
         [Test]
-        public void Create_FromEffectPayload_AppliesManaBarrierMagnitude()
+        public void Create_FromEffectContext_AppliesManaBarrierMagnitude()
         {
-            var player = new GameObject(nameof(Create_FromEffectPayload_AppliesManaBarrierMagnitude));
+            var player = new GameObject(nameof(Create_FromEffectContext_AppliesManaBarrierMagnitude));
             player.SetActive(false);
             var signalBus = ScriptableObject.CreateInstance<ScriptableSignalBus>();
             var health = player.AddComponent<HealthBehaviour>();
@@ -92,13 +92,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Effects
             var host = new Host()
                 .With<IHasHealth>(health)
                 .With<IConditionBank>(bank);
-            var payload = new EffectPayload(
+            var context = new EffectContext(
                 EffectHosts.ForRunHost(host),
                 boon,
                 player,
                 1f);
 
-            effect.Create(payload).Invoke();
+            effect.Create(context).Invoke();
             mana.Mana.Current.Base = 100f;
             health.Health.TakeDamage(null, 30f, null);
 
@@ -116,14 +116,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Effects
         }
 
         [Test]
-        public void ConditionPayload_KeepsSubjectAndDeltaTime()
+        public void ConditionContext_KeepsSubjectAndDeltaTime()
         {
-            var go = new GameObject(nameof(ConditionPayload_KeepsSubjectAndDeltaTime));
+            var go = new GameObject(nameof(ConditionContext_KeepsSubjectAndDeltaTime));
             var bank = go.AddComponent<ConditionBank>();
-            var payload = new ConditionPayload(bank, 0.25f);
+            var context = new ConditionContext(bank, 0.25f);
 
-            Assert.AreSame(bank, payload.Subject);
-            Assert.AreEqual(0.25f, payload.DeltaTime, 0.001f);
+            Assert.AreSame(bank, context.Subject);
+            Assert.AreEqual(0.25f, context.DeltaTime, 0.001f);
 
             Object.DestroyImmediate(go);
         }

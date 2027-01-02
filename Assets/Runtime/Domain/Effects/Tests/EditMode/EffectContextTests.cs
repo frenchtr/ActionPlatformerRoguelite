@@ -12,7 +12,7 @@ using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Effects
 {
-    public class EffectPayloadTests
+    public class EffectContextTests
     {
         [Test]
         public void Constructor_StoresTicketFields()
@@ -21,13 +21,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Effects
             var subject = new object();
             IEffectSource source = new FakeBoon();
 
-            var payload = new EffectPayload(subject, source, originator, 2.5f, 0.2f);
+            var context = new EffectContext(subject, source, originator, 2.5f, 0.2f);
 
-            Assert.AreSame(subject, payload.Subject);
-            Assert.AreEqual(source, payload.Source);
-            Assert.AreSame(originator, payload.Originator);
-            Assert.AreEqual(2.5f, payload.Magnitude, 0.001f);
-            Assert.AreEqual(0.2f, payload.DeltaTime, 0.001f);
+            Assert.AreSame(subject, context.Subject);
+            Assert.AreEqual(source, context.Source);
+            Assert.AreSame(originator, context.Originator);
+            Assert.AreEqual(2.5f, context.Magnitude, 0.001f);
+            Assert.AreEqual(0.2f, context.DeltaTime, 0.001f);
 
             Object.DestroyImmediate(originator);
         }
@@ -35,8 +35,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Effects
         [Test]
         public void Magnitude_DefaultsToOne()
         {
-            var constructed = new EffectPayload(null, null, null);
-            var unset = default(EffectPayload);
+            var constructed = new EffectContext(null, null, null);
+            var unset = default(EffectContext);
 
             Assert.AreEqual(1f, constructed.Magnitude, 0.001f);
             Assert.AreEqual(1f, unset.Magnitude, 0.001f);
@@ -75,35 +75,35 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Effects
         {
             var gameObject = new GameObject(nameof(GameObjectSource_UsesIdentityComponent));
             var identity = EffectSourceIdentity.Of(gameObject);
-            var payload = new EffectPayload(gameObject, identity, gameObject);
+            var context = new EffectContext(gameObject, identity, gameObject);
 
-            Assert.AreSame(identity, payload.Source);
+            Assert.AreSame(identity, context.Source);
             Assert.AreSame(identity, EffectSourceIdentity.Of(gameObject));
-            Assert.IsInstanceOf<IGameObjectEffectSource>(payload.Source);
-            Assert.AreSame(gameObject, ((IGameObjectEffectSource)payload.Source).GameObject);
+            Assert.IsInstanceOf<IGameObjectEffectSource>(context.Source);
+            Assert.AreSame(gameObject, ((IGameObjectEffectSource)context.Source).GameObject);
 
             Object.DestroyImmediate(gameObject);
         }
 
         [Test]
-        public void ConditionPayload_StoresSubjectAndDeltaTime()
+        public void ConditionContext_StoresSubjectAndDeltaTime()
         {
-            var payload = new ConditionPayload(null, 0.5f);
+            var context = new ConditionContext(null, 0.5f);
 
-            Assert.IsNull(payload.Subject);
-            Assert.AreEqual(0.5f, payload.DeltaTime, 0.001f);
+            Assert.IsNull(context.Subject);
+            Assert.AreEqual(0.5f, context.DeltaTime, 0.001f);
         }
 
         [Test]
-        public void Payload_DoesNotCarryRank()
+        public void Context_DoesNotCarryRank()
         {
-            var payload = new EffectPayload(new object(), null, null);
+            var context = new EffectContext(new object(), null, null);
 
-            Assert.IsFalse(payload.HasMagnitude);
-            Assert.AreEqual(1f, payload.Magnitude, 0.001f);
-            Assert.IsNull(typeof(EffectPayload).GetProperty("Rank"));
-            Assert.IsNull(typeof(EffectPayload).GetProperty("RankValue"));
-            Assert.IsNull(typeof(EffectPayload).GetProperty("HasRankValue"));
+            Assert.IsFalse(context.HasMagnitude);
+            Assert.AreEqual(1f, context.Magnitude, 0.001f);
+            Assert.IsNull(typeof(EffectContext).GetProperty("Rank"));
+            Assert.IsNull(typeof(EffectContext).GetProperty("RankValue"));
+            Assert.IsNull(typeof(EffectContext).GetProperty("HasRankValue"));
         }
 
         private sealed class FakeBoon : IBoon
@@ -139,23 +139,23 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Effects
 
             public float Time { get; set; }
 
-            public void Apply(ConditionPayload payload)
+            public void Apply(ConditionContext context)
             {
             }
 
-            public void Tick(ConditionPayload payload)
+            public void Tick(ConditionContext context)
             {
             }
 
-            public void Expire(ConditionPayload payload)
+            public void Expire(ConditionContext context)
             {
             }
 
-            public void Dispel(ConditionPayload payload)
+            public void Dispel(ConditionContext context)
             {
             }
 
-            public void Remove(ConditionPayload payload)
+            public void Remove(ConditionContext context)
             {
             }
         }

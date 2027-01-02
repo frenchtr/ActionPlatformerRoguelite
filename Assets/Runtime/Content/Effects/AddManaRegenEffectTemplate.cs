@@ -13,9 +13,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Content.Effects
 
         public float ManaPerSecond => this.manaPerSecond;
 
-        public override IEffect Create(EffectPayload payload)
+        public override IEffect Create(EffectContext context)
         {
-            return new AddManaRegenEffect(payload, this.manaPerSecond);
+            return new AddManaRegenEffect(context, this.manaPerSecond);
         }
     }
 }

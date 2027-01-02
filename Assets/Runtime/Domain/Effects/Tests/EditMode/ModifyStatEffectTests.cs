@@ -34,19 +34,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Effects
             SetField(modifyTemplate, "mode", ModifierStackingMode.Additive);
             SetField(modifyTemplate, "value", 2f);
 
-            var payload = new EffectPayload(
+            var context = new EffectContext(
                 bank,
                 condition,
                 go);
-            var first = modifyTemplate.Create(payload);
-            var second = modifyTemplate.Create(payload);
+            var first = modifyTemplate.Create(context);
+            var second = modifyTemplate.Create(context);
             Assert.AreNotSame(first, second);
             first.Invoke();
             Assert.AreEqual(10f, move.MoveSpeed.Value, 0.001f);
 
             var removeTemplate = ScriptableObject.CreateInstance<RemoveStatModifiersEffectTemplate>();
             SetField(removeTemplate, "statTarget", EffectStatTarget.MoveSpeed);
-            removeTemplate.Create(payload).Invoke();
+            removeTemplate.Create(context).Invoke();
             Assert.AreEqual(8f, move.MoveSpeed.Value, 0.001f);
 
             Object.DestroyImmediate(modifyTemplate);
@@ -67,7 +67,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Effects
             var applyTemplate = ScriptableObject.CreateInstance<ApplyConditionEffectTemplate>();
             SetField(applyTemplate, "conditionTemplate", conditionTemplate);
 
-            applyTemplate.Create(new EffectPayload(bank, null, go)).Invoke();
+            applyTemplate.Create(new EffectContext(bank, null, go)).Invoke();
 
             Assert.AreEqual(1, bank.Count(conditionTemplate));
 
@@ -97,23 +97,23 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Effects
 
             public float Time { get; set; } = 3f;
 
-            public void Apply(ConditionPayload payload)
+            public void Apply(ConditionContext context)
             {
             }
 
-            public void Tick(ConditionPayload payload)
+            public void Tick(ConditionContext context)
             {
             }
 
-            public void Expire(ConditionPayload payload)
+            public void Expire(ConditionContext context)
             {
             }
 
-            public void Dispel(ConditionPayload payload)
+            public void Dispel(ConditionContext context)
             {
             }
 
-            public void Remove(ConditionPayload payload)
+            public void Remove(ConditionContext context)
             {
             }
         }

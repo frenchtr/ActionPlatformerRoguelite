@@ -9,12 +9,12 @@ using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Effects
 {
-    public class DomainEffectPayloadTests
+    public class DomainEffectContextTests
     {
         [Test]
-        public void ModifyStatEffect_ConsumesPayloadSubjectAndSourceMarker()
+        public void ModifyStatEffect_ConsumesContextSubjectAndSourceMarker()
         {
-            var go = new GameObject(nameof(ModifyStatEffect_ConsumesPayloadSubjectAndSourceMarker));
+            var go = new GameObject(nameof(ModifyStatEffect_ConsumesContextSubjectAndSourceMarker));
             var move = go.AddComponent<MoveModule>();
             move.MaxStableSpeed = 8f;
             var moveSpeedField = typeof(MoveModule).GetField(
@@ -27,12 +27,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Effects
             var bank = go.AddComponent<ConditionBank>();
             var condition = new FakeCondition();
             IEffectSource source = condition;
-            var payload = new EffectPayload(bank, source, go);
+            var context = new EffectContext(bank, source, go);
 
-            Assert.AreEqual(1f, payload.Magnitude, 0.001f);
+            Assert.AreEqual(1f, context.Magnitude, 0.001f);
 
             new ModifyStatEffect(
-                payload,
+                context,
                 EffectStatTarget.MoveSpeed,
                 ModifierStackingMode.Additive,
                 2f,
@@ -40,16 +40,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Effects
             Assert.AreEqual(10f, move.MoveSpeed.Value, 0.001f);
             Assert.AreSame(condition, moveSpeed.Modifiers[0].Source);
 
-            new RemoveStatModifiersEffect(payload, EffectStatTarget.MoveSpeed).Invoke();
+            new RemoveStatModifiersEffect(context, EffectStatTarget.MoveSpeed).Invoke();
             Assert.AreEqual(8f, move.MoveSpeed.Value, 0.001f);
 
             Object.DestroyImmediate(go);
         }
 
         [Test]
-        public void Condition_CreatesEffectPayloadWithConditionSourceAndDefaultMagnitude()
+        public void Condition_CreatesEffectContextWithConditionSourceAndDefaultMagnitude()
         {
-            var go = new GameObject(nameof(Condition_CreatesEffectPayloadWithConditionSourceAndDefaultMagnitude));
+            var go = new GameObject(nameof(Condition_CreatesEffectContextWithConditionSourceAndDefaultMagnitude));
             var move = go.AddComponent<MoveModule>();
             move.MaxStableSpeed = 8f;
             if (move.MoveSpeed is Stat stat)
@@ -58,7 +58,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Effects
             }
 
             var bank = go.AddComponent<ConditionBank>();
-            var capture = ScriptableObject.CreateInstance<CapturePayloadEffectTemplate>();
+            var capture = ScriptableObject.CreateInstance<CaptureContextEffectTemplate>();
             var template = ScriptableObject.CreateInstance<ConditionTemplate>();
             SetField(template, "duration", 3f);
             SetField(template, "maxStacks", 1);
@@ -68,13 +68,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Effects
 
             Assert.AreEqual(1, bank.Count(template));
             Assert.IsTrue(capture.HasCaptured);
-            var payload = capture.Captured;
-            Assert.AreEqual(1f, payload.Magnitude, 0.001f);
-            Assert.AreEqual(0f, payload.DeltaTime, 0.001f);
-            Assert.IsInstanceOf<ICondition>(payload.Source);
-            Assert.AreSame(bank.Conditions[0], payload.Source);
-            Assert.AreSame(go, payload.Originator);
-            Assert.IsNotNull(payload.Subject);
+            var context = capture.Captured;
+            Assert.AreEqual(1f, context.Magnitude, 0.001f);
+            Assert.AreEqual(0f, context.DeltaTime, 0.001f);
+            Assert.IsInstanceOf<ICondition>(context.Source);
+            Assert.AreSame(bank.Conditions[0], context.Source);
+            Assert.AreSame(go, context.Originator);
+            Assert.IsNotNull(context.Subject);
 
             Object.DestroyImmediate(capture);
             Object.DestroyImmediate(template);
@@ -82,9 +82,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Effects
         }
 
         [Test]
-        public void PayloadPath_CreatesAndInvokesDomainEffects()
+        public void ContextPath_CreatesAndInvokesDomainEffects()
         {
-            var go = new GameObject(nameof(PayloadPath_CreatesAndInvokesDomainEffects));
+            var go = new GameObject(nameof(ContextPath_CreatesAndInvokesDomainEffects));
             var move = go.AddComponent<MoveModule>();
             move.MaxStableSpeed = 8f;
             var moveSpeedField = typeof(MoveModule).GetField(
@@ -100,7 +100,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Effects
             SetField(template, "mode", ModifierStackingMode.Additive);
             SetField(template, "value", 2f);
 
-            template.Create(EffectPayloads.From(bank, source)).Invoke();
+            template.Create(EffectContexts.From(bank, source)).Invoke();
             Assert.AreEqual(10f, move.MoveSpeed.Value, 0.001f);
             Assert.AreSame(source, moveSpeed.Modifiers[0].Source);
 
@@ -109,9 +109,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Effects
         }
 
         [Test]
-        public void Grants_ApplyPayload_UsesDefaultMagnitudeAndSourceMarker()
+        public void Grants_ApplyContext_UsesDefaultMagnitudeAndSourceMarker()
         {
-            var go = new GameObject(nameof(Grants_ApplyPayload_UsesDefaultMagnitudeAndSourceMarker));
+            var go = new GameObject(nameof(Grants_ApplyContext_UsesDefaultMagnitudeAndSourceMarker));
             var move = go.AddComponent<MoveModule>();
             move.MaxStableSpeed = 8f;
             var moveSpeedField = typeof(MoveModule).GetField(
@@ -126,13 +126,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Effects
             SetField(template, "mode", ModifierStackingMode.Additive);
             SetField(template, "value", 2f);
 
-            var payload = new EffectPayload(
+            var context = new EffectContext(
                 bank,
                 condition,
                 go);
-            new EffectsGrants().Apply(new EffectTemplate[] { template }, payload);
+            new EffectsGrants().Apply(new EffectTemplate[] { template }, context);
 
-            Assert.AreEqual(1f, payload.Magnitude, 0.001f);
+            Assert.AreEqual(1f, context.Magnitude, 0.001f);
             Assert.AreEqual(10f, move.MoveSpeed.Value, 0.001f);
             Assert.AreSame(condition, moveSpeed.Modifiers[0].Source);
 
@@ -149,15 +149,15 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Effects
             field.SetValue(target, value);
         }
 
-        private sealed class CapturePayloadEffectTemplate : EffectTemplate
+        private sealed class CaptureContextEffectTemplate : EffectTemplate
         {
             public bool HasCaptured { get; private set; }
 
-            public EffectPayload Captured { get; private set; }
+            public EffectContext Captured { get; private set; }
 
-            public override IEffect Create(EffectPayload payload)
+            public override IEffect Create(EffectContext context)
             {
-                this.Captured = payload;
+                this.Captured = context;
                 this.HasCaptured = true;
                 return new NoOpEffect();
             }
@@ -186,23 +186,23 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Effects
 
             public float Time { get; set; }
 
-            public void Apply(ConditionPayload payload)
+            public void Apply(ConditionContext context)
             {
             }
 
-            public void Tick(ConditionPayload payload)
+            public void Tick(ConditionContext context)
             {
             }
 
-            public void Expire(ConditionPayload payload)
+            public void Expire(ConditionContext context)
             {
             }
 
-            public void Dispel(ConditionPayload payload)
+            public void Dispel(ConditionContext context)
             {
             }
 
-            public void Remove(ConditionPayload payload)
+            public void Remove(ConditionContext context)
             {
             }
         }

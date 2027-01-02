@@ -14,8 +14,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
 
         private readonly ConditionTemplate conditionTemplate;
 
-        public EnableManaBarrierEffect(EffectPayload payload, ConditionTemplate conditionTemplate)
-            : base(payload)
+        public EnableManaBarrierEffect(EffectContext context, ConditionTemplate conditionTemplate)
+            : base(context)
         {
             this.conditionTemplate = conditionTemplate;
         }
@@ -34,7 +34,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
                 return;
             }
 
-            var magnitude = this.Payload.Magnitude;
+            var magnitude = this.Context.Magnitude;
             var conditions = bank.Conditions;
             for (var i = 0; i < conditions.Count; i++)
             {
@@ -42,7 +42,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
                     && ReferenceEquals(existing.Template, this.conditionTemplate))
                 {
                     existing.Magnitude = magnitude;
-                    existing.Apply(new ConditionPayload(bank));
+                    existing.Apply(new ConditionContext(bank));
                     return;
                 }
             }

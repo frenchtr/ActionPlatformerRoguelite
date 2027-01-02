@@ -25,9 +25,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
 
         public float CardValue => DamageTypeLayer.Apply(this.amount, this.damageType);
 
-        public override IEffect Create(EffectPayload payload)
+        public override IEffect Create(EffectContext context)
         {
-            return new SpendHealthEffect(payload, this.amount);
+            return new SpendHealthEffect(context, this.amount);
         }
     }
 }

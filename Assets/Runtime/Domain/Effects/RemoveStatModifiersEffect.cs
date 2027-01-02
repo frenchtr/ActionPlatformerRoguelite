@@ -4,8 +4,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
     {
         private readonly EffectStatTarget statTarget;
 
-        public RemoveStatModifiersEffect(EffectPayload payload, EffectStatTarget statTarget)
-            : base(payload)
+        public RemoveStatModifiersEffect(EffectContext context, EffectStatTarget statTarget)
+            : base(context)
         {
             this.statTarget = statTarget;
         }

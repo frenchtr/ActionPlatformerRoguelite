@@ -13,9 +13,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Content.Effects
 
         public float Amount => this.amount;
 
-        public override IEffect Create(EffectPayload payload)
+        public override IEffect Create(EffectContext context)
         {
-            return new ReduceAbilityCooldownEffect(payload, this.amount);
+            return new ReduceAbilityCooldownEffect(context, this.amount);
         }
     }
 }

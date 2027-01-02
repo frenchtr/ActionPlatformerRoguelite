@@ -9,8 +9,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
 
         private readonly float amount;
 
-        public ReduceBackstepCooldownEffect(EffectPayload payload, float amount)
-            : base(payload)
+        public ReduceBackstepCooldownEffect(EffectContext context, float amount)
+            : base(context)
         {
             this.amount = amount;
         }

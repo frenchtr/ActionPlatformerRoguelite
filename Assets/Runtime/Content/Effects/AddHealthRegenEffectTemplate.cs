@@ -13,9 +13,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Content.Effects
 
         public float HealthPerSecond => this.healthPerSecond;
 
-        public override IEffect Create(EffectPayload payload)
+        public override IEffect Create(EffectContext context)
         {
-            return new AddHealthRegenEffect(payload, this.healthPerSecond);
+            return new AddHealthRegenEffect(context, this.healthPerSecond);
         }
     }
 }

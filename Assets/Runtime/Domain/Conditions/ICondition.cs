@@ -18,24 +18,24 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions
         /// </summary>
         float Time { get; set; }
 
-        void Apply(ConditionPayload payload);
+        void Apply(ConditionContext context);
 
-        void Tick(ConditionPayload payload);
+        void Tick(ConditionContext context);
 
         /// <summary>
         /// Timer reached zero. The bank then calls <see cref="Remove"/>.
         /// </summary>
-        void Expire(ConditionPayload payload);
+        void Expire(ConditionContext context);
 
         /// <summary>
         /// A game effect stripped this condition before it finished.
         /// The bank then calls <see cref="Remove"/>.
         /// </summary>
-        void Dispel(ConditionPayload payload);
+        void Dispel(ConditionContext context);
 
         /// <summary>
         /// Left the bank for any reason: expiry, dispel, or teardown.
         /// </summary>
-        void Remove(ConditionPayload payload);
+        void Remove(ConditionContext context);
     }
 }

@@ -31,17 +31,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
 
         public float CardValue => DamageTypeLayer.Apply(this.amount, this.damageType);
 
-        public override IEffect Create(EffectPayload payload)
+        public override IEffect Create(EffectContext context)
         {
-            return new DealDamageEffect(payload, this.amount, this.damageType, this.keyword);
+            return new DealDamageEffect(context, this.amount, this.damageType, this.keyword);
         }
 
         /// <summary>
         /// Invokes this Effect with a live amount, used when a trigger scales by time or Backstab.
         /// </summary>
-        public IEffect Create(EffectPayload payload, float liveAmount)
+        public IEffect Create(EffectContext context, float liveAmount)
         {
-            return new DealDamageEffect(payload, liveAmount, this.damageType, this.keyword);
+            return new DealDamageEffect(context, liveAmount, this.damageType, this.keyword);
         }
     }
 }

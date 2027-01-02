@@ -4,8 +4,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
 {
     public sealed class ConvertAbilityCostToHealthEffect : Effect
     {
-        public ConvertAbilityCostToHealthEffect(EffectPayload payload)
-            : base(payload)
+        public ConvertAbilityCostToHealthEffect(EffectContext context)
+            : base(context)
         {
         }
 

@@ -13,36 +13,36 @@ using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Presentation
 {
-    public class PresentationEffectPayloadTests
+    public class PresentationEffectContextTests
     {
         [Test]
-        public void Presentation_CanBuildEffectAndConditionPayloads()
+        public void Presentation_CanBuildEffectAndConditionContexts()
         {
-            var originator = new GameObject(nameof(Presentation_CanBuildEffectAndConditionPayloads));
+            var originator = new GameObject(nameof(Presentation_CanBuildEffectAndConditionContexts));
             var bank = originator.AddComponent<ConditionBank>();
             var boon = ScriptableObject.CreateInstance<BoonTemplate>();
             boon.name = "presentation-boon";
-            var effectPayload = new EffectPayload(
+            var effectContext = new EffectContext(
                 bank,
                 boon,
                 originator,
                 1f,
                 0.1f);
-            var conditionPayload = new ConditionPayload(bank, 0.1f);
+            var conditionContext = new ConditionContext(bank, 0.1f);
 
-            Assert.AreSame(bank, effectPayload.Subject);
-            Assert.AreSame(boon, effectPayload.Source);
-            Assert.AreSame(originator, effectPayload.Originator);
-            Assert.AreEqual(0.1f, effectPayload.DeltaTime, 0.001f);
-            Assert.AreSame(bank, conditionPayload.Subject);
-            Assert.AreEqual(0.1f, conditionPayload.DeltaTime, 0.001f);
+            Assert.AreSame(bank, effectContext.Subject);
+            Assert.AreSame(boon, effectContext.Source);
+            Assert.AreSame(originator, effectContext.Originator);
+            Assert.AreEqual(0.1f, effectContext.DeltaTime, 0.001f);
+            Assert.AreSame(bank, conditionContext.Subject);
+            Assert.AreEqual(0.1f, conditionContext.DeltaTime, 0.001f);
 
             Object.DestroyImmediate(boon);
             Object.DestroyImmediate(originator);
         }
 
         [Test]
-        public void Presentation_InvokesContentTemplateThroughNewPayload()
+        public void Presentation_InvokesContentTemplateThroughNewContext()
         {
             var health = new Health(new HealthOwner(null), new SignalBus(), 100f);
             var host = new Host().With<IHasHealth>(new HealthOwner(health));
@@ -52,9 +52,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Presentation
             SetField(modify, "statTarget", EffectStatTarget.MaximumHealth);
             SetField(modify, "mode", ModifierStackingMode.Additive);
             SetField(modify, "value", 12f);
-            var payload = ContentEffectPayloads.ForBoon(host, boon);
+            var context = ContentEffectContexts.ForBoon(host, boon);
 
-            modify.Create(payload).Invoke();
+            modify.Create(context).Invoke();
 
             Assert.That(health.Maximum.Value, Is.EqualTo(112f).Within(0.001f));
             Assert.That(health.Maximum.Modifiers[0].Source, Is.SameAs(boon));

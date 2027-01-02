@@ -14,9 +14,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Content.Effects
 
         public float ReductionFraction => this.reductionFraction;
 
-        public override IEffect Create(EffectPayload payload)
+        public override IEffect Create(EffectContext context)
         {
-            return new AddIncomingDamageReductionEffect(payload, this.reductionFraction);
+            return new AddIncomingDamageReductionEffect(context, this.reductionFraction);
         }
     }
 }
