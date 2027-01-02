@@ -8,7 +8,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Encounters.Tests.EditMo
     public class RoomClearOutcomeTests
     {
         [Test]
-        public void CombatRoomClear_LeavesGoldToKills_PlaysFanfare_DoesNotHoldExit_OpensNoOffering()
+        public void CombatRoomClear_LeavesGoldToKills_PlaysFanfare_DoesNotHoldExit_OpensHordeHand()
         {
             var outcome = RoomClearOutcomes.For(RoomClearKind.CombatRoom);
 
@@ -17,8 +17,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Encounters.Tests.EditMo
             Assert.That(outcome.SuppressGoldReward, Is.False);
             Assert.That(outcome.SuppressClearFanfare, Is.False);
             Assert.That(outcome.HoldExit, Is.False);
-            Assert.That(outcome.OfferingBeat, Is.EqualTo(RoomClearOfferingBeat.None));
-            Assert.That(outcome.HasOfferingBeat, Is.False);
+            Assert.That(outcome.OfferingBeat, Is.EqualTo(RoomClearOfferingBeat.HordeHand));
+            Assert.That(outcome.HasOfferingBeat, Is.True);
         }
 
         [Test]
@@ -72,7 +72,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Encounters.Tests.EditMo
             Assert.That(signal.SuppressGoldReward, Is.False);
             Assert.That(signal.SuppressClearFanfare, Is.False);
             Assert.That(signal.HoldExit, Is.False);
-            Assert.That(signal.Outcome.OfferingBeat, Is.EqualTo(RoomClearOfferingBeat.None));
+            Assert.That(signal.Outcome.OfferingBeat, Is.EqualTo(RoomClearOfferingBeat.HordeHand));
         }
 
         [Test]
