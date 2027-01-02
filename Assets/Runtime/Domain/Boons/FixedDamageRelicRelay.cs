@@ -13,7 +13,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
     /// <summary>
     /// Owns relic fixed-damage triggers and invokes each relic's Effect.
     /// </summary>
-    public sealed class FixedDamageRelicRelay : MonoBehaviour, IFixedDamageRelicRelay, IDamageSource, IHealthSpendSource
+    public sealed class FixedDamageRelicRelay : MonoBehaviour, IFixedDamageRelicRelay, IDamageSource, IHealthSpendSource, IEffectSource
     {
         private static readonly Collider[] Nearby = new Collider[16];
 
@@ -48,7 +48,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
             float radius,
             float quietSeconds,
             bool scaleByDeltaTime,
-            EffectSource source)
+            IEffectSource source)
         {
             if (damageEffect == null)
             {
@@ -254,7 +254,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                 : EffectHosts.ForHealth(target.Health);
             var payload = new EffectPayload(
                 subject,
-                registration.Source.HasValue ? registration.Source : EffectSource.Wrap(source),
+                registration.Source ?? source as IEffectSource ?? this,
                 this.gameObject);
             IEffect effect;
             if (registration.DamageEffect is DealDamageEffectTemplate deal)
@@ -278,7 +278,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
 
             var payload = new EffectPayload(
                 EffectHosts.ForObject(this),
-                registration.Source.HasValue ? registration.Source : EffectSource.Wrap(this),
+                registration.Source ?? this,
                 this.gameObject);
             IEffect effect;
             if (registration.DamageEffect is SpendHealthEffectTemplate spend)
@@ -339,7 +339,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
                 float radius,
                 float quietSeconds,
                 bool scaleByDeltaTime,
-                EffectSource source)
+                IEffectSource source)
             {
                 this.Trigger = trigger;
                 this.DamageEffect = damageEffect;
@@ -359,7 +359,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
 
             public bool ScaleByDeltaTime { get; }
 
-            public EffectSource Source { get; }
+            public IEffectSource Source { get; }
         }
     }
 }

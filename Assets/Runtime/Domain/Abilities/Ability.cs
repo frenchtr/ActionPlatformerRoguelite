@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Effects;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
@@ -6,7 +7,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
     /// <summary>
     /// Orchestrates the cast pipeline for a composed ability GameObject.
     /// </summary>
-    public class Ability : MonoBehaviour, IAbilityCast
+    public class Ability : MonoBehaviour, IAbilityCast, IEffectSource
     {
         [SerializeField]
         private AbilityTrigger trigger;

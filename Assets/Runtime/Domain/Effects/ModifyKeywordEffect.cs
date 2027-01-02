@@ -37,7 +37,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
             var stats = this.Host.PlayerStats
                 ?? this.Payload.Originator?.GetComponent<IPlayerStats>();
             var layer = stats?.GetKeyword(this.keyword);
-            layer?.AddModifier(new StatModifier(this.group, this.mode, this.value, this.SourceObject));
+            layer?.AddModifier(new StatModifier(this.group, this.mode, this.value, this.Source));
         }
     }
 }

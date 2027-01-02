@@ -18,14 +18,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Content.Effects
             {
                 return new EffectPayload(
                     effectHost,
-                    EffectSource.FromBoon(boon),
+                    boon,
                     EffectPayloads.OriginatorOf(effectHost),
                     magnitude.Value);
             }
 
             return new EffectPayload(
                 effectHost,
-                EffectSource.FromBoon(boon),
+                boon,
                 EffectPayloads.OriginatorOf(effectHost));
         }
 

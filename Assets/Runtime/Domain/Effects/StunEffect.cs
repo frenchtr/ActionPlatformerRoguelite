@@ -22,7 +22,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
         public static void Apply(
             GameObject target,
             IConditionTemplate stunned,
-            object source,
+            IEffectSource source,
             GameObject originator,
             float duration)
         {
@@ -32,7 +32,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
             }
 
             EnsureBank(target);
-            var payload = new EffectPayload(target, EffectSource.Wrap(source), originator);
+            var payload = new EffectPayload(target, source, originator);
             new StunEffect(payload, stunned, duration).Invoke();
         }
 
@@ -53,7 +53,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
             var alreadyLive = bank.Count(this.stunned) > 0;
             var applied = bank.Apply(
                 this.stunned,
-                this.SourceObject,
+                this.Source,
                 this.ResolveOriginator(),
                 this.Payload.Magnitude);
             if (applied == null)
@@ -83,7 +83,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
                 return this.Payload.Originator;
             }
 
-            return this.SourceObject as GameObject;
+            return (this.Source as IGameObjectEffectSource)?.GameObject;
         }
 
         private static ConditionBank EnsureBank(GameObject host)

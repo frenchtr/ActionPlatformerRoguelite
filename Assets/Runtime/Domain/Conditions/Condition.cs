@@ -106,10 +106,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions
                 return;
             }
 
-            var source = EffectSource.FromCondition(this);
+            var source = this;
             var originator = this.Originator != null
                 ? this.Originator
-                : this.Source as GameObject;
+                : this.Source as GameObject
+                    ?? (this.Source as IGameObjectEffectSource)?.GameObject;
             for (var i = 0; i < entries.Length; i++)
             {
                 var entry = entries[i];

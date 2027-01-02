@@ -16,7 +16,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
     /// stun. The target stays suppressed until the arrival hit resolves. A cast with no
     /// valid target misses and ends at once.
     /// </summary>
-    public sealed class GrappleDelivery : MonoBehaviour, IAbilityDelivery
+    public sealed class GrappleDelivery : MonoBehaviour, IAbilityDelivery, IEffectSource
     {
         [SerializeField]
         [Tooltip("Planar speed the hooked enemy is dragged in at, in units per second.")]

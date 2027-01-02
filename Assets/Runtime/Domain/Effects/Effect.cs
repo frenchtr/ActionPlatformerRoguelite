@@ -9,7 +9,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
         protected Effect(EffectPayload payload)
         {
             this.Payload = payload;
-            this.SourceObject = ResolveSourceObject(payload);
+            this.Source = ResolveSource(payload);
             this.Host = EffectHosts.Resolve(payload.Subject);
         }
 
@@ -18,10 +18,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
         protected IEffectHost Host { get; }
 
         /// <summary>
-        /// Source identity for modifier matching and typed source casts.
-        /// Prefers the source marker, then the originator.
+        /// Source identity for modifier matching and capability casts.
+        /// Prefers the payload source, then the originator identity.
         /// </summary>
-        protected object SourceObject { get; }
+        protected IEffectSource Source { get; }
 
         public void Invoke()
         {
@@ -35,14 +35,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
 
         protected abstract void InvokeEffect();
 
-        private static object ResolveSourceObject(EffectPayload payload)
+        private static IEffectSource ResolveSource(EffectPayload payload)
         {
-            if (payload.Source.Value != null)
+            if (payload.Source != null)
             {
-                return payload.Source.Value;
+                return payload.Source;
             }
 
-            return payload.Originator;
+            return EffectSourceIdentity.Of(payload.Originator);
         }
     }
 }

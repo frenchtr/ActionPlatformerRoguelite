@@ -16,7 +16,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
             float radius,
             float quietSeconds,
             bool scaleByDeltaTime,
-            EffectSource source);
+            IEffectSource source);
 
         bool TryApplyDashHit(IHasHealth target, IDamageSource dashSource);
 

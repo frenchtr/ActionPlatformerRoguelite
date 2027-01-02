@@ -50,7 +50,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
             var originator = bank is Component component ? component.gameObject : null;
             bank.Apply(
                 this.conditionTemplate,
-                this.SourceObject,
+                this.Source,
                 originator,
                 magnitude);
         }

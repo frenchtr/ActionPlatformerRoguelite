@@ -43,7 +43,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
 
             var health = this.Host.Health;
             health?.TakeDamage(
-                this.SourceObject as IDamageSource,
+                this.Source as IDamageSource,
                 damage,
                 this.damageType ?? DamageType.None);
         }

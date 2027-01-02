@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Boons;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Combat;
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Effects;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Vitals;
 using UnityEngine;
 
@@ -10,7 +11,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Players
     /// When enabled by a relic, deals contact damage once per target per dash.
     /// Pass-through and exit clearance are baseline <see cref="DashModule"/> behavior.
     /// </summary>
-    public class DashContactDamageModule : CharacterModule, IDashContactDamage, IDamageSource
+    public class DashContactDamageModule : CharacterModule, IDashContactDamage, IDamageSource, IEffectSource
     {
         private static readonly Collider[] HitBuffer = new Collider[16];
 

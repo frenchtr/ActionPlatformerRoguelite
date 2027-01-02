@@ -1,3 +1,4 @@
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Effects;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Vitals;
 using TravisRFrench.ActionPlatformerRoguelite.Domain.Players;
 using UnityEngine;
@@ -7,7 +8,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Combat.IncomingDamageRe
     public sealed class IncomingDamageReductionModule
         : CharacterModule,
             IIncomingDamageReduction,
-            IIncomingDamageMitigator
+            IIncomingDamageMitigator,
+            IEffectSource
     {
         public const float DefaultMaxReduction = 0.4f;
 

@@ -1,8 +1,9 @@
+using TravisRFrench.ActionPlatformerRoguelite.Domain.Effects;
 using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions
 {
-    public interface ICondition
+    public interface ICondition : IEffectSource
     {
         IConditionTemplate Template { get; }
 
