@@ -8,7 +8,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.Tooltips
 {
     public sealed class TooltipView : MonoBehaviour, ITooltipView
     {
-        private const float PanelWidth = 280f;
+        private const float PanelWidth = 320f;
+        private const float IconSize = 56f;
 
         private RectTransform root;
         private RectTransform panel;
@@ -74,19 +75,23 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.Tooltips
 
             if (this.rarityText != null)
             {
-                this.rarityText.gameObject.SetActive(content.ShowRarity);
-                this.rarityText.text = content.ShowRarity
-                    ? BoonRarityColors.Label(content.Rarity, content.Rank, content.RankCap)
-                    : string.Empty;
+                this.rarityText.gameObject.SetActive(content.ShowSubtitle);
                 if (content.ShowRarity)
                 {
+                    this.rarityText.text = BoonRarityColors.Label(content.Rarity, content.Rank, content.RankCap);
                     this.rarityText.color = BoonRarityColors.For(content.Rarity);
+                }
+                else
+                {
+                    this.rarityText.text = content.Subtitle;
+                    this.rarityText.color = DialogChromePalette.InkDim;
                 }
             }
 
             if (this.descriptionText != null)
             {
                 this.descriptionText.text = content.Description;
+                this.descriptionText.gameObject.SetActive(!string.IsNullOrEmpty(content.Description));
             }
 
             LayoutRebuilder.ForceRebuildLayoutImmediate(this.panel);
@@ -161,15 +166,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.Tooltips
             var header = new GameObject("Header", typeof(RectTransform));
             header.transform.SetParent(this.panel, false);
             var headerLayout = header.AddComponent<HorizontalLayoutGroup>();
-            headerLayout.spacing = 8f;
+            headerLayout.spacing = 10f;
             headerLayout.childAlignment = TextAnchor.MiddleLeft;
-            headerLayout.childControlWidth = false;
+            headerLayout.childControlWidth = true;
             headerLayout.childControlHeight = true;
             headerLayout.childForceExpandWidth = false;
             headerLayout.childForceExpandHeight = false;
             var headerElement = header.AddComponent<LayoutElement>();
-            headerElement.minHeight = 48f;
-            headerElement.preferredHeight = 48f;
+            headerElement.minHeight = IconSize;
 
             var iconObject = new GameObject("Icon", typeof(RectTransform));
             iconObject.transform.SetParent(header.transform, false);
@@ -177,10 +181,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.Tooltips
             this.icon.preserveAspect = true;
             this.icon.raycastTarget = false;
             var iconElement = iconObject.AddComponent<LayoutElement>();
-            iconElement.preferredWidth = 48f;
-            iconElement.preferredHeight = 48f;
-            iconElement.minWidth = 48f;
-            iconElement.minHeight = 48f;
+            iconElement.preferredWidth = IconSize;
+            iconElement.preferredHeight = IconSize;
+            iconElement.minWidth = IconSize;
+            iconElement.minHeight = IconSize;
+            iconElement.flexibleWidth = 0f;
 
             var titles = new GameObject("Titles", typeof(RectTransform));
             titles.transform.SetParent(header.transform, false);
@@ -193,9 +198,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.Tooltips
             titlesLayout.childForceExpandHeight = false;
             var titlesElement = titles.AddComponent<LayoutElement>();
             titlesElement.flexibleWidth = 1f;
-            titlesElement.preferredWidth = 196f;
+            titlesElement.minWidth = 160f;
 
             this.titleText = CreateText(titles.transform, "Title", UiTypeScale.Caption, DialogChromePalette.Ink, FontStyles.Bold);
+            this.titleText.textWrappingMode = TextWrappingModes.Normal;
             this.rarityText = CreateText(titles.transform, "Rarity", UiTypeScale.Chip, DialogChromePalette.InkDim, FontStyles.Normal);
 
             var barObject = new GameObject("RarityBar", typeof(RectTransform));
@@ -233,6 +239,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.Tooltips
             text.raycastTarget = false;
             text.alignment = TextAlignmentOptions.TopLeft;
             text.textWrappingMode = TextWrappingModes.Normal;
+            text.overflowMode = TextOverflowModes.Overflow;
             return text;
         }
     }

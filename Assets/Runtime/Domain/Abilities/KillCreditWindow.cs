@@ -260,7 +260,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities
                     8,
                     false,
                     ConditionIncomingMitigation.None,
-                    hidden: true);
+                    hidden: true,
+                    description: "A kill in this window refunds a charge.");
             }
 
             return this.runtimeTemplate;

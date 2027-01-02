@@ -36,7 +36,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Content.Effects
                     0f,
                     1,
                     true,
-                    ConditionIncomingMitigation.SpendManaBeforeHealth);
+                    ConditionIncomingMitigation.SpendManaBeforeHealth,
+                    description: "Mana soaks incoming damage.");
             }
 
             return this.runtimeTemplate;

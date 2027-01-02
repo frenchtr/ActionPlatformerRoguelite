@@ -25,6 +25,31 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Conditions.Condit
         private float shownAt;
         private bool missingPrefabLogged;
 
+        public int VisibleCount => this.live.Count;
+
+        public bool TryGetIcon(int index, out RectTransform rect, out ConditionIconState state)
+        {
+            if (index < 0 || index >= this.live.Count)
+            {
+                rect = null;
+                state = default;
+                return false;
+            }
+
+            var entry = this.live[index];
+            rect = entry.Icon != null ? entry.Icon.Rect : null;
+            state = entry.State;
+            return rect != null;
+        }
+
+        private void Awake()
+        {
+            if (this.GetComponent<ConditionTrackerInteraction>() == null)
+            {
+                this.gameObject.AddComponent<ConditionTrackerInteraction>();
+            }
+        }
+
         public void Show(IReadOnlyList<ConditionIconState> positive, IReadOnlyList<ConditionIconState> negative)
         {
             this.shownAt = Time.time;
@@ -133,7 +158,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Conditions.Condit
                 }
 
                 slot.Present(state.Icon, state.StackCount, ElapsedFill(state.RemainingDuration, state.Duration));
-                this.live.Add(new LiveIcon(slot, state.RemainingDuration, state.Duration));
+                this.live.Add(new LiveIcon(slot, state, state.RemainingDuration, state.Duration));
             }
 
             return poolIndex;
@@ -227,14 +252,17 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Conditions.Condit
 
         private readonly struct LiveIcon
         {
-            public LiveIcon(ConditionIconView icon, float remaining, float duration)
+            public LiveIcon(ConditionIconView icon, ConditionIconState state, float remaining, float duration)
             {
                 this.Icon = icon;
+                this.State = state;
                 this.Remaining = remaining;
                 this.Duration = duration;
             }
 
             public ConditionIconView Icon { get; }
+
+            public ConditionIconState State { get; }
 
             public float Remaining { get; }
 

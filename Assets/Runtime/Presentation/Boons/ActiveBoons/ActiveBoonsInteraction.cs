@@ -281,7 +281,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Boons.ActiveBoons
             }
 
             var host = TooltipHost.Ensure();
-            host?.Show(this, state.ToTooltip(), rect);
+            host?.Show(this, state.ToTooltip(), (RectTransform)this.view.transform);
         }
 
         private void HideTooltip()

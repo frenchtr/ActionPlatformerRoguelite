@@ -20,16 +20,31 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.Tooltips
         {
             var width = Mathf.Max(1f, tooltipSize.x);
             var height = Mathf.Max(1f, tooltipSize.y);
-            var x = anchor.xMax + gap;
-            if (x + width > canvas.xMax - margin)
+            var placeBelow = anchor.width > width;
+            float x;
+            float y;
+            if (placeBelow)
             {
-                x = anchor.xMin - gap - width;
+                x = anchor.xMin;
+                y = anchor.yMin - gap;
+                if (y - height < canvas.yMin + margin)
+                {
+                    y = anchor.yMax + gap + height;
+                }
             }
-
-            var y = anchor.yMax;
-            if (y - height < canvas.yMin + margin)
+            else
             {
-                y = anchor.yMin + height;
+                x = anchor.xMax + gap;
+                if (x + width > canvas.xMax - margin)
+                {
+                    x = anchor.xMin - gap - width;
+                }
+
+                y = anchor.yMax;
+                if (y - height < canvas.yMin + margin)
+                {
+                    y = anchor.yMin + height;
+                }
             }
 
             var minX = canvas.xMin + margin;

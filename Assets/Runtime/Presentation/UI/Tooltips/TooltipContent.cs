@@ -4,7 +4,7 @@ using UnityEngine;
 namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.Tooltips
 {
     /// <summary>
-    /// Offering-card fields a Tooltip can show for one Boon.
+    /// Card copy a Tooltip can show for one Boon, Condition, or Ability.
     /// </summary>
     public readonly struct TooltipContent
     {
@@ -15,7 +15,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.Tooltips
             BoonRarity rarity,
             int rank,
             int rankCap,
-            string description)
+            string description,
+            string subtitle = null)
         {
             this.Icon = icon;
             this.Title = title ?? string.Empty;
@@ -24,6 +25,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.Tooltips
             this.Rank = rank < 1 ? 1 : rank;
             this.RankCap = rankCap;
             this.Description = description ?? string.Empty;
+            this.Subtitle = subtitle ?? string.Empty;
         }
 
         public Sprite Icon { get; }
@@ -39,6 +41,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.Tooltips
         public int RankCap { get; }
 
         public string Description { get; }
+
+        public string Subtitle { get; }
+
+        public bool ShowSubtitle => this.ShowRarity || !string.IsNullOrEmpty(this.Subtitle);
 
         public bool IsEmpty =>
             this.Icon == null
@@ -61,6 +67,19 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.Tooltips
                 shown,
                 boon.RankCap,
                 boon.DescribeRank(shown));
+        }
+
+        public static TooltipContent Simple(Sprite icon, string title, string description, string subtitle = null)
+        {
+            return new TooltipContent(
+                icon,
+                title,
+                false,
+                default,
+                1,
+                0,
+                description,
+                subtitle);
         }
     }
 }

@@ -4,7 +4,7 @@ using UnityEngine;
 namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.UI.Tooltips
 {
     /// <summary>
-    /// Shared Tooltip host. Active Boons and Trade both read Boon card copy through this.
+    /// Shared Tooltip host. Active Boons, Trade, Conditions, and the Ability HUD read card copy through this.
     /// </summary>
     public sealed class TooltipHost : MonoBehaviour
     {

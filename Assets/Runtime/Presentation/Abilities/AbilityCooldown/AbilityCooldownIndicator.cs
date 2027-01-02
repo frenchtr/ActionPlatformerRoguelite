@@ -33,6 +33,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Abilities.Ability
 
             this.presenter = new AbilityCooldownPresenter(this.indicatorView, this.signalBus, this.entity, this.catalog);
             this.presenter.Initialize();
+            var interaction = this.GetComponent<AbilityCooldownInteraction>()
+                ?? this.gameObject.AddComponent<AbilityCooldownInteraction>();
+            interaction.Bind(this.catalog, this.entity, this.indicatorView);
         }
 
         private void OnDestroy()

@@ -10,7 +10,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Boons.ActiveBoons
     public class ActiveBoonsView : MonoBehaviour, IActiveBoonsView
     {
         [SerializeField]
-        private float iconSize = 36f;
+        private float iconSize = 56f;
 
         [SerializeField]
         private float spacing = 4f;
@@ -114,6 +114,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Boons.ActiveBoons
                 slot.Rect.anchorMax = new Vector2(0f, 1f);
                 slot.Rect.pivot = new Vector2(0f, 1f);
                 slot.Rect.sizeDelta = new Vector2(this.iconSize, this.iconSize);
+                this.ApplyPlateSize(slot);
                 slot.Rect.anchoredPosition = new Vector2(
                     placement.Column * stride,
                     -placement.Row * stride);
@@ -183,7 +184,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Boons.ActiveBoons
             plateRect.anchorMin = new Vector2(1f, 0f);
             plateRect.anchorMax = new Vector2(1f, 0f);
             plateRect.pivot = new Vector2(1f, 0f);
-            plateRect.sizeDelta = new Vector2(22f, 18f);
+            plateRect.sizeDelta = this.PlateSize();
             plateRect.anchoredPosition = new Vector2(-1f, 1f);
 
             var countObject = new GameObject("Count", typeof(RectTransform));
@@ -192,7 +193,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Boons.ActiveBoons
             countRect.anchorMin = new Vector2(1f, 0f);
             countRect.anchorMax = new Vector2(1f, 0f);
             countRect.pivot = new Vector2(1f, 0f);
-            countRect.sizeDelta = new Vector2(22f, 18f);
+            countRect.sizeDelta = this.PlateSize();
             countRect.anchoredPosition = new Vector2(-1f, 1f);
             var count = countObject.AddComponent<TextMeshProUGUI>();
             var font = this.fontAsset != null ? this.fontAsset : TMP_Settings.defaultFontAsset;
@@ -218,6 +219,28 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Boons.ActiveBoons
             outline.enabled = false;
 
             return new Slot(root, rect, frame, icon, count, outline);
+        }
+
+        private Vector2 PlateSize()
+        {
+            return new Vector2(
+                Mathf.Max(22f, this.iconSize * 0.5f),
+                Mathf.Max(18f, this.iconSize * 0.42f));
+        }
+
+        private void ApplyPlateSize(Slot slot)
+        {
+            var size = this.PlateSize();
+            if (slot.Count != null)
+            {
+                slot.Count.rectTransform.sizeDelta = size;
+            }
+
+            var plate = slot.Root != null ? slot.Root.transform.Find("CountPlate") as RectTransform : null;
+            if (plate != null)
+            {
+                plate.sizeDelta = size;
+            }
         }
 
         private void ApplyHighlight(Slot slot, bool on)

@@ -32,5 +32,18 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.UI.Tooltips
 
             Assert.That(placed.x, Is.EqualTo(anchor.xMax + TooltipPlacement.Gap).Within(0.01f));
         }
+
+        [Test]
+        public void Place_SitsBelowAWideAnchor()
+        {
+            var canvas = new Rect(-960f, -540f, 1920f, 1080f);
+            var anchor = new Rect(-944f, 484f, 1888f, 116f);
+            var size = new Vector2(320f, 120f);
+
+            var placed = TooltipPlacement.Place(canvas, anchor, size);
+
+            Assert.That(placed.x, Is.EqualTo(anchor.xMin).Within(0.01f));
+            Assert.That(placed.y, Is.EqualTo(anchor.yMin - TooltipPlacement.Gap).Within(0.01f));
+        }
     }
 }

@@ -92,7 +92,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Presentation.Conditions.Condit
                     template.Icon,
                     group.Count,
                     group.Soonest,
-                    template.Duration));
+                    template.Duration,
+                    template.DisplayName,
+                    template.Description));
             }
 
             return icons;
