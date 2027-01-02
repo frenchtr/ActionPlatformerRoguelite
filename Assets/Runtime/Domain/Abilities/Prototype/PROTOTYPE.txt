@@ -26,8 +26,8 @@ Feedback:
 - Ability HUD: Paladinskill_01_hollysword
 - Smite buff: Paladinskill_08_smite
 - Ability button reads press / hold / release
-- Charge SFX: start, looping hold, release or refund
-- Dump hit uses a unique holy impact SFX
+- Charge SFX: start, looping hold, release or refund, mixed under the hit
+- Dump hit is a surging holy-energy impact, not a plucked tone
 
 Assumptions to judge in play:
 - A missed swing keeps the stacks

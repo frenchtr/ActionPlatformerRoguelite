@@ -77,7 +77,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities.Prototype
                 {
                     this.PlayStart();
                     this.hold.pitch = 1f;
-                    this.hold.volume = 0.42f;
+                    this.hold.volume = 0.24f;
                     this.hold.Play();
                     this.holding = true;
                     PrototypeSmiteRuntime.LastSfx = "charge start";
@@ -85,7 +85,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities.Prototype
 
                 var rise = stacks + (reserved / PrototypeSmiteRuntime.ManaPerStack);
                 this.hold.pitch = 1f + (0.045f * rise);
-                this.hold.volume = 0.38f + (0.04f * Mathf.Min(rise, 6f));
+                this.hold.volume = 0.22f + (0.02f * Mathf.Min(rise, 6f));
                 return;
             }
 
@@ -98,24 +98,24 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities.Prototype
             this.holding = false;
             if (reserved > 0.01f)
             {
-                this.oneShot.PlayOneShot(this.refundClip, 0.7f);
+                this.oneShot.PlayOneShot(this.refundClip, 0.4f);
                 PrototypeSmiteRuntime.LastSfx = "charge refund";
             }
             else
             {
-                this.oneShot.PlayOneShot(this.releaseClip, 0.78f);
+                this.oneShot.PlayOneShot(this.releaseClip, 0.46f);
                 PrototypeSmiteRuntime.LastSfx = "charge release";
             }
         }
 
         private void PlayStart()
         {
-            this.oneShot.PlayOneShot(this.startClip, 0.82f);
+            this.oneShot.PlayOneShot(this.startClip, 0.48f);
         }
 
         private void PlayLock()
         {
-            this.oneShot.PlayOneShot(this.lockClip, 0.55f);
+            this.oneShot.PlayOneShot(this.lockClip, 0.32f);
             PrototypeSmiteRuntime.LastSfx = "stack lock";
         }
 
@@ -190,16 +190,23 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Abilities.Prototype
 
         private static AudioClip BuildHit()
         {
-            return Build("PROTOTYPE Smite Hit", 0.72f, (t, n) =>
+            return Build("PROTOTYPE Smite Hit", 0.95f, (t, n) =>
             {
-                var thump = Sine(Mathf.Lerp(72f, 42f, t / n), t) * Mathf.Exp(-7f * t) * 0.7f;
-                var crack = Noise(t) * Mathf.Exp(-18f * t) * 0.35f;
-                var bell = (Sine(523f, t) * 0.28f
-                    + Sine(784f, t) * 0.2f
-                    + Sine(1046f, t) * 0.12f
-                    + Sine(1318f, t) * 0.06f) * Mathf.Exp(-3.4f * t);
-                var metal = Sine(1860f, t) * Mathf.Exp(-14f * t) * 0.12f;
-                return thump + crack + bell + metal;
+                var thump = Sine(Mathf.Lerp(102f, 34f, Mathf.Clamp01(t / 0.14f)), t)
+                    * Mathf.Exp(-9.5f * t)
+                    * 0.9f;
+                var crack = Noise(t) * Mathf.Exp(-30f * t) * 0.5f;
+
+                var surgeDelay = Mathf.Clamp01((t - 0.03f) / 0.12f);
+                var surgeRelease = Mathf.Exp(-2.3f * Mathf.Max(0f, t - 0.15f));
+                var surgeEnv = surgeDelay * surgeRelease;
+                var brightness = Mathf.Lerp(0.25f, 1f, surgeDelay);
+                var wash = (Noise(t * 1.6f) * 0.58f) + (Noise(t * 3.8f) * 0.32f * brightness);
+                var body = Sine(Mathf.Lerp(58f, 42f, t / n), t) * 0.34f;
+                var surge = (wash + body) * surgeEnv;
+
+                var tail = Noise(t * 0.65f) * Mathf.Clamp01((t - 0.12f) / 0.1f) * Mathf.Exp(-3.2f * t) * 0.16f;
+                return thump + crack + surge + tail;
             });
         }
 
