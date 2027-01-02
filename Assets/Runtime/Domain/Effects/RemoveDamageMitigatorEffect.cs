@@ -7,8 +7,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
     /// </summary>
     public sealed class RemoveDamageMitigatorEffect : Effect
     {
-        public RemoveDamageMitigatorEffect(EffectPayload payload)
-            : base(payload)
+        public RemoveDamageMitigatorEffect(EffectContext context)
+            : base(context)
         {
         }
 

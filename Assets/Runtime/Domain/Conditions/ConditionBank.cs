@@ -338,34 +338,34 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions
                 && leftObject == rightObject;
         }
 
-        private ConditionPayload CreatePayload(float deltaTime)
+        private ConditionContext CreateContext(float deltaTime)
         {
-            return new ConditionPayload(this, deltaTime);
+            return new ConditionContext(this, deltaTime);
         }
 
         private void NotifyApplied(ICondition condition)
         {
-            condition.Apply(this.CreatePayload(0f));
+            condition.Apply(this.CreateContext(0f));
         }
 
         private void NotifyTicked(ICondition condition, float deltaTime)
         {
-            condition.Tick(this.CreatePayload(deltaTime));
+            condition.Tick(this.CreateContext(deltaTime));
         }
 
         private void NotifyExpired(ICondition condition)
         {
-            condition.Expire(this.CreatePayload(0f));
+            condition.Expire(this.CreateContext(0f));
         }
 
         private void NotifyDispelled(ICondition condition)
         {
-            condition.Dispel(this.CreatePayload(0f));
+            condition.Dispel(this.CreateContext(0f));
         }
 
         private void NotifyRemoved(ICondition condition)
         {
-            condition.Remove(this.CreatePayload(0f));
+            condition.Remove(this.CreateContext(0f));
         }
     }
 }

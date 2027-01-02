@@ -3,11 +3,11 @@ using UnityEngine;
 namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
 {
     /// <summary>
-    /// Builds <see cref="EffectPayload"/> values for grants and tests.
+    /// Builds <see cref="EffectContext"/> values for grants and tests.
     /// </summary>
-    public static class EffectPayloads
+    public static class EffectContexts
     {
-        public static EffectPayload From(
+        public static EffectContext From(
             object subject,
             IEffectSource source,
             float? magnitude = null,
@@ -17,10 +17,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
             var originator = OriginatorOf(host, source);
             if (magnitude.HasValue)
             {
-                return new EffectPayload(host, source, originator, magnitude.Value, deltaTime);
+                return new EffectContext(host, source, originator, magnitude.Value, deltaTime);
             }
 
-            return new EffectPayload(host, source, originator);
+            return new EffectContext(host, source, originator);
         }
 
         public static GameObject OriginatorOf(IEffectHost host, IEffectSource source = null)

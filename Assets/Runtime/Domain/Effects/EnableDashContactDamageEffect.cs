@@ -6,8 +6,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
     {
         private readonly float damage;
 
-        public EnableDashContactDamageEffect(EffectPayload payload, float damage)
-            : base(payload)
+        public EnableDashContactDamageEffect(EffectContext context, float damage)
+            : base(context)
         {
             this.damage = damage;
         }

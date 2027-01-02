@@ -17,10 +17,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
 
         public float MitigationAmount => this.mitigationAmount;
 
-        public override IEffect Create(EffectPayload payload)
+        public override IEffect Create(EffectContext context)
         {
             return new DamageMitigatorEffect(
-                payload,
+                context,
                 this.mitigationPercentage,
                 this.mitigationAmount);
         }

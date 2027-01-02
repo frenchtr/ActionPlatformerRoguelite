@@ -74,7 +74,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Offerings
             {
                 new EffectsGrants().Apply(
                     this.effects,
-                    EffectPayloads.From(EffectHosts.ForRunHost(host), this));
+                    EffectContexts.From(EffectHosts.ForRunHost(host), this));
                 UniqueHealRules.MarkTaken(this.isUnique, this, host);
                 return;
             }

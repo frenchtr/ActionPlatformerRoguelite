@@ -46,7 +46,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Sustain
             var register = ScriptableObject.CreateInstance<RegisterSustainOnKillEffectTemplate>();
             SetField(register, "healthAmount", 5f);
             SetField(register, "manaAmount", 4f);
-            register.Create(EffectPayloads.From(relay, relay)).Invoke();
+            register.Create(EffectContexts.From(relay, relay)).Invoke();
 
             var killer = go.AddComponent<FakeDamageSourceBehaviour>();
             signalBus.Publish(new KilledSignal { Killer = killer, Target = new FakeHasHealth() });
@@ -89,7 +89,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Sustain
 
             var register = ScriptableObject.CreateInstance<RegisterSustainOnWeaponHitEffectTemplate>();
             SetField(register, "healthAmount", 3f);
-            register.Create(EffectPayloads.From(relay, relay)).Invoke();
+            register.Create(EffectContexts.From(relay, relay)).Invoke();
 
             var victim = new GameObject("victim");
             var victimHealth = victim.AddComponent<FakeHasHealthBehaviour>();

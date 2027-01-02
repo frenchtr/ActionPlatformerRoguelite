@@ -6,8 +6,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
     {
         private readonly float amount;
 
-        public HealEffect(EffectPayload payload, float amount)
-            : base(payload)
+        public HealEffect(EffectContext context, float amount)
+            : base(context)
         {
             this.amount = amount;
         }

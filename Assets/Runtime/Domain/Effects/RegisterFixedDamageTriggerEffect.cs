@@ -14,13 +14,13 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
         private readonly bool scaleByDeltaTime;
 
         public RegisterFixedDamageTriggerEffect(
-            EffectPayload payload,
+            EffectContext context,
             FixedDamageTrigger trigger,
             EffectTemplate damageEffect,
             float radius,
             float quietSeconds,
             bool scaleByDeltaTime)
-            : base(payload)
+            : base(context)
         {
             this.trigger = trigger;
             this.damageEffect = damageEffect;
@@ -37,14 +37,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
             }
 
             var relay = this.Host.FixedDamageRelicRelay
-                ?? this.Payload.Originator?.GetComponent<IFixedDamageRelicRelay>();
+                ?? this.Context.Originator?.GetComponent<IFixedDamageRelicRelay>();
             relay?.Register(
                 this.trigger,
                 this.damageEffect,
                 this.radius,
                 this.quietSeconds,
                 this.scaleByDeltaTime,
-                this.Payload.Source);
+                this.Context.Source);
         }
     }
 }

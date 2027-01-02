@@ -6,27 +6,27 @@ using TravisRFrench.ActionPlatformerRoguelite.Domain.Runs;
 namespace TravisRFrench.ActionPlatformerRoguelite.Content.Effects
 {
     /// <summary>
-    /// Content entry point that builds the effect payload, then invokes templates.
+    /// Content entry point that builds the effect context, then invokes templates.
     /// Boons resolve rank into Magnitude before this call.
     /// </summary>
-    public static class ContentEffectPayloads
+    public static class ContentEffectContexts
     {
-        public static EffectPayload ForBoon(IRunHost host, IBoon boon, float? magnitude = null)
+        public static EffectContext ForBoon(IRunHost host, IBoon boon, float? magnitude = null)
         {
             var effectHost = EffectHosts.ForRunHost(host);
             if (magnitude.HasValue)
             {
-                return new EffectPayload(
+                return new EffectContext(
                     effectHost,
                     boon,
-                    EffectPayloads.OriginatorOf(effectHost),
+                    EffectContexts.OriginatorOf(effectHost),
                     magnitude.Value);
             }
 
-            return new EffectPayload(
+            return new EffectContext(
                 effectHost,
                 boon,
-                EffectPayloads.OriginatorOf(effectHost));
+                EffectContexts.OriginatorOf(effectHost));
         }
 
         public static void Apply(

@@ -16,9 +16,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
         /// </summary>
         public float Amount => this.amount;
 
-        public override IEffect Create(EffectPayload payload)
+        public override IEffect Create(EffectContext context)
         {
-            return new SlowAttackEffect(payload);
+            return new SlowAttackEffect(context);
         }
     }
 }

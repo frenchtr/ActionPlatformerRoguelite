@@ -6,8 +6,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
     {
         private readonly float amount;
 
-        public AddRiposteMultiplierEffect(EffectPayload payload, float amount)
-            : base(payload)
+        public AddRiposteMultiplierEffect(EffectContext context, float amount)
+            : base(context)
         {
             this.amount = amount;
         }

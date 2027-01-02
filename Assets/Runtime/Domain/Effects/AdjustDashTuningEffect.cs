@@ -17,8 +17,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
         private readonly DashTuningField field;
         private readonly float amount;
 
-        public AdjustDashTuningEffect(EffectPayload payload, DashTuningField field, float amount)
-            : base(payload)
+        public AdjustDashTuningEffect(EffectContext context, DashTuningField field, float amount)
+            : base(context)
         {
             this.field = field;
             this.amount = amount;

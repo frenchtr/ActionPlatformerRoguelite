@@ -1,11 +1,11 @@
 namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions
 {
     /// <summary>
-    /// Event payload for condition callbacks.
+    /// Input for condition callbacks.
     /// </summary>
-    public readonly struct ConditionPayload
+    public readonly struct ConditionContext
     {
-        public ConditionPayload(IConditionBank subject, float deltaTime = 0f)
+        public ConditionContext(IConditionBank subject, float deltaTime = 0f)
         {
             this.Subject = subject;
             this.DeltaTime = deltaTime;

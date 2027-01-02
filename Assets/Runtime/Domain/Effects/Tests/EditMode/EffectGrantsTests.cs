@@ -29,7 +29,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Effects
 
             new EffectsGrants().Apply(
                 effects,
-                EffectPayloads.From(EffectHosts.ForRunHost(host), source));
+                EffectContexts.From(EffectHosts.ForRunHost(host), source));
 
             Assert.That(health.Maximum.Base, Is.EqualTo(100f).Within(0.001f));
             Assert.That(health.Maximum.Value, Is.EqualTo(125f).Within(0.001f));
@@ -50,7 +50,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Effects
             var modify = CreateMaxHealthModifier(20f);
             var effects = new EffectTemplate[] { modify };
 
-            new EffectsGrants().Apply(effects, EffectPayloads.From(EffectHosts.ForHealth(health), upgrade));
+            new EffectsGrants().Apply(effects, EffectContexts.From(EffectHosts.ForHealth(health), upgrade));
 
             Assert.That(health.Maximum.Base, Is.EqualTo(100f).Within(0.001f));
             Assert.That(health.Maximum.Value, Is.EqualTo(120f).Within(0.001f));
@@ -62,7 +62,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Effects
         }
 
         [Test]
-        public void Apply_PassesPayloadSubjectSourceAndMagnitude_ToEachTemplate()
+        public void Apply_PassesContextSubjectSourceAndMagnitude_ToEachTemplate()
         {
             var host = new Host();
             IEffectSource source = new FakeEffectSource();
@@ -71,7 +71,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Effects
 
             new EffectsGrants().Apply(
                 effects,
-                EffectPayloads.From(EffectHosts.ForRunHost(host), source, 2.5f));
+                EffectContexts.From(EffectHosts.ForRunHost(host), source, 2.5f));
 
             Assert.That(template.Captured.Subject, Is.Not.Null);
             Assert.That(template.Captured.Source, Is.SameAs(source));
@@ -80,7 +80,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Effects
 
             new EffectsGrants().Apply(
                 effects,
-                EffectPayloads.From(EffectHosts.ForRunHost(host), source));
+                EffectContexts.From(EffectHosts.ForRunHost(host), source));
 
             Assert.That(template.Captured.HasMagnitude, Is.False);
             Assert.That(template.Captured.Magnitude, Is.EqualTo(1f).Within(0.001f));
@@ -98,7 +98,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Effects
             Assert.DoesNotThrow(() =>
                 new EffectsGrants().Apply(
                     System.Array.Empty<EffectTemplate>(),
-                    EffectPayloads.From(EffectHosts.ForRunHost(new Host()), null)));
+                    EffectContexts.From(EffectHosts.ForRunHost(new Host()), null)));
             Assert.That(template.Captured.Subject, Is.Null);
 
             Object.DestroyImmediate(template);
@@ -170,11 +170,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Effects
 
         private sealed class CaptureEffectTemplate : EffectTemplate
         {
-            public EffectPayload Captured { get; private set; }
+            public EffectContext Captured { get; private set; }
 
-            public override IEffect Create(EffectPayload payload)
+            public override IEffect Create(EffectContext context)
             {
-                this.Captured = payload;
+                this.Captured = context;
                 return new NoOpEffect();
             }
         }

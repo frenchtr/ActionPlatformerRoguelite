@@ -12,8 +12,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
         private readonly IConditionTemplate stunned;
         private readonly float duration;
 
-        public StunEffect(EffectPayload payload, IConditionTemplate stunned, float duration)
-            : base(payload)
+        public StunEffect(EffectContext context, IConditionTemplate stunned, float duration)
+            : base(context)
         {
             this.stunned = stunned;
             this.duration = duration;
@@ -32,8 +32,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
             }
 
             EnsureBank(target);
-            var payload = new EffectPayload(target, source, originator);
-            new StunEffect(payload, stunned, duration).Invoke();
+            var context = new EffectContext(target, source, originator);
+            new StunEffect(context, stunned, duration).Invoke();
         }
 
         protected override void InvokeEffect()
@@ -55,7 +55,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
                 this.stunned,
                 this.Source,
                 this.ResolveOriginator(),
-                this.Payload.Magnitude);
+                this.Context.Magnitude);
             if (applied == null)
             {
                 return;
@@ -73,14 +73,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
                 return this.Host.HostComponent.gameObject;
             }
 
-            return this.Payload.Subject as GameObject;
+            return this.Context.Subject as GameObject;
         }
 
         private GameObject ResolveOriginator()
         {
-            if (this.Payload.Originator != null)
+            if (this.Context.Originator != null)
             {
-                return this.Payload.Originator;
+                return this.Context.Originator;
             }
 
             return (this.Source as IGameObjectEffectSource)?.GameObject;

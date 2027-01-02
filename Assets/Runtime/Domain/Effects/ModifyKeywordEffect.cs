@@ -14,12 +14,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
         private readonly IModifierGroup group;
 
         public ModifyKeywordEffect(
-            EffectPayload payload,
+            EffectContext context,
             IKeyword keyword,
             ModifierStackingMode mode,
             float value,
             IModifierGroup group)
-            : base(payload)
+            : base(context)
         {
             this.keyword = keyword;
             this.mode = mode;
@@ -35,7 +35,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
             }
 
             var stats = this.Host.PlayerStats
-                ?? this.Payload.Originator?.GetComponent<IPlayerStats>();
+                ?? this.Context.Originator?.GetComponent<IPlayerStats>();
             var layer = stats?.GetKeyword(this.keyword);
             layer?.AddModifier(new StatModifier(this.group, this.mode, this.value, this.Source));
         }

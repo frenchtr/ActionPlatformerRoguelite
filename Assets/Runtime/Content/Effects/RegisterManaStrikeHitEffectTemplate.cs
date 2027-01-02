@@ -13,9 +13,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Content.Effects
 
         public float BaseCost => this.baseCost;
 
-        public override IEffect Create(EffectPayload payload)
+        public override IEffect Create(EffectContext context)
         {
-            return new RegisterManaStrikeHitEffect(payload, this.baseCost);
+            return new RegisterManaStrikeHitEffect(context, this.baseCost);
         }
     }
 }

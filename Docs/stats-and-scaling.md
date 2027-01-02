@@ -312,14 +312,16 @@ When a new Bleeding lands on a target that already has one: refresh the old one,
 
 ---
 
-## 8. Effect and Condition payloads (settled for a later refactor)
+## 8. Effect and Condition contexts (settled for a later refactor)
 
-Two payloads, two jobs, accurate names. The current names are backwards.
+Travis chose `EffectContext` for effect inputs and `ConditionContext` for condition inputs. Both are inputs. Neither is an output.
 
-| Now | New name | Built by | Fields | Used by |
-|---|---|---|---|---|
-| `EffectSituation` | **`EffectContext`** | Any caller (boon, condition, heal, test) | `Subject`, `Source`, `OwnerMagnitudeRatio` | The creation payload for one effect. `EffectTemplate.Create(context)`. The `Effect` keeps it. Base `Effect.Invoke` skips when `Subject` is null. |
-| `EffectContext` | **`ConditionContext`** | `ConditionBank` only | `Subject` (was `Target`), `Source`, `Condition`, `DeltaTime` | The event payload for `ICondition.OnApplied/OnTicked/OnExpired/OnDispelled/OnRemoved`. Stays inside the condition layer. |
+Two inputs, two jobs.
+
+| Input | Built by | Fields | Used by |
+|---|---|---|---|
+| **`EffectContext`** | Any caller (boon, condition, heal, test) | `Subject`, `Source`, `OwnerMagnitudeRatio` | The creation input for one effect. `EffectTemplate.Create(context)`. The `Effect` keeps it. Base `Effect.Invoke` skips when `Subject` is null. |
+| **`ConditionContext`** | `ConditionBank` only | `Subject` (was `Target`), `Source`, `Condition`, `DeltaTime` | The event input for `ICondition.Apply/Tick/Expire/Dispel/Remove`. Stays inside the condition layer. |
 
 Rules:
 
@@ -361,8 +363,8 @@ Known gaps against this model, to fix when it is codified:
 - `Flickering Waltz` now scales from Attack Power and Ability Power through `AbilityScaling`. APR-316 closed the old authored `18` with no-stat path. The chosen ratios are implementation choices recorded above.
 - `ConditionTemplate` holds `EffectTemplate[]` arrays and a baked `tickDamagePerSecond`. Needs the `EffectEntry` shape and a Magnitude. `tickInterval` stays as timing data.
 - `Condition` owns specific behavior that should move to Effects: tick damage (`tickDamagePerSecond`, `TickDamage`), mana barrier (`incomingMitigation`, `absorptionRatio`, `ArmSpendManaUntilRemoved`, `SetAbsorptionRatio`, `MitigateIncomingDamage`), and chill (`appliesChill`, `chillScale`, `ArmChill`/`ClearChill`). The tick interval and its timer stay on the Condition.
-- Payload names are backwards: `EffectSituation` becomes `EffectContext`, `EffectContext` becomes `ConditionContext`.
-- `RankValue`/`HasRankValue` on the effect payload must go. Boons translate rank into values before acting.
+- Input names are settled: Travis chose `EffectContext` for effect inputs and `ConditionContext` for condition inputs.
+- `RankValue`/`HasRankValue` on the effect input must go. Boons translate rank into values before acting.
 - Card text today is a fixed string in content assets. Live tooltip values need a placeholder format plus a resolver.
 - `BuildTag` needs a separate Keyword field. Do not overload `BuildTag`.
 - `GLOSSARY.md` has no stats section, no Keyword, Magnitude, or Bleeding entry, and still names "Bleed" as a Condition.
@@ -400,7 +402,7 @@ These features work in the current game. The new model changes the code they rel
 - **Static marks.** Works today: `StunMark.Arm` from `SwingDamageEffect` (grapple) and `GrappleDelivery`; `ChillMark.Arm` from `Condition.ArmChill`. AI reads them with `GetComponentInParent<StunMark>()` and `GetComponent<ChillMark>()`. Breaks: `Condition` loses `ArmChill`. Decide: keep marks as engine output called by an Effect, or put them behind Conditions. Frontier #14.
 - **Frost Mage (rule Rime), not a break.** The asset `Frost Mage.asset` has `id: rime`. It applies the chill condition, which arms `ChillMark` with `chillScale 1.4` (40% slower attacks). The text and code agree today. Keep the data. Only the name and the route (Condition to Effect) change.
 
-**Clean:** ~38 of 46 player cards, ~20 of 32 effect templates, and 10-12 utility relics use plain stat modifiers or tuning effects. They keep working after the payload rename and the vocabulary pass. Data duplication (the number sits in both card text and effect value) is the only common issue.
+**Clean:** ~38 of 46 player cards, ~20 of 32 effect templates, and 10-12 utility relics use plain stat modifiers or tuning effects. They keep working after the context rename and the vocabulary pass. Data duplication (the number sits in both card text and effect value) is the only common issue.
 
 ### Structural questions in detail
 
@@ -646,7 +648,7 @@ Start here. Revisit a stack object only if the bank's grouping code gets messy. 
 **Condition API decisions:**
 - `ICondition` has no `TemplateId`. The `Template` asset is the identity. The template id is the asset name (`this.name`); remove the serialized `id` field. No two values to keep in sync.
 - `StaysUntilRemoved` is template data (`PersistsUntilRemoved`). It is not on the condition.
-- `Source` is the direct cause (ability, weapon, boon, another condition). `Originator` is the entity that owns the source (the player or the enemy). Both go on the condition and in the payloads.
+- `Source` is the direct cause (ability, weapon, boon, another condition). `Originator` is the entity that owns the source (the player or the enemy). Both go on the condition and in the inputs.
 - Tick cadence is a `ConditionBank` property. The bank owns the tick accumulator and calls `Tick` on each condition. Conditions keep no timer. (Confirmed: the accumulator is only the lifecycle clock, so it belongs to the bank.)
 - Public interface verbs: `Apply`, `Tick`, `Expire`, `Dispel`, `Remove`. The base class implements them and forwards to protected `OnApplied`, `OnTicked`, `OnExpired`, `OnDispelled`, `OnRemoved`.
 

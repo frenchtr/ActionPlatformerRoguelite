@@ -9,8 +9,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
     {
         private readonly float amount;
 
-        public AddManaStrikeCostEffect(EffectPayload payload, float amount)
-            : base(payload)
+        public AddManaStrikeCostEffect(EffectContext context, float amount)
+            : base(context)
         {
             this.amount = amount;
         }
@@ -18,7 +18,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
         protected override void InvokeEffect()
         {
             var relay = this.Host.ManaStrikeHitRelay
-                ?? this.Payload.Originator?.GetComponent<IManaStrikeHitRelay>();
+                ?? this.Context.Originator?.GetComponent<IManaStrikeHitRelay>();
             relay?.AddCost(this.amount);
         }
     }

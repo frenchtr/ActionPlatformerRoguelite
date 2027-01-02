@@ -40,10 +40,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
 
         public float CardValue => this.damageEffect is IFixedDamageCard card ? card.CardValue : 0f;
 
-        public override IEffect Create(EffectPayload payload)
+        public override IEffect Create(EffectContext context)
         {
             return new RegisterFixedDamageTriggerEffect(
-                payload,
+                context,
                 this.trigger,
                 this.damageEffect,
                 this.radius,

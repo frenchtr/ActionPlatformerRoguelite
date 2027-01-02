@@ -110,7 +110,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Content.Boons
                 return;
             }
 
-            ContentEffectPayloads.Apply(this.effects, host, this);
+            ContentEffectContexts.Apply(this.effects, host, this);
             BoonTemplateRules.NoteGranted(this, host);
         }
     }

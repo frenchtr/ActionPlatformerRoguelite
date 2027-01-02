@@ -6,8 +6,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
     /// </summary>
     public sealed class SlowAttackEffect : Effect
     {
-        public SlowAttackEffect(EffectPayload payload)
-            : base(payload)
+        public SlowAttackEffect(EffectContext context)
+            : base(context)
         {
         }
 

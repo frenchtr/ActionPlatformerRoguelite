@@ -19,8 +19,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
         private readonly JumpTuningField field;
         private readonly float amount;
 
-        public AdjustJumpTuningEffect(EffectPayload payload, JumpTuningField field, float amount)
-            : base(payload)
+        public AdjustJumpTuningEffect(EffectContext context, JumpTuningField field, float amount)
+            : base(context)
         {
             this.field = field;
             this.amount = amount;

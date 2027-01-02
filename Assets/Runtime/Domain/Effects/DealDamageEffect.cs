@@ -8,7 +8,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
 {
     /// <summary>
     /// Deals typed damage. Authored amount is the effect Magnitude; a supplied
-    /// payload Magnitude is the owner contribution from the condition factor.
+    /// context Magnitude is the owner contribution from the condition factor.
     /// A keyword, when present, scales that live value from the originator's layer.
     /// </summary>
     public sealed class DealDamageEffect : Effect
@@ -18,11 +18,11 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
         private readonly IKeyword keyword;
 
         public DealDamageEffect(
-            EffectPayload payload,
+            EffectContext context,
             float amount,
             IDamageType damageType,
             IKeyword keyword = null)
-            : base(payload)
+            : base(context)
         {
             this.amount = amount;
             this.damageType = damageType;
@@ -33,7 +33,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
 
         protected override void InvokeEffect()
         {
-            var owner = this.Payload.HasMagnitude ? this.Payload.Magnitude : 0f;
+            var owner = this.Context.HasMagnitude ? this.Context.Magnitude : 0f;
             var damage = ConditionFactor.Resolve(this.amount, owner, 1f);
             damage = this.ScaleKeyword(damage);
             if (damage <= 0f)
@@ -61,7 +61,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
 
         private IPlayerStats ResolveOriginatorStats()
         {
-            var originator = this.Payload.Originator;
+            var originator = this.Context.Originator;
             if (originator != null)
             {
                 var stats = originator.GetComponent<IPlayerStats>()

@@ -6,8 +6,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
     {
         private readonly float amount;
 
-        public ReduceAttackWindupEffect(EffectPayload payload, float amount)
-            : base(payload)
+        public ReduceAttackWindupEffect(EffectContext context, float amount)
+            : base(context)
         {
             this.amount = amount;
         }

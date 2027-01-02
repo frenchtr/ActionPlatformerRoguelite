@@ -5,6 +5,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
     /// </summary>
     public interface IEffectTemplate
     {
-        IEffect Create(EffectPayload payload);
+        IEffect Create(EffectContext context);
     }
 }

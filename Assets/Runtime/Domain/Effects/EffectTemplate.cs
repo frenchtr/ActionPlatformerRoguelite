@@ -9,9 +9,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
     /// </summary>
     public abstract class EffectTemplate : ScriptableObject, IEffectTemplate, IEffectSource
     {
-        public abstract IEffect Create(EffectPayload payload);
+        public abstract IEffect Create(EffectContext context);
 
-        public static void InvokeAll(IReadOnlyList<EffectTemplate> templates, EffectPayload payload)
+        public static void InvokeAll(IReadOnlyList<EffectTemplate> templates, EffectContext context)
         {
             if (templates == null || templates.Count == 0)
             {
@@ -26,7 +26,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
                     continue;
                 }
 
-                template.Create(payload)?.Invoke();
+                template.Create(context)?.Invoke();
             }
         }
     }

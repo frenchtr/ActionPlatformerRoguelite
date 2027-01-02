@@ -7,9 +7,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
         menuName = "Action Platformer/Effects/Remove Damage Mitigator")]
     public sealed class RemoveDamageMitigatorEffectTemplate : EffectTemplate
     {
-        public override IEffect Create(EffectPayload payload)
+        public override IEffect Create(EffectContext context)
         {
-            return new RemoveDamageMitigatorEffect(payload);
+            return new RemoveDamageMitigatorEffect(context);
         }
     }
 }

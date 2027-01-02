@@ -18,9 +18,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Content.Effects
 
         public float ManaAmount => this.manaAmount;
 
-        public override IEffect Create(EffectPayload payload)
+        public override IEffect Create(EffectContext context)
         {
-            return new RegisterSustainOnWeaponHitEffect(payload, this.healthAmount, this.manaAmount);
+            return new RegisterSustainOnWeaponHitEffect(context, this.healthAmount, this.manaAmount);
         }
     }
 }

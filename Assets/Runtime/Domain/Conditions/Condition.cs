@@ -41,29 +41,29 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions
 
         public float Time { get; set; }
 
-        public void Apply(ConditionPayload payload)
+        public void Apply(ConditionContext context)
         {
-            this.OnApplied(payload);
+            this.OnApplied(context);
         }
 
-        public void Tick(ConditionPayload payload)
+        public void Tick(ConditionContext context)
         {
-            this.OnTicked(payload);
+            this.OnTicked(context);
         }
 
-        public void Expire(ConditionPayload payload)
+        public void Expire(ConditionContext context)
         {
-            this.OnExpired(payload);
+            this.OnExpired(context);
         }
 
-        public void Dispel(ConditionPayload payload)
+        public void Dispel(ConditionContext context)
         {
-            this.OnDispelled(payload);
+            this.OnDispelled(context);
         }
 
-        public void Remove(ConditionPayload payload)
+        public void Remove(ConditionContext context)
         {
-            this.OnRemoved(payload);
+            this.OnRemoved(context);
         }
 
         internal void AddMagnitude(float amount)
@@ -74,32 +74,32 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions
             }
         }
 
-        private void OnApplied(ConditionPayload payload)
+        private void OnApplied(ConditionContext context)
         {
-            this.RunEffects(this.template?.OnAppliedEntries, payload);
+            this.RunEffects(this.template?.OnAppliedEntries, context);
         }
 
-        private void OnTicked(ConditionPayload payload)
+        private void OnTicked(ConditionContext context)
         {
-            this.RunEffects(this.template?.OnTickedEntries, payload);
+            this.RunEffects(this.template?.OnTickedEntries, context);
         }
 
-        private void OnExpired(ConditionPayload payload)
+        private void OnExpired(ConditionContext context)
         {
-            this.RunEffects(this.template?.OnExpiredEntries, payload);
+            this.RunEffects(this.template?.OnExpiredEntries, context);
         }
 
-        private void OnDispelled(ConditionPayload payload)
+        private void OnDispelled(ConditionContext context)
         {
-            this.RunEffects(this.template?.OnDispelledEntries, payload);
+            this.RunEffects(this.template?.OnDispelledEntries, context);
         }
 
-        private void OnRemoved(ConditionPayload payload)
+        private void OnRemoved(ConditionContext context)
         {
-            this.RunEffects(this.template?.OnRemovedEntries, payload);
+            this.RunEffects(this.template?.OnRemovedEntries, context);
         }
 
-        private void RunEffects(EffectEntry[] entries, ConditionPayload payload)
+        private void RunEffects(EffectEntry[] entries, ConditionContext context)
         {
             if (entries == null || entries.Length == 0)
             {
@@ -120,27 +120,27 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Conditions
                     continue;
                 }
 
-                EffectPayload effectPayload;
+                EffectContext effectContext;
                 if (entry.Ratio == 0f)
                 {
-                    // Ratio 0 ignores Condition Magnitude. Payload Magnitude stays unset
+                    // Ratio 0 ignores Condition Magnitude. Context Magnitude stays unset
                     // so effects keep their own authored value.
-                    effectPayload = new EffectPayload(
-                        EffectHosts.ForObject(payload.Subject),
+                    effectContext = new EffectContext(
+                        EffectHosts.ForObject(context.Subject),
                         source,
                         originator);
                 }
                 else
                 {
-                    effectPayload = new EffectPayload(
-                        EffectHosts.ForObject(payload.Subject),
+                    effectContext = new EffectContext(
+                        EffectHosts.ForObject(context.Subject),
                         source,
                         originator,
                         magnitude: ConditionFactor.OwnerContribution(this.Magnitude, entry.Ratio),
-                        deltaTime: payload.DeltaTime);
+                        deltaTime: context.DeltaTime);
                 }
 
-                effectTemplate.Create(effectPayload)?.Invoke();
+                effectTemplate.Create(effectContext)?.Invoke();
             }
         }
     }

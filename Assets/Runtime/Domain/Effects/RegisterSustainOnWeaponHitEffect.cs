@@ -7,8 +7,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
         private readonly float healthAmount;
         private readonly float manaAmount;
 
-        public RegisterSustainOnWeaponHitEffect(EffectPayload payload, float healthAmount, float manaAmount)
-            : base(payload)
+        public RegisterSustainOnWeaponHitEffect(EffectContext context, float healthAmount, float manaAmount)
+            : base(context)
         {
             this.healthAmount = healthAmount;
             this.manaAmount = manaAmount;

@@ -13,10 +13,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
         private readonly float mitigationAmount;
 
         public DamageMitigatorEffect(
-            EffectPayload payload,
+            EffectContext context,
             float mitigationPercentage,
             float mitigationAmount)
-            : base(payload)
+            : base(context)
         {
             this.mitigationPercentage = mitigationPercentage;
             this.mitigationAmount = mitigationAmount;
@@ -30,7 +30,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
                 return;
             }
 
-            var owner = this.Payload.HasMagnitude ? this.Payload.Magnitude : 0f;
+            var owner = this.Context.HasMagnitude ? this.Context.Magnitude : 0f;
             var percentage = ConditionFactor.Resolve(this.mitigationPercentage, owner, 1f);
             var existing = health.FindDamageMitigator<DamageMitigator>();
             if (existing != null)

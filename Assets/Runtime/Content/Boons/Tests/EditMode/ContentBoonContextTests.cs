@@ -19,10 +19,10 @@ using UnityEngine;
 
 namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Boons
 {
-    public class ContentBoonPayloadTests
+    public class ContentBoonContextTests
     {
         [Test]
-        public void BoonTemplate_Apply_UsesNewPayloadPathForStatEffects()
+        public void BoonTemplate_Apply_UsesNewContextPathForStatEffects()
         {
             var health = new Health(new HealthOwner(null), new SignalBus(), 100f);
             var host = new Host().With<IHasHealth>(new HealthOwner(health));
@@ -42,7 +42,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Boons
         }
 
         [Test]
-        public void BoonTemplate_Apply_UsesNewPayloadPathForCooldownEffects()
+        public void BoonTemplate_Apply_UsesNewContextPathForCooldownEffects()
         {
             var loadout = new AbilityLoadout(3.5f);
             var host = new Host().With<IAbilityLoadout>(loadout);
@@ -90,7 +90,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Boons
         }
 
         [Test]
-        public void EvolutionDefinition_Apply_UsesNewPayloadPath()
+        public void EvolutionDefinition_Apply_UsesNewContextPath()
         {
             var health = new Health(new HealthOwner(null), new SignalBus(), 100f);
             var host = new Host()

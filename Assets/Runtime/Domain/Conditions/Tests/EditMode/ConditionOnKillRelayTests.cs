@@ -33,7 +33,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode.Conditions
 
             var register = ScriptableObject.CreateInstance<RegisterConditionOnKillEffectTemplate>();
             SetField(register, "conditionTemplate", template);
-            register.Create(new EffectPayload(bank, source, originator, 4.5f)).Invoke();
+            register.Create(new EffectContext(bank, source, originator, 4.5f)).Invoke();
 
             var killer = owner.AddComponent<FakeDamageSourceBehaviour>();
             ((ISignalBus)bus).Publish(new KilledSignal

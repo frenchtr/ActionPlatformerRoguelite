@@ -7,8 +7,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
         private readonly float healthAmount;
         private readonly float manaAmount;
 
-        public RegisterSustainOnKillEffect(EffectPayload payload, float healthAmount, float manaAmount)
-            : base(payload)
+        public RegisterSustainOnKillEffect(EffectContext context, float healthAmount, float manaAmount)
+            : base(context)
         {
             this.healthAmount = healthAmount;
             this.manaAmount = manaAmount;

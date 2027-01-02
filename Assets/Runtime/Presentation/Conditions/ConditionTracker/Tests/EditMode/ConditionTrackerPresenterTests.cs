@@ -260,23 +260,23 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Tests.EditMode
 
             public float Time { get; set; }
 
-            public void Apply(ConditionPayload payload)
+            public void Apply(ConditionContext context)
             {
             }
 
-            public void Tick(ConditionPayload payload)
+            public void Tick(ConditionContext context)
             {
             }
 
-            public void Expire(ConditionPayload payload)
+            public void Expire(ConditionContext context)
             {
             }
 
-            public void Dispel(ConditionPayload payload)
+            public void Dispel(ConditionContext context)
             {
             }
 
-            public void Remove(ConditionPayload payload)
+            public void Remove(ConditionContext context)
             {
             }
         }

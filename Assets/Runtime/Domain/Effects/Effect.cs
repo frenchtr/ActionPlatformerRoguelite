@@ -2,24 +2,24 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
 {
     /// <summary>
     /// Default <see cref="IEffect"/> base. <see cref="Invoke"/> no-ops when the host is missing.
-    /// Domain effects consume <see cref="EffectPayload"/>.
+    /// Domain effects consume <see cref="EffectContext"/>.
     /// </summary>
     public abstract class Effect : IEffect
     {
-        protected Effect(EffectPayload payload)
+        protected Effect(EffectContext context)
         {
-            this.Payload = payload;
-            this.Source = ResolveSource(payload);
-            this.Host = EffectHosts.Resolve(payload.Subject);
+            this.Context = context;
+            this.Source = ResolveSource(context);
+            this.Host = EffectHosts.Resolve(context.Subject);
         }
 
-        protected EffectPayload Payload { get; }
+        protected EffectContext Context { get; }
 
         protected IEffectHost Host { get; }
 
         /// <summary>
         /// Source identity for modifier matching and capability casts.
-        /// Prefers the payload source, then the originator identity.
+        /// Prefers the context source, then the originator identity.
         /// </summary>
         protected IEffectSource Source { get; }
 
@@ -35,14 +35,14 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
 
         protected abstract void InvokeEffect();
 
-        private static IEffectSource ResolveSource(EffectPayload payload)
+        private static IEffectSource ResolveSource(EffectContext context)
         {
-            if (payload.Source != null)
+            if (context.Source != null)
             {
-                return payload.Source;
+                return context.Source;
             }
 
-            return EffectSourceIdentity.Of(payload.Originator);
+            return EffectSourceIdentity.Of(context.Originator);
         }
     }
 }

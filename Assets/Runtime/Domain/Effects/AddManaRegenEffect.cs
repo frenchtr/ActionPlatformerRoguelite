@@ -6,8 +6,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Effects
     {
         private readonly float amount;
 
-        public AddManaRegenEffect(EffectPayload payload, float amount)
-            : base(payload)
+        public AddManaRegenEffect(EffectContext context, float amount)
+            : base(context)
         {
             this.amount = amount;
         }

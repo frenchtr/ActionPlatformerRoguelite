@@ -18,9 +18,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Content.Effects
 
         public float Amount => this.amount;
 
-        public override IEffect Create(EffectPayload payload)
+        public override IEffect Create(EffectContext context)
         {
-            return new AdjustJumpTuningEffect(payload, this.field, this.amount);
+            return new AdjustJumpTuningEffect(context, this.field, this.amount);
         }
     }
 }
