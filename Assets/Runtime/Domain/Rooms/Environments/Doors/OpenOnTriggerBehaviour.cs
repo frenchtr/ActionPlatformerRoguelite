@@ -26,6 +26,7 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms.Environments.Door
 
         /// <summary>
         /// A locked door stays shut and blocks the doorway. Unlocking restores proximity open/close.
+        /// If the player is already in the trigger, unlock opens the door; occupancy will not fire again.
         /// </summary>
         public void SetLocked(bool locked)
         {
@@ -35,6 +36,12 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms.Environments.Door
             if (locked)
             {
                 this.openable?.Close().Forget();
+                return;
+            }
+
+            if (this.occupantCount > 0)
+            {
+                this.openable?.Open().Forget();
             }
         }
 

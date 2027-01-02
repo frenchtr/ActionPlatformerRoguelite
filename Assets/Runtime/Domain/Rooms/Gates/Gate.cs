@@ -262,18 +262,10 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms.Gates
                 this.eastDoor = this.FindDoor("DoorEast");
             }
 
-            if (this.westDoor == null && this.westEnvironmentLock == null)
+            if (this.westDoor == null && this.eastDoor == null
+                && (this.westEnvironmentLock == null || this.eastEnvironmentLock == null))
             {
-                var environmentDoor = this.FindEnvironmentDoor("DoorWest");
-                this.westEnvironmentLock = Doors.EnvironmentDoorLock.Bind(environmentDoor);
-                this.westDoorTransform = environmentDoor != null ? environmentDoor.transform : null;
-            }
-
-            if (this.eastDoor == null && this.eastEnvironmentLock == null)
-            {
-                var environmentDoor = this.FindEnvironmentDoor("DoorEast");
-                this.eastEnvironmentLock = Doors.EnvironmentDoorLock.Bind(environmentDoor);
-                this.eastDoorTransform = environmentDoor != null ? environmentDoor.transform : null;
+                this.ResolveEnvironmentDoors();
             }
 
             if (this.westDoor != null)
@@ -309,6 +301,58 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Rooms.Gates
             }
 
             return null;
+        }
+
+        /// <summary>
+        /// Passage prefabs name DoorWest on the east side and DoorEast on the west
+        /// side, so bind by world X: west is the lower X, east is the higher X.
+        /// </summary>
+        private void ResolveEnvironmentDoors()
+        {
+            EnvironmentDoor west = null;
+            EnvironmentDoor east = null;
+            var doors = this.GetComponentsInChildren<EnvironmentDoor>(true);
+            for (var i = 0; i < doors.Length; i++)
+            {
+                var door = doors[i];
+                if (door == null)
+                {
+                    continue;
+                }
+
+                if (west == null || door.transform.position.x < west.transform.position.x)
+                {
+                    west = door;
+                }
+
+                if (east == null || door.transform.position.x > east.transform.position.x)
+                {
+                    east = door;
+                }
+            }
+
+            if (west != null && east != null && west != east)
+            {
+                this.westEnvironmentLock = Doors.EnvironmentDoorLock.Bind(west);
+                this.eastEnvironmentLock = Doors.EnvironmentDoorLock.Bind(east);
+                this.westDoorTransform = west.transform;
+                this.eastDoorTransform = east.transform;
+                return;
+            }
+
+            if (this.westEnvironmentLock == null)
+            {
+                var namedWest = this.FindEnvironmentDoor("DoorWest") ?? west;
+                this.westEnvironmentLock = Doors.EnvironmentDoorLock.Bind(namedWest);
+                this.westDoorTransform = namedWest != null ? namedWest.transform : null;
+            }
+
+            if (this.eastEnvironmentLock == null)
+            {
+                var namedEast = this.FindEnvironmentDoor("DoorEast") ?? east;
+                this.eastEnvironmentLock = Doors.EnvironmentDoorLock.Bind(namedEast);
+                this.eastDoorTransform = namedEast != null ? namedEast.transform : null;
+            }
         }
 
         private EnvironmentDoor FindEnvironmentDoor(string doorName)
