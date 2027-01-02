@@ -114,7 +114,6 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Vitals.Tests.EditMode
                 var caster = owner.AddComponent<AbilityCasterModule>();
                 var effect = owner.AddComponent<DamageEffect>();
                 effect.Damage = 10f;
-                effect.UseCasterDamage = false;
 
                 Assert.That(effect.Type, Is.SameAs(physical));
 
