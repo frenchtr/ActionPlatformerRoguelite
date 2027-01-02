@@ -15,6 +15,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
         public const float BuildDipSeconds = 2.5f;
         public const float GestureWindow = 0.35f;
         public const float BiteQuietSeconds = 1.4f;
+        public const float CrimsonBrandDelay = 0.4f;
+        public const float SpellEchoDelay = 0.35f;
 
         private readonly Dictionary<BoonRuleId, Vector2> tuning = new();
         private readonly HashSet<VerbLock> locks = new();
@@ -22,6 +24,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
         private readonly Dictionary<IHasHealth, int> abilityHitsOnTarget = new();
         private readonly HashSet<IHasHealth> branded = new();
         private readonly HashSet<IHasHealth> poisoned = new();
+        private readonly List<PendingHit> pendingBrands = new();
+        private readonly List<PendingHit> pendingEchoes = new();
 
         private IHasHealth quarry;
         private IHasHealth deathMark;
@@ -119,7 +123,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
             || this.Has(BoonRuleId.SoloTurn)
             || this.Has(BoonRuleId.Conductor)
             || this.Has(BoonRuleId.DistantThunder)
-            || this.Has(BoonRuleId.Cloudburst);
+            || this.Has(BoonRuleId.Cloudburst)
+            || this.Has(BoonRuleId.SpellEcho);
 
         public float Primary(BoonRuleId rule)
         {
@@ -273,6 +278,8 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
             this.rememberedHurt = 0f;
             this.onceUsed = false;
             this.abilitySealed = false;
+            this.pendingBrands.Clear();
+            this.pendingEchoes.Clear();
         }
 
         public void Tick(float deltaTime, BoonActions actions)
@@ -309,6 +316,9 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
             {
                 this.dropZoneRemaining = Mathf.Max(0f, this.dropZoneRemaining - deltaTime);
             }
+
+            this.TickPending(this.pendingBrands, deltaTime, actions);
+            this.TickPending(this.pendingEchoes, deltaTime, actions);
         }
 
         public float Pulse { get; private set; }
@@ -399,6 +409,30 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
             {
                 actions?.Heal(dealt * 0.25f);
                 this.sinceBite = 0f;
+            }
+
+            if (dealt > 0f && query.Target != null)
+            {
+                if (this.Has(BoonRuleId.CrimsonBrand))
+                {
+                    this.QueueHit(
+                        this.pendingBrands,
+                        query.Target,
+                        dealt,
+                        BoonRuleId.CrimsonBrand,
+                        CrimsonBrandDelay);
+                }
+
+                if (this.Has(BoonRuleId.SpellEcho)
+                    && (query.FromGrappleStrike || query.FromShadowstepStrike))
+                {
+                    this.QueueHit(
+                        this.pendingEchoes,
+                        query.Target,
+                        dealt,
+                        BoonRuleId.SpellEcho,
+                        SpellEchoDelay);
+                }
             }
 
             return dealt;
@@ -507,6 +541,16 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
             if (this.Has(BoonRuleId.Rime))
             {
                 actions?.ApplyDot(target, "chill", 0f);
+            }
+
+            if (this.Has(BoonRuleId.SpellEcho) && amount > 0f && target != null)
+            {
+                this.QueueHit(
+                    this.pendingEchoes,
+                    target,
+                    amount,
+                    BoonRuleId.SpellEcho,
+                    SpellEchoDelay);
             }
 
             return amount;
@@ -1088,6 +1132,50 @@ namespace TravisRFrench.ActionPlatformerRoguelite.Domain.Boons
             }
 
             return target.Health.Current.Value / target.Health.Maximum.Value;
+        }
+
+        private void QueueHit(
+            List<PendingHit> pending,
+            IHasHealth target,
+            float sourceDamage,
+            BoonRuleId rule,
+            float defaultDelay)
+        {
+            var delay = this.Primary(rule) > 0f ? this.Primary(rule) : defaultDelay;
+            var fraction = this.Secondary(rule) > 0f ? this.Secondary(rule) : 1f;
+            pending.Add(new PendingHit
+            {
+                Target = target,
+                Damage = sourceDamage * fraction,
+                Remaining = delay,
+            });
+        }
+
+        private void TickPending(List<PendingHit> pending, float deltaTime, BoonActions actions)
+        {
+            for (var i = pending.Count - 1; i >= 0; i--)
+            {
+                var hit = pending[i];
+                hit.Remaining -= deltaTime;
+                if (hit.Remaining > 0f)
+                {
+                    pending[i] = hit;
+                    continue;
+                }
+
+                pending.RemoveAt(i);
+                if (IsAlive(hit.Target) && hit.Damage > 0f)
+                {
+                    actions?.Damage(hit.Target, hit.Damage);
+                }
+            }
+        }
+
+        private struct PendingHit
+        {
+            public IHasHealth Target;
+            public float Damage;
+            public float Remaining;
         }
     }
 }
